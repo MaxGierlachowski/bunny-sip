@@ -96,6 +96,7 @@ function friendsResponse(db: Db, userId: string): FriendsResponse {
     return user ? [{ ...user, status, balance: balance(db, id, status) }] : []
   })
   return {
+    me: userId,
     friends,
     incoming: requests('SELECT from_id AS id, created_at AS createdAt FROM friend_requests WHERE to_id = ? ORDER BY created_at DESC'),
     outgoing: requests('SELECT to_id AS id, created_at AS createdAt FROM friend_requests WHERE from_id = ? ORDER BY created_at DESC'),

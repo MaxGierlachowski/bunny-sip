@@ -474,11 +474,75 @@ try {
     await expectTotal(tablet, (before + 250).toLocaleString('en-US'))
   })
 
+  await flow('16 friends: search, request, compare, a gift arrives, nudge, remove', () => [phone], async () => {
+    // The friend is a second account driven through the API; this phone (oz since flow 8) is the user.
+    const friendEmail = `friend-${Date.now()}@example.com`
+    const signUp = await call('/api/auth/sign-up/email', { method: 'POST', body: { email: friendEmail, password: PASSWORD, name: 'Hazel' } })
+    assert.equal(signUp.status, 200, JSON.stringify(signUp.data))
+    const friendToken = signUp.data.token
+    // Today as the phone counts it (Europe/Berlin, the day starts at 04:00).
+    const today = new Date(Date.now() - 4 * 3600_000).toLocaleDateString('en-CA', { timeZone: 'Europe/Berlin' })
+    const settings = { ...(await store(phone)).settings, bunnyName: 'Nutmeg', fur: 'cocoa', outfit: null, wardrobe: [], updatedAt: new Date().toISOString() }
+    const status = { dayKey: today, todayMl: 1500, goalMl: 2000, weekKey: today, weekWalked: 0, streakDays: 4, coins: 100, updatedAt: new Date().toISOString() }
+    const pushed = await call('/api/sync', { method: 'POST', body: { cursor: 0, entries: [], settings, status }, token: friendToken })
+    assert.equal(pushed.status, 200, JSON.stringify(pushed.data))
+
+    await tab(phone, 'Friends')
+    await phone.getByText('No friends here yet').waitFor()
+    await phone.getByLabel('Email address').fill('nobody-here@example.com')
+    await button(phone, 'Search').click()
+    await phone.getByText('Nobody with this address yet. Is it spelled right?').waitFor()
+    await phone.getByLabel('Email address').fill(friendEmail.toUpperCase())
+    await button(phone, 'Search').click()
+    await phone.getByText('Hazel', { exact: true }).waitFor()
+    await button(phone, 'Send request').click()
+    await button(phone, 'Request sent').waitFor()
+    await phone.getByText('Waiting for an answer', { exact: false }).waitFor()
+
+    const incoming = await call('/api/friends', { token: friendToken })
+    const phoneId = incoming.data.incoming[0]?.id
+    assert.ok(phoneId, JSON.stringify(incoming.data))
+    assert.equal((await call(`/api/friends/requests/${phoneId}/accept`, { method: 'POST', token: friendToken })).status, 200)
+
+    // A fresh start loads the friends at once: Today shows the row, the tab ranks Hazel (1.5 of 2 l) with the phone.
+    await phone.goto(origin)
+    await phone.getByLabel('Hazel: 75 percent of the daily goal').waitFor()
+    await tab(phone, 'Friends')
+    await phone.getByLabel(/^[12]\. Hazel: /).waitFor()
+    await phone.getByLabel(/^Hazel with Nutmeg, 100 coins, streak 4 days$/).waitFor()
+    // The phone's syncs carry its numbers for Hazel.
+    await until(async () => (await call('/api/friends', { token: friendToken })).data.friends[0]?.status?.dayKey === today, 'the phone status for friends')
+
+    const gift = await call(`/api/friends/${phoneId}/gift`, { method: 'POST', body: { amount: 30 }, token: friendToken })
+    assert.equal(gift.status, 200, JSON.stringify(gift.data))
+    assert.deepEqual(gift.data.gifts, { received: 0, sent: 30 })
+    await syncNowInSettings(phone)
+    assert.deepEqual((await store(phone)).gifts, { received: 30, sent: 0 })
+
+    await phone.goto(origin)
+    await tab(phone, 'Friends')
+    await phone.getByText('Hazel gave you 30 coins').waitFor()
+    await phone.getByRole('button', { name: /^Hazel with Nutmeg, 70 coins/ }).click()
+    await button(phone, 'Nudge').click()
+    await phone.getByText('You gave Hazel a gentle nudge 🐾').waitFor()
+    allowedNow = [/status of 429/]
+    await button(phone, 'Nudge').click()
+    await phone.getByText('Hazel was nudged just now. Try again in an hour.').waitFor()
+
+    await button(phone, 'Remove').click()
+    await phone.getByText('Remove Hazel?').waitFor()
+    await button(phone, 'Remove').click()
+    await phone.getByText('Hazel is no longer on your list').waitFor()
+    await phone.getByText('No friends here yet').waitFor()
+    assert.deepEqual((await call('/api/friends', { token: friendToken })).data.friends, [])
+  })
+
   await flow('15 accessibility: every control has a name, a role and a 48 dp target', () => [phone], async () => {
     const screens = [
       ['Today', () => tab(phone, 'Today')],
       ['History', () => tab(phone, 'History')],
       ['Burrow', () => tab(phone, 'Burrow')],
+      ['Friends', () => tab(phone, 'Friends')],
       ['Settings', () => tab(phone, 'Settings')],
       ['Account', () => openSettingsRow(phone, /^Account, /)],
       ['Connect watch', () => phone.goto(`${origin}/connect-watch`)],

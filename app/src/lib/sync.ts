@@ -1,6 +1,6 @@
 import { AppState as RNAppState } from 'react-native'
 import { create } from 'zustand'
-import { changedSince, type SyncRequest, type SyncResponse } from '@shared/index.ts'
+import { changedSince, friendStatus, type SyncRequest, type SyncResponse } from '@shared/index.ts'
 import { useApp, type AppState } from '@/store'
 import { ApiError } from './api'
 import { authed, useAuth } from './auth'
@@ -21,10 +21,16 @@ const RETRY_MS = [5_000, 15_000, 60_000, 300_000]
  * The request for the current state: changed entries, settings only when they changed, the server cursor.
  * The first sync (after sign in or sign up) sends no settings: it pulls the account's settings instead, so a fresh
  * device never overwrites them. Only an account without settings gets this device's, on the next sync.
+ * Every request carries today's numbers for friends (status).
  */
-export function buildSyncRequest({ entries, settings, sync }: Pick<AppState, 'entries' | 'settings' | 'sync'>): SyncRequest {
+export function buildSyncRequest({ entries, settings, sync }: Pick<AppState, 'entries' | 'settings' | 'sync'>, now = new Date()): SyncRequest {
   const settingsChanged = !!sync.lastSyncedAt && Date.parse(settings.updatedAt) > Date.parse(sync.lastSyncedAt)
-  return { cursor: sync.cursor, entries: changedSince(entries, sync.lastSyncedAt), settings: settingsChanged ? settings : null }
+  return {
+    cursor: sync.cursor,
+    entries: changedSince(entries, sync.lastSyncedAt),
+    settings: settingsChanged ? settings : null,
+    status: friendStatus(entries, settings, now),
+  }
 }
 
 /** True while applySync runs, so the store subscription does not treat merged rows as local changes. */
@@ -53,14 +59,14 @@ async function syncOnce(): Promise<boolean> {
   const startedAt = new Date(Date.now() - 1).toISOString()
   const state = useApp.getState()
   const firstSync = !state.sync.lastSyncedAt
-  const { cursor, entries, settings } = buildSyncRequest(state)
+  const { cursor, entries, settings, status } = buildSyncRequest(state)
   useSyncStatus.setState({ status: 'syncing', error: null })
   try {
     // The server takes at most 1000 entries per request; larger backlogs go in chunks, the last one marks the sync done.
     let next = cursor
     for (let i = 0; i === 0 || i < entries.length; i += MAX_ENTRIES) {
       const last = i + MAX_ENTRIES >= entries.length
-      const body: SyncRequest = { cursor: next, entries: entries.slice(i, i + MAX_ENTRIES), settings: i === 0 ? settings : null }
+      const body: SyncRequest = { cursor: next, entries: entries.slice(i, i + MAX_ENTRIES), settings: i === 0 ? settings : null, status }
       const { data } = await authed<SyncResponse>('/api/sync', { method: 'POST', body })
       apply(data, last ? startedAt : useApp.getState().sync.lastSyncedAt, firstSync && i === 0)
       // A new account has no settings yet: push this device's right away.

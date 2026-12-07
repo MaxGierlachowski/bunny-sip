@@ -1,5 +1,5 @@
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui'
-import { ChartColumn, Droplet, Rabbit, Settings, type LucideIcon } from 'lucide-react-native'
+import { ChartColumn, Droplet, Rabbit, Settings, Users, type LucideIcon } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon, Text } from '@/components/ui'
@@ -8,7 +8,7 @@ import { t } from '@/lib/lang'
 import { cn } from '@/lib/utils'
 
 /**
- * Web has no system tab bar: the same four tabs as a bunny styled bottom bar. The slot takes the remaining height
+ * Web has no system tab bar: the same five tabs as a bunny styled bottom bar. The slot takes the remaining height
  * (it grows to its content by default, which pushed the bar off screen) and nothing may be wider than the window.
  */
 export default function TabsLayout() {
@@ -24,6 +24,9 @@ export default function TabsLayout() {
             </TabTrigger>
             <TabTrigger name="history" href="/history" asChild>
               <TabButton icon={ChartColumn} label={t('Verlauf', 'History')} />
+            </TabTrigger>
+            <TabTrigger name="friends" href="/friends" asChild>
+              <TabButton icon={Users} label={t('Freunde', 'Friends')} />
             </TabTrigger>
             <TabTrigger name="burrow" href="/burrow" asChild>
               <TabButton icon={Rabbit} label={t('Hasenbau', 'Burrow')} />

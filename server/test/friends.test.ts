@@ -104,6 +104,7 @@ test('request, accept, and the pushes for both', async () => {
 
   for (const [me, other] of [[ann, ben], [ben, ann]]) {
     const view = await friends(app, me)
+    assert.equal(view.me, me.id)
     assert.deepEqual(view.friends.map((f) => f.id), [other.id])
     assert.deepEqual([view.incoming, view.outgoing], [[], []])
   }

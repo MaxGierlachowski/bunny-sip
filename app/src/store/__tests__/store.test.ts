@@ -57,3 +57,27 @@ test('a bought companion, weather or scene goes into its own slot', () => {
   expect([settings.companion, settings.outfit, settings.wardrobe]).toEqual(['butterfly', null, ['butterfly']])
   expect(buy('night')).toBe(false)
 })
+
+test('gifts from friends count for buying, gifts sent count against it', () => {
+  const { logDrink, buy, setGifts } = useApp.getState()
+  // One perfect week: 130 coins.
+  useApp.setState({ entries: [], settings: { ...useApp.getState().settings, goalMl: 1000, wardrobe: [], outfit: null } })
+  for (let d = 2; d <= 7; d++) logDrink({ drink: 'water', amountMl: 1000, loggedAt: new Date(2026, 10, d, 12) })
+
+  setGifts({ received: 0, sent: 20 })
+  expect(buy('party-hat')).toBe(false)
+  setGifts({ received: 200, sent: 20 })
+  // 130 + 200 - 20 = 310: the snorkel (280) fits, then 30 are left.
+  expect(buy('snorkel')).toBe(true)
+  expect(buy('party-hat')).toBe(false)
+})
+
+test('applySync keeps the gift totals from the answer and resetSync forgets them', () => {
+  const { applySync, resetSync } = useApp.getState()
+  applySync({ cursor: 3, entries: [], settings: null, gifts: { received: 25, sent: 10 } }, '2026-12-07T10:00:00.000Z')
+  expect(useApp.getState().gifts).toEqual({ received: 25, sent: 10 })
+  applySync({ cursor: 4, entries: [], settings: null }, '2026-12-07T10:05:00.000Z')
+  expect(useApp.getState().gifts).toEqual({ received: 25, sent: 10 })
+  resetSync()
+  expect(useApp.getState()).toMatchObject({ gifts: { received: 0, sent: 0 }, sync: { cursor: 0, lastSyncedAt: null } })
+})

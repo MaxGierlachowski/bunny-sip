@@ -5,6 +5,7 @@ import { activeEntries, dayKey, drinkInfo, effectiveMl, entriesForDay, rewards, 
 import { BunnyScene } from '@/components/bunny/BunnyScene'
 import { Confetti } from '@/components/bunny/Confetti'
 import { Button, ScreenScroll, Text } from '@/components/ui'
+import { FriendsToday } from '@/features/friends/friends-today'
 import { t } from '@/lib/lang'
 import { useApp } from '@/store'
 import { EntryList } from './entry-list'
@@ -26,6 +27,7 @@ export function TodayScreen() {
   const now = useNow()
   const entries = useApp((s) => s.entries)
   const settings = useApp((s) => s.settings)
+  const gifts = useApp((s) => s.gifts)
   const celebratedDay = useApp((s) => s.celebratedDay)
   // The glass and the bunny only animate while they can be seen: this tab is shown and the hero is not scrolled away.
   const focused = useIsFocused()
@@ -35,7 +37,7 @@ export function TodayScreen() {
   const today = entriesForDay(entries, stats.dayKey, settings.dayStart).reverse()
   const logKey = loggedToday(entries, stats.dayKey, settings.dayStart)
   const path = weekPath(entries, settings, stats.dayKey)
-  const wallet = rewards(entries, settings)
+  const wallet = rewards(entries, settings, gifts)
   const totalMl = activeEntries(entries).reduce((sum, e) => sum + effectiveMl(e), 0)
   useGoalCelebration(stats)
   useAchievementToasts(now)
@@ -75,6 +77,8 @@ export function TodayScreen() {
       </View>
 
       <QuickAdd cups={settings.cups} units={settings.units} />
+
+      <FriendsToday todayKey={stats.dayKey} />
 
       <View className="gap-3">
         <View className="flex-row items-center justify-between gap-3">

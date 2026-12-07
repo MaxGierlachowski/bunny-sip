@@ -13,6 +13,9 @@ import { useApp, whenHydrated } from '@/store'
 const LOG_ML = 250
 const actionTitle = () => t(`${LOG_ML} ml trinken`, `Log ${LOG_ML} ml`)
 
+/** Handler, channels and the reminder category; needed before asking for permission (Android 13+). */
+export const setupNotifications = () => notify.setupNotifications(actionTitle())
+
 let queue: Promise<void> = Promise.resolve()
 
 /** Cancels and reschedules the reminders from the current store. Calls run one after another. */
@@ -96,7 +99,8 @@ export function startReminders(): () => void {
 
 const usePermission = create<{ state: notify.PermissionState }>()(() => ({ state: notify.supported ? 'undetermined' : 'unsupported' }))
 
-const readPermission = () => notify.getPermission().then((state) => usePermission.setState({ state }), () => undefined)
+/** Reads the OS permission again, e.g. after asking for it elsewhere. */
+export const readPermission = () => notify.getPermission().then((state) => usePermission.setState({ state }), () => undefined)
 
 /** OS notification permission, refreshed when the app comes back from the system settings. */
 export function useNotificationPermission() {

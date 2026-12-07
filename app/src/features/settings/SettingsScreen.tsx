@@ -1,16 +1,18 @@
 import Constants from 'expo-constants'
 import { router, useIsFocused } from 'expo-router'
-import { Download, FileSpreadsheet, Info, Scale, ScrollText, UserRound, Vibrate, Watch } from 'lucide-react-native'
+import { Download, FileSpreadsheet, Info, Scale, ScrollText, UserRound, Users, Vibrate, Watch } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { MAX_GOAL_ML, MIN_GOAL_ML, fromDisplay, recommendGoal, toDisplay, volumeStep, type Activity } from '@shared/index.ts'
 import { Bunny } from '@/components/bunny/Bunny'
 import { Button, ListRow, Sheet, Stepper, Text, ToggleGroup } from '@/components/ui'
+import { enableFriendPush } from '@/features/friends/push'
 import { SyncRow } from '@/features/sync/SyncRow'
 import { canSelfUpdate, currentRelease } from '@/lib/appUpdate'
 import { locale } from '@/features/today/format'
 import { useSession } from '@/lib/auth'
 import { t } from '@/lib/lang'
+import { supported as notificationsSupported } from '@/lib/notifications'
 import { toast } from '@/lib/toast'
 import { useApp } from '@/store'
 import { CupsSection } from './CupsSection'
@@ -29,6 +31,7 @@ export function SettingsScreen() {
       <CupsSection />
       <RhythmSection />
       <RemindersSection />
+      <FriendAlertsSection />
       <AccountSection />
       <AppSection />
       <AboutSection />
@@ -129,6 +132,29 @@ function UnitsSection() {
           ]}
         />
       </Block>
+    </Section>
+  )
+}
+
+/** Pushes when friends drink or reach their goal (the server reads the synced setting). Signed in only. */
+function FriendAlertsSection() {
+  const { signedIn } = useSession()
+  const on = useApp((s) => s.settings.friendAlerts ?? true)
+  const updateSettings = useApp((s) => s.updateSettings)
+  if (!signedIn) return null
+  const toggle = async (value: boolean) => {
+    updateSettings({ friendAlerts: value })
+    if (value && notificationsSupported && !(await enableFriendPush())) toast(t('Mitteilungen sind aus. Du kannst sie in den Einstellungen erlauben.', 'Notifications are off. You can allow them in Settings.'))
+  }
+  return (
+    <Section title={t('Freunde', 'Friends')}>
+      <ListRow
+        icon={Users}
+        iconColor="primary"
+        title={t('Benachrichtigungen von Freunden', 'Notifications from friends')}
+        subtitle={t('Wenn deine Freunde trinken oder ihr Ziel schaffen', 'When your friends drink or reach their goal')}
+        toggle={{ value: on, onValueChange: (value) => void toggle(value) }}
+      />
     </Section>
   )
 }

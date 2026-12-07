@@ -3,7 +3,7 @@ import { OnboardingGate } from '@/features/onboarding/gate'
 import { t } from '@/lib/lang'
 import { useThemeColors } from '@/theme/colors'
 
-/** Four native tabs (Liquid Glass on iOS, Material 3 navigation bar on Android). Web uses _layout.web.tsx. */
+/** Five native tabs (Liquid Glass on iOS, Material 3 navigation bar on Android). Web uses _layout.web.tsx. */
 export default function TabsLayout() {
   const colors = useThemeColors()
   const content = { backgroundColor: colors.background }
@@ -25,6 +25,10 @@ export default function TabsLayout() {
         <NativeTabs.Trigger name="history" contentStyle={content}>
           <NativeTabs.Trigger.Icon sf={{ default: 'chart.bar', selected: 'chart.bar.fill' }} md="bar_chart" />
           <NativeTabs.Trigger.Label>{t('Verlauf', 'History')}</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="friends" contentStyle={content}>
+          <NativeTabs.Trigger.Icon sf={{ default: 'person.2', selected: 'person.2.fill' }} md="group" />
+          <NativeTabs.Trigger.Label>{t('Freunde', 'Friends')}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="burrow" contentStyle={content}>
           <NativeTabs.Trigger.Icon sf={{ default: 'hare', selected: 'hare.fill' }} md="cruelty_free" />

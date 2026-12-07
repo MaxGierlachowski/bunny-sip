@@ -20,6 +20,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
+      "googleServicesFile": "./google-services.json",
       "predictiveBackGestureEnabled": true,
       "permissions": [
         "android.permission.POST_NOTIFICATIONS",
@@ -30,8 +31,7 @@
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "com.google.android.c2dm.permission.RECEIVE"
+        "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
       "allowBackup": false
     },
@@ -46,6 +46,7 @@
         {
           "icon": "./assets/images/notification-icon.png",
           "color": "#FF8FB1",
+          "defaultChannel": "friends",
           "enableRemoteNotifications": false
         }
       ],

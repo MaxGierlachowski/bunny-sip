@@ -21,6 +21,7 @@ export function BurrowScreen() {
   const now = useNow()
   const entries = useApp((s) => s.entries)
   const settings = useApp((s) => s.settings)
+  const gifts = useApp((s) => s.gifts)
   const updateSettings = useApp((s) => s.updateSettings)
   const [hop, setHop] = useState(0)
   const [renaming, setRenaming] = useState(false)
@@ -28,7 +29,7 @@ export function BurrowScreen() {
   const focused = useIsFocused()
 
   const progress = evaluateAchievements(entries, settings, now)
-  const wallet = rewards(entries, settings)
+  const wallet = rewards(entries, settings, gifts)
   const statusOf = (id: string) => itemStatus(id, settings, wallet, unlockedOutfits(progress))
   const owned = ALL_OUTFITS.filter((id) => statusOf(id).kind === 'owned').length
   const name = settings.bunnyName || 'Hops'

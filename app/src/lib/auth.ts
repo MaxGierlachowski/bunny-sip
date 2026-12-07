@@ -109,8 +109,16 @@ export function signIn(email: string, password: string) {
   return startSession('/api/auth/sign-in/email', { email: address, password }, address)
 }
 
-/** Ends the server session (best effort) and signs out locally. */
+/** Work that needs the session one last time before a sign out, e.g. dropping this device's push token. */
+const signOutHooks = new Set<() => Promise<unknown>>()
+export function beforeSignOut(hook: () => Promise<unknown>): () => void {
+  signOutHooks.add(hook)
+  return () => signOutHooks.delete(hook)
+}
+
+/** Runs the sign out hooks (best effort), ends the server session (best effort) and signs out locally. */
 export async function signOut() {
+  await Promise.all([...signOutHooks].map((hook) => hook().catch(() => undefined)))
   await authed('/api/auth/sign-out', { method: 'POST', body: {}, timeoutMs: 5000 }).catch(() => undefined)
   signOutLocally()
 }

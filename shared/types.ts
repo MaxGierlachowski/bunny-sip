@@ -120,6 +120,8 @@ export type Gift = { id: string; fromId: string; toId: string; amount: number; c
 
 /** GET /api/friends */
 export type FriendsResponse = {
+  /** This user's id, to tell sent from received gifts. */
+  me: string
   friends: Friend[]
   /** Requests to this user, newest first. */
   incoming: FriendRequest[]

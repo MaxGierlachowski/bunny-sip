@@ -1,6 +1,8 @@
 import * as Notifications from 'expo-notifications'
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications'
 import { Linking, Platform } from 'react-native'
+import type { PushKind } from '@shared/index.ts'
+import { t } from './lang'
 
 /**
  * Thin layer over expo-notifications for local reminders (docs/research/02-ui-guidelines.md 4.4):
@@ -10,11 +12,33 @@ import { Linking, Platform } from 'react-native'
  * The action on Android logs without opening the app: a background task (features/reminders/background.ts) runs
  * it when the app is in the background or killed. iOS has no such task for action taps, so there the action opens
  * the app, which logs it from the launch response (getLastNotificationResponseAsync) or the listener.
+ *
+ * Friend pushes come from the server through FCM on the "friends" channel (features/friends/push.ts).
  */
 export const supported = Platform.OS !== 'web'
 export const CHANNEL_ID = 'sip-reminders'
 export const CATEGORY_ID = 'sip'
 export const LOG_ACTION = 'log-250'
+export const FRIENDS_CHANNEL_ID = 'friends'
+
+const PUSH_KINDS: PushKind[] = ['request', 'accepted', 'drink', 'goal', 'gift', 'nudge']
+
+/** Payload of a friend push: { kind, friendId }. */
+export type FriendPush = { kind: PushKind; friendId: string }
+
+export function friendPush(data: Record<string, unknown>): FriendPush | null {
+  const { kind, friendId } = data
+  return PUSH_KINDS.includes(kind as PushKind) && typeof friendId === 'string' ? { kind: kind as PushKind, friendId } : null
+}
+
+/**
+ * The data of a notification. FCM data arrives as `remoteMessage.data` while the app runs and as `content.data`
+ * when a tray notification opens the app; iOS keeps it in `payload`.
+ */
+export function notificationData(notification: Notifications.Notification): Record<string, unknown> {
+  const trigger = notification.request.trigger as Notifications.PushNotificationTrigger | null
+  return { ...trigger?.remoteMessage?.data, ...trigger?.payload, ...notification.request.content?.data }
+}
 
 export type PermissionState = 'granted' | 'undetermined' | 'denied' | 'unsupported'
 
@@ -24,13 +48,23 @@ let setup: Promise<void> | null = null
 export function setupNotifications(actionTitle: string): Promise<void> {
   if (!supported) return Promise.resolve()
   setup ??= (async () => {
+    // Shown while the app is open too. Friend pushes may play their sound, which on Android also lets them drop down.
     Notifications.setNotificationHandler({
-      handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+      handleNotification: async (n) => ({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: !!friendPush(notificationData(n)),
+        shouldSetBadge: false,
+      }),
     })
     // Android 13+ only shows the permission prompt once a channel exists.
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: 'Sip reminders',
       importance: AndroidImportance.DEFAULT,
+    })
+    await Notifications.setNotificationChannelAsync(FRIENDS_CHANNEL_ID, {
+      name: t('Freunde', 'Friends'),
+      importance: AndroidImportance.HIGH,
     })
     await Notifications.setNotificationCategoryAsync(CATEGORY_ID, [
       { identifier: LOG_ACTION, buttonTitle: actionTitle, options: { opensAppToForeground: Platform.OS === 'ios' } },
@@ -88,24 +122,60 @@ export async function confirmInPlace(identifier: string, title: string, body: st
   })
 }
 
+export type ResponseHandler = (action: string, notificationId: string, data: Record<string, unknown>) => unknown
+
+const responseHandlers = new Set<ResponseHandler>()
+const seenResponses = new Set<string>()
+let responseSub: { remove: () => void } | null = null
+
+function handleResponse(response: Notifications.NotificationResponse | null) {
+  if (!response) return
+  const id = response.notification.request.identifier
+  const key = `${id}|${response.actionIdentifier}|${response.notification.date}`
+  if (seenResponses.has(key)) return
+  seenResponses.add(key)
+  const data = notificationData(response.notification)
+  for (const handler of responseHandlers) void handler(response.actionIdentifier, id, data)
+  Notifications.clearLastNotificationResponseAsync().catch(() => undefined)
+}
+
 /**
- * Calls `onAction(actionId, notificationId)` for every notification response: while the app runs and the one that
- * launched it. Each response is handled once. Returns a cleanup function.
+ * Calls `onResponse(actionId, notificationId, data)` for every notification response: while the app runs and the one
+ * that launched it. All handlers share one listener, so each response reaches every handler once. Returns a cleanup function.
  */
-export function listenToResponses(onAction: (action: string, notificationId: string) => unknown): () => void {
+export function listenToResponses(onResponse: ResponseHandler): () => void {
   if (!supported) return () => undefined
-  const seen = new Set<string>()
-  const handle = (response: Notifications.NotificationResponse | null) => {
-    if (!response) return
-    const id = response.notification.request.identifier
-    const key = `${id}|${response.actionIdentifier}|${response.notification.date}`
-    if (seen.has(key)) return
-    seen.add(key)
-    void onAction(response.actionIdentifier, id)
-    Notifications.clearLastNotificationResponseAsync().catch(() => undefined)
+  responseHandlers.add(onResponse)
+  if (!responseSub) {
+    responseSub = Notifications.addNotificationResponseReceivedListener(handleResponse)
+    // Resolves after the handlers added in the same pass (the services start together), so all of them get it.
+    Notifications.getLastNotificationResponseAsync().then(handleResponse, () => undefined)
   }
-  const sub = Notifications.addNotificationResponseReceivedListener(handle)
-  Notifications.getLastNotificationResponseAsync().then(handle, () => undefined)
+  return () => {
+    responseHandlers.delete(onResponse)
+    if (responseHandlers.size) return
+    responseSub?.remove()
+    responseSub = null
+  }
+}
+
+/** Calls `onData` with the data of every notification that arrives while the app is open. */
+export function listenToNotifications(onData: (data: Record<string, unknown>) => unknown): () => void {
+  if (!supported) return () => undefined
+  const sub = Notifications.addNotificationReceivedListener((n) => void onData(notificationData(n)))
+  return () => sub.remove()
+}
+
+/** This device's FCM (Android) or APNs (iOS) token for the server. Fails without Firebase config or permission. */
+export async function getPushToken(): Promise<string> {
+  const { data } = await Notifications.getDevicePushTokenAsync()
+  return String(data)
+}
+
+/** Calls `onToken` when the OS hands out a new push token. */
+export function listenToPushToken(onToken: (token: string) => unknown): () => void {
+  if (!supported) return () => undefined
+  const sub = Notifications.addPushTokenListener(({ data }) => void onToken(String(data)))
   return () => sub.remove()
 }
 

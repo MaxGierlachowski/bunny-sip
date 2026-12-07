@@ -15,6 +15,7 @@ import {
   type DrinkEntry,
   type DrinkId,
   type EntryPatch,
+  type GiftTotals,
   type Settings,
   type SyncResponse,
 } from '@shared/index.ts'
@@ -34,6 +35,8 @@ export type AppState = {
   /** Achievement ids the user has already been told about. */
   seenAchievements: string[]
   sync: { cursor: number; lastSyncedAt: string | null }
+  /** Coins received from and sent to friends, kept by the server; part of every balance (rewards()). */
+  gifts: GiftTotals
   /** Reminders whose "Log 250 ml" action was already logged (newest last), so a response is never logged twice. */
   handledReminders: string[]
 
@@ -52,13 +55,16 @@ export type AppState = {
    * device's, so a fresh device never overwrites them; an account without settings gets this device's on the next sync.
    */
   applySync: (response: SyncResponse, syncedAt: string, firstSync?: boolean) => void
+  /** Gift totals from the server (sync answer or a sent gift). */
+  setGifts: (gifts: GiftTotals) => void
   /** Records a handled reminder action; returns false when it was handled before. */
   markReminderHandled: (notificationId: string) => boolean
-  /** Sign out: keeps local data but forgets the server state, so the next account starts fresh. */
+  /** Sign out: keeps local data but forgets the server state (cursor, gifts), so the next account starts fresh. */
   resetSync: () => void
 }
 
 const now = () => new Date()
+const NO_GIFTS: GiftTotals = { received: 0, sent: 0 }
 
 const changeEntry = (entries: DrinkEntry[], id: string, change: (e: DrinkEntry) => DrinkEntry) =>
   entries.map((e) => (e.id === id ? change(e) : e))
@@ -72,6 +78,7 @@ export const useApp = create<AppState>()(
       celebratedDay: null,
       seenAchievements: [],
       sync: { cursor: 0, lastSyncedAt: null },
+      gifts: NO_GIFTS,
       handledReminders: [],
 
       logDrink: (input) => {
@@ -85,9 +92,9 @@ export const useApp = create<AppState>()(
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch, updatedAt: now().toISOString() } })),
       completeOnboarding: () => set({ onboarded: true }),
       buy: (id) => {
-        const { entries, settings } = useApp.getState()
+        const { entries, settings, gifts } = useApp.getState()
         const item = shopItem(id)
-        if (!item || !canBuy(id, settings, rewards(entries, settings).balance)) return false
+        if (!item || !canBuy(id, settings, rewards(entries, settings, gifts).balance)) return false
         // Buying puts the item on right away, in its own slot (outfit, fur, companion, weather or scene).
         const wear = { [item.kind]: id }
         set((s) => ({ settings: { ...s.settings, ...wear, wardrobe: [...(s.settings.wardrobe ?? []), id], updatedAt: now().toISOString() } }))
@@ -103,17 +110,27 @@ export const useApp = create<AppState>()(
             ? (response.settings ?? { ...s.settings, updatedAt: now().toISOString() })
             : (mergeSettings(s.settings, response.settings) ?? s.settings),
           sync: { cursor: response.cursor, lastSyncedAt: syncedAt },
+          gifts: response.gifts ?? s.gifts,
         })),
+      setGifts: (gifts) => set({ gifts }),
       markReminderHandled: (notificationId) => {
         if (useApp.getState().handledReminders.includes(notificationId)) return false
         set((s) => ({ handledReminders: [...s.handledReminders.slice(-19), notificationId] }))
         return true
       },
-      resetSync: () => set({ sync: { cursor: 0, lastSyncedAt: null } }),
+      resetSync: () => set({ sync: { cursor: 0, lastSyncedAt: null }, gifts: NO_GIFTS }),
     }),
     { name: 'bunny-sip', version: 1, storage },
   ),
 )
+
+/** Coins to spend and the epics won, gifts from and to friends included. */
+export const useWallet = () => {
+  const entries = useApp((s) => s.entries)
+  const settings = useApp((s) => s.settings)
+  const gifts = useApp((s) => s.gifts)
+  return rewards(entries, settings, gifts)
+}
 
 /** Entries that are not deleted, newest first. */
 export const selectActiveEntries = (s: AppState) => s.entries.filter((e) => !e.deletedAt)

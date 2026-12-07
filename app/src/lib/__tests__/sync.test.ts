@@ -1,3 +1,4 @@
+import { friendStatus } from '@shared/index.ts'
 import { useApp } from '@/store'
 import { useAuth } from '../auth'
 import { buildSyncRequest, syncNow, useSyncStatus } from '../sync'
@@ -41,7 +42,16 @@ describe('buildSyncRequest', () => {
 
   test('first sync sends every entry with cursor 0, but no settings', () => {
     const req = buildSyncRequest({ entries, settings, sync: { cursor: 0, lastSyncedAt: null } })
-    expect(req).toEqual({ cursor: 0, entries, settings: null })
+    expect(req).toEqual({ cursor: 0, entries, settings: null, status: expect.any(Object) })
+  })
+
+  test('every request carries today’s numbers for friends', () => {
+    const now = new Date('2026-12-07T12:00:00.000Z')
+    const goal = { ...settings, goalMl: 1000, dayStart: '00:00' }
+    const req = buildSyncRequest({ entries, settings: goal, sync: { cursor: 42, lastSyncedAt: '2026-12-07T11:00:00.000Z' } }, now)
+    expect(req.entries).toEqual([])
+    expect(req.status).toEqual(friendStatus(entries, goal, now))
+    expect(req.status).toMatchObject({ goalMl: 1000, todayMl: 500, weekWalked: 0.5, updatedAt: now.toISOString() })
   })
 
   test('later syncs send only rows changed after lastSyncedAt and the cursor', () => {
@@ -69,6 +79,7 @@ test('syncNow posts the request with the bearer token and applies the answer', a
   expect(init.method).toBe('POST')
   expect(init.headers.Authorization).toBe('Bearer tok')
   expect(sentBody()).toMatchObject({ cursor: 0, entries: [expect.objectContaining({ drink: 'tea' })] })
+  expect(sentBody().status).toMatchObject({ todayMl: 300, goalMl: initial.settings.goalMl })
   const s = useApp.getState()
   expect(s.sync.cursor).toBe(9)
   expect(s.entries.map((e) => e.id)).toContain('from-watch')
@@ -126,6 +137,21 @@ test('401 signs out locally and resets the sync state, local data stays', async 
   expect(useAuth.getState().token).toBeNull()
   expect(useApp.getState().sync).toEqual({ cursor: 0, lastSyncedAt: null })
   expect(useApp.getState().entries).toHaveLength(1)
+})
+
+test('the answer’s gift totals are kept for the balance and dropped on sign out', async () => {
+  fetchMock.mockImplementation(() => json(200, { cursor: 1, entries: [], settings: null, gifts: { received: 40, sent: 15 } }))
+  await syncNow()
+  expect(useApp.getState().gifts).toEqual({ received: 40, sent: 15 })
+
+  // An older server without gifts leaves them as they are.
+  fetchMock.mockImplementation(() => json(200, { cursor: 2, entries: [], settings: null }))
+  await syncNow()
+  expect(useApp.getState().gifts).toEqual({ received: 40, sent: 15 })
+
+  fetchMock.mockImplementation(() => json(401, { error: 'Unauthorized' }))
+  await syncNow()
+  expect(useApp.getState().gifts).toEqual({ received: 0, sent: 0 })
 })
 
 test('signed out: nothing is sent', async () => {
