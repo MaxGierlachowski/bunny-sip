@@ -26,8 +26,6 @@ export function Toaster() {
         titleStyle: { fontFamily: 'Nunito_700Bold', fontSize: 16, lineHeight: 22, color: colors.foreground, flexShrink: 1 },
         descriptionStyle: { fontFamily: 'Nunito_400Regular', color: colors.mutedForeground },
         buttonsStyle: { marginTop: 0 },
-        actionButtonStyle: { backgroundColor: colors.secondary, borderWidth: 0, borderRadius: 14, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center' },
-        actionButtonTextStyle: { fontFamily: 'Nunito_800ExtraBold', fontSize: 15, color: colors.foreground },
       }}
     />
   )
