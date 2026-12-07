@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "16071306565",
+    "project_id": "bunny-sip",
+    "storage_bucket": "bunny-sip.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:16071306565:android:dabf33f9efa1ab9beda22c",
+        "android_client_info": {
+          "package_name": "app.bunnysip"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDQ_lzJzvwbQoec9Ps1nOCO3y2wptEtgis"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
