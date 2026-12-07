@@ -23,8 +23,7 @@ import { enableFriendPush } from './push'
 export function FriendsScreen() {
   const { signedIn } = useSession()
   return (
-    <ScreenScroll contentContainerClassName="gap-6 px-5">
-      <Text variant="display">{t('Freunde', 'Friends')}</Text>
+    <ScreenScroll contentContainerClassName="gap-6 px-5" title={t('Freunde', 'Friends')}>
       {signedIn ? <Friends /> : <SignedOut />}
     </ScreenScroll>
   )

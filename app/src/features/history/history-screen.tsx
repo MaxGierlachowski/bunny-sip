@@ -1,7 +1,6 @@
 import { router } from 'expo-router'
-import { View } from 'react-native'
 import { activeEntries, dayKey, goalDayKeys } from '@shared/index.ts'
-import { Card, EmptyState, ScreenScroll, Text } from '@/components/ui'
+import { Card, EmptyState, ScreenScroll } from '@/components/ui'
 import { t } from '@/lib/lang'
 import { useApp } from '@/store'
 import { useNow } from '@/features/today/use-now'
@@ -18,11 +17,7 @@ export function HistoryScreen() {
   const empty = activeEntries(entries).length === 0
 
   return (
-    <ScreenScroll contentContainerClassName="gap-5 px-5">
-      <View className="gap-1">
-        <Text variant="display">{t('Verlauf', 'History')}</Text>
-        <Text className="text-muted-foreground">{t('Jeder Schluck zählt, auch rückwirkend.', 'Every sip counts, even later.')}</Text>
-      </View>
+    <ScreenScroll contentContainerClassName="gap-5 px-5" title={t('Verlauf', 'History')} subtitle={t('Jeder Schluck zählt, auch rückwirkend.', 'Every sip counts, even later.')}>
       {empty ? (
         <Card>
           <EmptyState

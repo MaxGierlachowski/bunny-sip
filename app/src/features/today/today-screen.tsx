@@ -47,14 +47,15 @@ export function TodayScreen() {
   const sceneLabel = `${moodLine(stats.status, name)} ${t('Glas', 'Glass')}: ${volumeLabel(stats.drankMl, settings.units)} / ${volumeLabel(stats.goalMl, settings.units)}`
 
   return (
-    <ScreenScroll contentContainerClassName="gap-6 px-5" scrollEventThrottle={100} onScroll={(e) => setHeroInView(e.nativeEvent.contentOffset.y < HERO_HEIGHT)}>
-      <View className="gap-1">
-        <Text variant="caption" className="uppercase tracking-wider">
-          {longDate(now)}
-        </Text>
-        <Text variant="title">{greeting(now)}</Text>
-        <Text className="text-muted-foreground">{moodLine(stats.status, name)}</Text>
-      </View>
+    <ScreenScroll
+      contentContainerClassName="gap-6 px-5"
+      eyebrow={longDate(now)}
+      title={greeting(now)}
+      titleVariant="title"
+      subtitle={moodLine(stats.status, name)}
+      scrollEventThrottle={16}
+      onScroll={(e) => setHeroInView(e.nativeEvent.contentOffset.y < HERO_HEIGHT)}
+    >
 
       <View className="gap-4">
         <View className="-mt-4">

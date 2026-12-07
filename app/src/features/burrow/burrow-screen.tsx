@@ -39,9 +39,10 @@ export function BurrowScreen() {
   }
 
   return (
-    <ScreenScroll contentContainerClassName="gap-6 px-5">
-      <View className="flex-row items-center justify-between gap-3">
-        <Text variant="display">{t('Hasenbau', 'Burrow')}</Text>
+    <ScreenScroll
+      contentContainerClassName="gap-6 px-5"
+      title={t('Hasenbau', 'Burrow')}
+      action={
         <View
           accessible
           accessibilityLabel={t(`${wallet.balance} Münzen`, `${wallet.balance} coins`)}
@@ -50,7 +51,8 @@ export function BurrowScreen() {
           <Coin size={22} />
           <Text className="font-sans-bold text-[17px] leading-[22px]">{wallet.balance.toLocaleString()}</Text>
         </View>
-      </View>
+      }
+    >
 
       <View className="items-center gap-3">
         <View className="items-center justify-end">

@@ -1,9 +1,7 @@
-import { router } from 'expo-router'
-import { ChevronLeft } from 'lucide-react-native'
 import { Children, Fragment, type ReactNode } from 'react'
 import { KeyboardAvoidingView, Platform, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Button, Card, ScreenScroll, Separator, Text } from '@/components/ui'
+import { Card, ScreenScroll, Separator, Text } from '@/components/ui'
 import { t } from '@/lib/lang'
 
 /** Scrolling screen with a large title; `back` adds a back button (stack screens). */
@@ -11,23 +9,7 @@ export function Screen({ title, subtitle, back, children }: { title: string; sub
   const insets = useSafeAreaInsets()
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background">
-      <ScreenScroll contentContainerClassName="gap-6 px-5" contentContainerStyle={{ paddingTop: insets.top + (back ? 4 : 16), paddingBottom: insets.bottom + 40 }}>
-        <View className="gap-1">
-          {back && (
-            <Button
-              variant="ghost"
-              size="icon"
-              icon={ChevronLeft}
-              accessibilityLabel={t('Zurück', 'Back')}
-              className="-ml-3"
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            />
-          )}
-          <Text variant="display" className="text-[34px] leading-[40px]">
-            {title}
-          </Text>
-          {subtitle && <Text className="text-muted-foreground">{subtitle}</Text>}
-        </View>
+      <ScreenScroll contentContainerClassName="gap-6 px-5" contentContainerStyle={{ paddingBottom: insets.bottom + 40 }} title={title} subtitle={subtitle} back={back}>
         {children}
       </ScreenScroll>
     </KeyboardAvoidingView>
