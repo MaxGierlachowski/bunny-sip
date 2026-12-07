@@ -25,7 +25,7 @@ export { MOODS, OUTFITS } from './shapes'
 
 export type BunnyProps = {
   mood: Mood
-  /** One of OUTFITS ('scarf', 'bow', 'sunhat', 'headphones', 'flower', 'glasses', 'crown', 'cape') or null. */
+  /** One of OUTFITS ('scarf', 'bow', 'sunhat', 'headphones', 'flower', 'glasses', 'crown', 'cape', 'bandana', 'beret') or null. */
   outfit?: Outfit | string | null
   /** Width in dp; the height is 1.16 x width. Default 160. */
   size?: number

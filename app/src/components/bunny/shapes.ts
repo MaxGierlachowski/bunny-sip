@@ -22,7 +22,7 @@ export type Shape = {
 export type Mood = 'sleepy' | 'thirsty' | 'happy' | 'celebrating'
 export const MOODS: Mood[] = ['sleepy', 'thirsty', 'happy', 'celebrating']
 
-export const OUTFITS = ['scarf', 'bow', 'sunhat', 'headphones', 'flower', 'glasses', 'crown', 'cape'] as const
+export const OUTFITS = ['scarf', 'bow', 'sunhat', 'headphones', 'flower', 'glasses', 'crown', 'cape', 'bandana', 'beret'] as const
 export type Outfit = (typeof OUTFITS)[number]
 
 export type BunnyColors = { fur: string; belly: string; shade: string }
@@ -274,6 +274,25 @@ export function outfit(name: Outfit | null | undefined): { back: Shape[]; neck: 
           outlined(ellipse(100, 161, 5.5), GOLD, 2.4),
         ],
         front: [],
+      }
+    case 'bandana':
+      return {
+        ...none,
+        neck: [
+          outlined('M52 140C78 156 122 156 148 140L145 152C132 166 114 184 100 190C86 184 68 166 55 152Z', '#5AB4F5'),
+          { d: ellipse(86, 162, 2.6), fill: '#FFFFFF' },
+          { d: ellipse(114, 162, 2.6), fill: '#FFFFFF' },
+          { d: ellipse(100, 176, 2.6), fill: '#FFFFFF' },
+        ],
+      }
+    case 'beret':
+      return {
+        ...none,
+        front: [
+          outlined('M64 60C60 40 90 28 116 32C140 36 150 50 140 60C118 67 84 67 64 60Z', '#C94F7C'),
+          line('M67 58C88 64 116 64 138 58', 2.6, '#FFD1E0'),
+          line('M104 31C103 26 107 23 110 26', 3),
+        ],
       }
     default:
       return none

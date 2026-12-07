@@ -1,0 +1,262 @@
+import Constants from 'expo-constants'
+import { router } from 'expo-router'
+import { Download, FileSpreadsheet, Info, Scale, ScrollText, UserRound, Vibrate, Watch } from 'lucide-react-native'
+import { useState } from 'react'
+import { View } from 'react-native'
+import { MAX_GOAL_ML, MIN_GOAL_ML, fromDisplay, recommendGoal, toDisplay, volumeStep, type Activity } from '@shared/index.ts'
+import { Bunny } from '@/components/bunny/Bunny'
+import { Button, ListRow, Sheet, Stepper, Switch, Text, ToggleGroup } from '@/components/ui'
+import { SyncRow } from '@/features/sync/SyncRow'
+import { canSelfUpdate, currentRelease } from '@/lib/appUpdate'
+import { useSession } from '@/lib/auth'
+import { t } from '@/lib/lang'
+import { toast } from '@/lib/toast'
+import { useApp } from '@/store'
+import { CupsSection } from './CupsSection'
+import { exportCsv } from './export'
+import { Block, Screen, Section } from './parts'
+import { usePrefs } from './prefs'
+import { RemindersSection, RhythmSection } from './RemindersSection'
+import { checkForUpdate, installRelease, useUpdate } from './update'
+
+/** Settings tab (PLAN 2.1.5). Appearance follows the system, so there is no theme switch. */
+export function SettingsScreen() {
+  return (
+    <Screen title={t('Einstellungen', 'Settings')}>
+      <GoalSection />
+      <UnitsSection />
+      <CupsSection />
+      <RhythmSection />
+      <RemindersSection />
+      <AccountSection />
+      <AppSection />
+      <AboutSection />
+    </Screen>
+  )
+}
+
+const activityLabel = (a: Activity) => ({ low: t('Wenig', 'Low'), medium: t('Mittel', 'Medium'), high: t('Viel', 'High') })[a]
+
+function GoalSection() {
+  const settings = useApp((s) => s.settings)
+  const updateSettings = useApp((s) => s.updateSettings)
+  const [bodyOpen, setBodyOpen] = useState(false)
+  const { goalMl, units, weightKg, activity } = settings
+  const recommended = recommendGoal({ weightKg, activity })
+  const body = weightKg ? `${weightKg} kg · ${activityLabel(activity ?? 'low')}` : t('Nicht angegeben', 'Not set')
+
+  return (
+    <Section title={t('Ziel', 'Goal')}>
+      <Block>
+        <Stepper
+          value={toDisplay(goalMl, units)}
+          step={volumeStep(units) * (units === 'oz' ? 2 : 1)}
+          min={toDisplay(MIN_GOAL_ML, units)}
+          max={toDisplay(MAX_GOAL_ML, units)}
+          onChange={(v) => updateSettings({ goalMl: fromDisplay(v, units) })}
+          format={(v) => `${v} ${units}`}
+          accessibilityLabel={t('Tagesziel', 'Daily goal')}
+          decrementLabel={t('Ziel verringern', 'Decrease goal')}
+          incrementLabel={t('Ziel erhöhen', 'Increase goal')}
+        />
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
+          <Text variant="caption" className="flex-1 text-[15px] leading-[20px]">
+            {t('Empfohlen', 'Recommended')}: {toDisplay(recommended, units)} {units}
+          </Text>
+          <Button variant="secondary" size="sm" disabled={recommended === goalMl} onPress={() => updateSettings({ goalMl: recommended })}>
+            {t('Übernehmen', 'Use it')}
+          </Button>
+        </View>
+      </Block>
+      <ListRow icon={Scale} iconColor="mutedForeground" title={t('Gewicht und Aktivität', 'Weight and activity')} subtitle={body} onPress={() => setBodyOpen(true)} />
+      {bodyOpen && <BodySheet onClose={() => setBodyOpen(false)} />}
+    </Section>
+  )
+}
+
+/** Weight and activity for the recommendation. */
+function BodySheet({ onClose }: { onClose: () => void }) {
+  const weightKg = useApp((s) => s.settings.weightKg)
+  const activity = useApp((s) => s.settings.activity ?? 'low')
+  const updateSettings = useApp((s) => s.updateSettings)
+  return (
+    <Sheet
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={t('Gewicht und Aktivität', 'Weight and activity')}
+      description={t('Nur für die Empfehlung, bleibt bei dir.', 'Only used for the recommendation.')}
+      closeLabel={t('Schließen', 'Close')}
+      footer={<Button onPress={onClose}>{t('Fertig', 'Done')}</Button>}
+    >
+      <Text variant="label">{t('Gewicht', 'Weight')}</Text>
+      <Stepper
+        value={weightKg ?? 70}
+        min={30}
+        max={200}
+        onChange={(v) => updateSettings({ weightKg: v })}
+        format={(v) => `${v} kg`}
+        accessibilityLabel={t('Gewicht', 'Weight')}
+        decrementLabel={t('Weniger', 'Less')}
+        incrementLabel={t('Mehr', 'More')}
+      />
+      <Text variant="label">{t('Bewegung am Tag', 'Daily activity')}</Text>
+      <ToggleGroup<Activity>
+        stretch
+        accessibilityLabel={t('Bewegung am Tag', 'Daily activity')}
+        value={activity}
+        onValueChange={(a) => updateSettings({ activity: a, weightKg: weightKg ?? 70 })}
+        options={(['low', 'medium', 'high'] as const).map((a) => ({ value: a, label: activityLabel(a) }))}
+      />
+    </Sheet>
+  )
+}
+
+function UnitsSection() {
+  const units = useApp((s) => s.settings.units)
+  const updateSettings = useApp((s) => s.updateSettings)
+  return (
+    <Section title={t('Einheiten', 'Units')}>
+      <Block>
+        <ToggleGroup
+          stretch
+          accessibilityLabel={t('Einheit', 'Unit')}
+          value={units}
+          onValueChange={(u) => updateSettings({ units: u })}
+          options={[
+            { value: 'ml', label: t('Milliliter (ml)', 'Millilitres (ml)') },
+            { value: 'oz', label: t('Unzen (oz)', 'Ounces (oz)') },
+          ]}
+        />
+      </Block>
+    </Section>
+  )
+}
+
+function AccountSection() {
+  const { signedIn, email } = useSession()
+  return (
+    <Section title={t('Konto und Sync', 'Account and sync')}>
+      <ListRow
+        icon={UserRound}
+        iconColor="primary"
+        title={t('Konto', 'Account')}
+        subtitle={signedIn ? (email ?? t('Angemeldet', 'Signed in')) : t('Optional: deine Schlucke auf allen Geräten', 'Optional: your sips on every device')}
+        onPress={() => router.push('/account')}
+      />
+      {signedIn && <SyncRow />}
+      <ListRow
+        icon={Watch}
+        iconColor="waterDeep"
+        title={t('Uhr verbinden', 'Connect watch')}
+        subtitle={t('Code von deiner Wear OS Uhr eingeben', 'Enter the code from your Wear OS watch')}
+        onPress={() => router.push('/connect-watch')}
+      />
+    </Section>
+  )
+}
+
+function AppSection() {
+  const haptics = usePrefs((s) => s.haptics)
+  const setHaptics = usePrefs((s) => s.setHaptics)
+  const exportData = async () => {
+    try {
+      if (!(await exportCsv())) toast(t('Teilen ist auf diesem Gerät nicht möglich.', 'Sharing is not available on this device.'))
+    } catch {
+      toast.error(t('Export hat nicht geklappt.', "The export didn't work."))
+    }
+  }
+  return (
+    <Section title={t('App', 'App')}>
+      {canSelfUpdate && <UpdateRow />}
+      <ListRow
+        icon={Vibrate}
+        iconColor="mutedForeground"
+        title={t('Haptik', 'Haptics')}
+        subtitle={t('Sanftes Vibrieren beim Eintragen', 'Gentle vibration when you log')}
+        trailing={<Switch value={haptics} onValueChange={setHaptics} accessibilityLabel={t('Haptik', 'Haptics')} />}
+      />
+      <ListRow
+        icon={FileSpreadsheet}
+        iconColor="mint"
+        title={t('Daten exportieren', 'Export data')}
+        subtitle={t('Alle Einträge als CSV-Tabelle', 'All entries as a CSV spreadsheet')}
+        onPress={() => void exportData()}
+      />
+    </Section>
+  )
+}
+
+/** App update card: current release, check, install with progress (Android release builds only). */
+function UpdateRow() {
+  const { release, checking, progress, checked } = useUpdate()
+  const subtitle =
+    progress !== null
+      ? t(`Wird geladen … ${Math.round(progress * 100)} %`, `Downloading … ${Math.round(progress * 100)} %`)
+      : release
+        ? t(`Version ${release.tag} ist bereit`, `Version ${release.tag} is ready`)
+        : checked
+          ? t('Du hast die neueste Version', "You're up to date")
+          : t(`Version ${currentRelease}`, `Version ${currentRelease}`)
+  return (
+    <ListRow
+      icon={Download}
+      iconColor="waterDeep"
+      title={t('App-Update', 'App update')}
+      subtitle={subtitle}
+      trailing={
+        release ? (
+          <Button size="sm" loading={progress !== null} onPress={() => void installRelease(release)}>
+            {t('Installieren', 'Install')}
+          </Button>
+        ) : (
+          <Button variant="secondary" size="sm" loading={checking} onPress={() => void checkForUpdate()}>
+            {t('Prüfen', 'Check')}
+          </Button>
+        )
+      }
+    />
+  )
+}
+
+const LICENCES = [
+  ['React Native, Expo, Expo Router', 'MIT'],
+  ['React Native Reanimated, Gesture Handler, Screens, SVG', 'MIT'],
+  ['React Native Skia', 'MIT'],
+  ['Zustand, sonner-native, Uniwind, Tailwind CSS', 'MIT'],
+  ['Lucide Icons', 'ISC'],
+  ['Nunito, Fredoka', 'SIL Open Font License 1.1'],
+  ['Hono, Better Auth', 'MIT'],
+]
+
+function AboutSection() {
+  const [licences, setLicences] = useState(false)
+  const version = [Constants.expoConfig?.version, currentRelease && `(${currentRelease})`].filter(Boolean).join(' ')
+  return (
+    <>
+      <Section title={t('Über', 'About')}>
+        <ListRow icon={Info} iconColor="mutedForeground" title="Bunny Sip" trailing={<Text className="text-muted-foreground">{version}</Text>} />
+        <ListRow icon={ScrollText} iconColor="mutedForeground" title={t('Lizenzen', 'Licences')} onPress={() => setLicences(true)} />
+      </Section>
+      <View className="items-center gap-1 pt-2">
+        <Bunny mood="happy" size={88} decorative />
+        <Text variant="caption" className="text-center">
+          {t('Mit Liebe und Karotten gemacht 🥕', 'Made with love and carrots 🥕')}
+        </Text>
+      </View>
+      <Sheet open={licences} onOpenChange={setLicences} title={t('Lizenzen', 'Licences')} closeLabel={t('Schließen', 'Close')}>
+        <Text className="text-muted-foreground">
+          {t(
+            'Bunny Sip steht auf den Schultern dieser Open-Source-Projekte. Der Hase ist eigene Kunst.',
+            'Bunny Sip stands on the shoulders of these open source projects. The bunny is original artwork.',
+          )}
+        </Text>
+        {LICENCES.map(([name, licence]) => (
+          <View key={name} className="gap-0.5">
+            <Text className="font-sans-semibold">{name}</Text>
+            <Text variant="caption">{licence}</Text>
+          </View>
+        ))}
+      </Sheet>
+    </>
+  )
+}
