@@ -16,8 +16,8 @@ const DIST = resolve(here, '../dist')
 const OUT = resolve(process.env.OUT ?? join(here, '../../docs/screenshots'))
 const PORT = Number(process.env.PORT ?? 4173)
 let BASE = `http://localhost:${PORT}`
-// A fixed Monday afternoon, so greeting, pace and charts are the same on every run.
-const NOW = new Date('2026-12-07T14:30:00+01:00')
+// A fixed Thursday afternoon, so greeting, pace and charts are the same on every run.
+const NOW = new Date('2026-12-10T14:30:00+01:00')
 
 function loadPlaywright() {
   try {
@@ -66,6 +66,8 @@ async function newPage(browser, colorScheme, storage) {
 }
 
 async function shot(page, name) {
+  // Toasts are short lived; wait until they are gone so they do not cover the screen.
+  await page.locator('[data-sonner-toast]').first().waitFor({ state: 'hidden', timeout: 12_000 }).catch(() => undefined)
   await page.waitForTimeout(500)
   await page.screenshot({ path: join(OUT, `${name}.png`) })
   step(`screenshot ${name}`)
@@ -122,7 +124,7 @@ async function seedHistory(page) {
   await page.evaluate((now) => {
     const state = JSON.parse(localStorage.getItem('bunny-sip'))
     const drinks = ['water', 'water', 'tea', 'coffee', 'sparkling', 'water', 'juice', 'milk']
-    const amounts = [2300, 1900, 2450, 1400, 2200, 2600, 2100, 900, 2250, 2400, 1750, 2500, 2200, 2350, 1200, 2300, 2500, 2150, 2400, 1600, 2250, 2300, 2200, 2550, 2100, 2350, 2400]
+    const amounts = [2400, 2100, 2500, 2450, 1500, 2600, 2400, 2550, 2450, 2500, 2400, 2650, 2450, 1900, 2500, 2400, 2600, 2450, 2500, 2550, 2400, 2450, 2600, 2500, 2050, 2450, 2500]
     amounts.forEach((total, i) => {
       const day = new Date(now - (amounts.length - i) * 86_400_000)
       for (let j = 0, left = total; left > 0; j++) {
@@ -146,6 +148,8 @@ async function tabs(page, suffix = '') {
   await shot(page, `history${suffix}`)
   await page.getByRole('tab', { name: 'Hasenbau' }).click()
   await page.getByText('Kleiderschrank').waitFor()
+  await page.mouse.move(200, 400)
+  await page.mouse.wheel(0, -4000)
   await shot(page, `burrow${suffix}`)
 }
 
