@@ -54,6 +54,13 @@ jobs:
       - run: npm test -- --ci
       - run: npx expo prebuild --platform android --no-install
 
+      - name: Require the upload key for releases
+        # A release signed with the public debug key could be replaced by anyone. Test builds may use it.
+        if: env.RELEASE != '' && env.KEYSTORE == ''
+        run: |
+          echo "::error::Set the secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEY_PASSWORD before publishing a release (see README)."
+          exit 1
+
       - name: Signing key
         if: env.KEYSTORE != ''
         run: |
@@ -93,6 +100,13 @@ jobs:
       - name: Android SDK platform
         # Current AndroidX needs compileSdk 37.2, which the runner image may not have yet.
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" > /dev/null
+
+      - name: Require the upload key for releases
+        # A release signed with the public debug key could be replaced by anyone. Test builds may use it.
+        if: env.RELEASE != '' && env.KEYSTORE == ''
+        run: |
+          echo "::error::Set the secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEY_PASSWORD before publishing a release (see README)."
+          exit 1
 
       - name: Signing key
         if: env.KEYSTORE != ''
