@@ -62,3 +62,6 @@ export type SyncResponse = {
   entries: DrinkEntry[]
   settings: Settings | null
 }
+
+/** UI languages with translated copy in the shared package. */
+export type Lang = 'de' | 'en'

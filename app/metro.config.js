@@ -1,5 +1,6 @@
 const path = require('node:path')
 const { getDefaultConfig } = require('expo/metro-config')
+const { withUniwindConfig } = require('uniwind/metro')
 
 const config = getDefaultConfig(__dirname)
 
@@ -21,4 +22,8 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   return resolve(ctx, moduleName, platform)
 }
 
-module.exports = config
+// Uniwind (Tailwind 4 for React Native) has to be the outermost wrapper.
+module.exports = withUniwindConfig(config, {
+  cssEntryFile: './src/global.css',
+  dtsFile: './src/uniwind-types.d.ts',
+})

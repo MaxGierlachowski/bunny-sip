@@ -1,0 +1,77 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+// Release number from CI (001, 002, ...), the same tag as the phone APK.
+val release = providers.environmentVariable("BUNNY_RELEASE").orNull?.toIntOrNull() ?: 1
+val apiUrl = providers.gradleProperty("bunnyApiUrl").orNull.orEmpty().trimEnd('/')
+val uploadStore = providers.environmentVariable("BUNNY_STORE_FILE").orNull
+
+android {
+    namespace = "app.bunnysip.wear"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "app.bunnysip"
+        minSdk = 30
+        targetSdk = 36
+        versionCode = 1_000_000 + release
+        versionName = "%03d".format(release)
+        buildConfigField("String", "API_URL", "\"$apiUrl\"")
+    }
+
+    signingConfigs {
+        if (uploadStore != null) create("upload") {
+            storeFile = file(uploadStore)
+            storePassword = System.getenv("BUNNY_KEY_PASSWORD")
+            keyAlias = "upload"
+            keyPassword = System.getenv("BUNNY_KEY_PASSWORD")
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.activity.compose)
+    implementation(libs.wear.compose.material3)
+    implementation(libs.wear.compose.foundation)
+    implementation(libs.tiles)
+    implementation(libs.protolayout)
+    implementation(libs.protolayout.expression)
+    implementation(libs.protolayout.material3)
+    implementation(libs.complications.data.source)
+    implementation(libs.work.runtime)
+    implementation(libs.datastore)
+    implementation(libs.concurrent.futures)
+    implementation(libs.coroutines.android)
+    implementation(libs.serialization.json)
+    implementation(libs.okhttp)
+    debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.wear.compose.ui.tooling)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.mockwebserver)
+}

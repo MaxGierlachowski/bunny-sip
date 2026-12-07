@@ -1,9 +1,75 @@
-:root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+@import 'tailwindcss';
+@import 'uniwind';
+
+@source '../src';
+
+/*
+ * Bunny Sip design tokens (docs/PLAN.md section 3). The app follows the system appearance, there is no in-app toggle.
+ * The same hex values live in src/theme/colors.ts for SVG and Skia drawings; change both together.
+ *
+ * Deviations from the plan table, for WCAG AA: muted-foreground is darker in light mode (#75646F, 5.2:1 on
+ * background instead of 3.8:1), and text on pink always uses ink (primary-foreground).
+ */
+@layer theme {
+  :root {
+    @variant light {
+      --color-background: #fff8f1;
+      --color-foreground: #3b2f3a;
+      --color-card: #ffffff;
+      --color-muted: #f8ede6;
+      --color-muted-foreground: #75646f;
+      --color-primary: #ff8fb1;
+      --color-primary-foreground: #3b2f3a;
+      --color-secondary: #ffe4ec;
+      --color-secondary-foreground: #3b2f3a;
+      --color-water: #5ab4f5;
+      --color-water-deep: #2e86de;
+      --color-carrot: #ff9f43;
+      --color-mint: #5cc98f;
+      --color-destructive: #c2334f;
+      --color-border: #f1e4da;
+      --color-input: #eadbd0;
+      --color-ring: #ff8fb1;
+    }
+
+    @variant dark {
+      --color-background: #17141f;
+      --color-foreground: #f6eef2;
+      --color-card: #221e2c;
+      --color-muted: #2c2638;
+      --color-muted-foreground: #a89ba6;
+      --color-primary: #ff9dbb;
+      --color-primary-foreground: #3b2f3a;
+      --color-secondary: #3a2a3c;
+      --color-secondary-foreground: #f6eef2;
+      --color-water: #6ec1ff;
+      --color-water-deep: #3f95e8;
+      --color-carrot: #ffb066;
+      --color-mint: #6fdca1;
+      --color-destructive: #ff7a8a;
+      --color-border: #332c3f;
+      --color-input: #3d3549;
+      --color-ring: #ff9dbb;
+    }
+  }
+}
+
+@theme {
+  /* Fonts are loaded per weight in src/app/_layout.tsx, so every weight is its own family. */
+  --font-sans: 'Nunito_400Regular';
+  --font-sans-semibold: 'Nunito_600SemiBold';
+  --font-sans-bold: 'Nunito_700Bold';
+  --font-sans-extrabold: 'Nunito_800ExtraBold';
+  --font-display: 'Fredoka_600SemiBold';
+  --font-display-medium: 'Fredoka_500Medium';
+  --font-display-bold: 'Fredoka_700Bold';
+
+  /* Shape: cards 24, buttons 18, chips 14, sheets 28 (top corners). */
+  --radius-card: 24px;
+  --radius-button: 18px;
+  --radius-chip: 14px;
+  --radius-sheet: 28px;
+
+  /* Soft shadow, light mode only (add dark:shadow-none next to it). */
+  --shadow-soft: 0 6px 18px rgba(59, 47, 58, 0.07);
 }
