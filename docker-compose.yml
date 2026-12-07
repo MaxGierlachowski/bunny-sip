@@ -1,14 +1,23 @@
 # Used by Dokploy (Compose service) or locally with `docker compose up`.
+# Dokploy: set the variables below under Environment, add a domain pointing to service "api" port 8787.
 services:
   api:
     build: .
     restart: unless-stopped
     environment:
+      # Required. Long random string, e.g. `openssl rand -hex 32`. Changing it signs everybody out.
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+      # Public HTTPS address of the API as the apps see it, e.g. https://bunny.example.com
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8787}
+      # Behind Traefik (Dokploy) the client address comes from X-Real-IP. Set to false when clients connect directly.
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      # Optional, comma separated extra web origins allowed for CORS and auth (e.g. a hosted web build).
+      TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
     volumes:
       - bunny-data:/data
     ports:
-      - "${PORT:-8787}:8787"
+      # Bound to localhost only: Traefik reaches the container over the Docker network, the internet does not.
+      - "127.0.0.1:${PORT:-8787}:8787"
 
 volumes:
   bunny-data:

@@ -1,6 +1,8 @@
 **/node_modules
 app
+wear
 docs
 .git
 .github
 server/data
+server/test
