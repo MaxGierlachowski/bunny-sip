@@ -67,12 +67,17 @@ async function newPage(browser, colorScheme, storage) {
 
 async function shot(page, name) {
   // Toasts are short lived; wait until they are gone so they do not cover the screen.
-  await page.locator('[data-sonner-toast]').first().waitFor({ state: 'hidden', timeout: 12_000 }).catch(() => undefined)
+  await page.getByText(/^(Rückgängig|Ansehen)$/).first().waitFor({ state: 'hidden', timeout: 12_000 }).catch(() => undefined)
   await page.waitForTimeout(500)
   await page.screenshot({ path: join(OUT, `${name}.png`) })
   step(`screenshot ${name}`)
 }
 
+const scrollTop = (page) =>
+  page.evaluate(() => {
+    window.scrollTo(0, 0)
+    document.querySelectorAll('div').forEach((el) => el.scrollTop > 0 && el.scrollTo(0, 0))
+  })
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 
 async function onboarding(page) {
@@ -111,8 +116,7 @@ async function logDrinks(page) {
   await page.getByText('Getränk hinzufügen').waitFor()
   await page.getByRole('radio', { name: 'Tee', exact: true }).click()
   await page.getByRole('radio', { name: 'vor 30 Min.', exact: true }).click()
-  await page.mouse.move(200, 300)
-  await page.mouse.wheel(0, -2000)
+  await scrollTop(page)
   await shot(page, 'drink-sheet')
   await button(page, '300 ml Tee hinzufügen').click()
   await page.getByTestId('today-total').filter({ hasText: '1.050' }).waitFor()
@@ -124,7 +128,7 @@ async function seedHistory(page) {
   await page.evaluate((now) => {
     const state = JSON.parse(localStorage.getItem('bunny-sip'))
     const drinks = ['water', 'water', 'tea', 'coffee', 'sparkling', 'water', 'juice', 'milk']
-    const amounts = [2400, 2100, 2500, 2450, 1500, 2600, 2400, 2550, 2450, 2500, 2400, 2650, 2450, 1900, 2500, 2400, 2600, 2450, 2500, 2550, 2400, 2450, 2600, 2500, 2050, 2450, 2500]
+    const amounts = [2400, 2100, 2500, 2450, 1500, 2600, 2400, 2550, 2450, 2500, 2400, 2650, 2450, 1900, 2500, 2400, 2600, 2450, 2500, 2550, 2400, 2450, 2600, 2500, 2450, 2450, 2500]
     amounts.forEach((total, i) => {
       const day = new Date(now - (amounts.length - i) * 86_400_000)
       for (let j = 0, left = total; left > 0; j++) {
@@ -148,8 +152,7 @@ async function tabs(page, suffix = '') {
   await shot(page, `history${suffix}`)
   await page.getByRole('tab', { name: 'Hasenbau' }).click()
   await page.getByText('Kleiderschrank').waitFor()
-  await page.mouse.move(200, 400)
-  await page.mouse.wheel(0, -4000)
+  await scrollTop(page)
   await shot(page, `burrow${suffix}`)
 }
 
