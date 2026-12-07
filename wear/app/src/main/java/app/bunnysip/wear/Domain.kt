@@ -187,3 +187,14 @@ class RotaryStepper(
 /** Short text for complications: "850" (ml) or "1.3 L". */
 fun shortAmount(ml: Int, locale: Locale = Locale.getDefault()): String =
     if (ml < 1000) "$ml" else String.format(locale, "%.1f L", ml / 1000.0)
+
+/** What every surface shows: today's total, goal, entries and the bunny's mood. */
+data class Today(val drunkMl: Int, val goalMl: Int, val entries: List<DrinkEntry>, val mood: Mood) {
+    val progress get() = progress(drunkMl, goalMl)
+}
+
+fun today(state: WatchState, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): Today {
+    val entries = todayEntries(state, now, zone)
+    val drunk = effectiveMl(entries)
+    return Today(drunk, state.settings.goalMl, entries, mood(drunk, state.settings, now.atZone(zone).toLocalTime()))
+}
