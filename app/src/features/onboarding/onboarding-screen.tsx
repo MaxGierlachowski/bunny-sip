@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import Animated, { FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight, LinearTransition } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Button } from '@/components/ui'
+import { Button, EdgeFade } from '@/components/ui'
 import { requestReminders } from '@/features/reminders'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
@@ -63,11 +63,11 @@ export function OnboardingScreen() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} className="flex-1 bg-background">
       <View className="min-h-16 flex-row items-center px-3" style={{ paddingTop: insets.top + 4 }}>
-        <View className="w-24">
+        <View className="flex-1 items-start">
           {step > 0 && <Button variant="ghost" size="icon" icon={ChevronLeft} accessibilityLabel={t('Zurück', 'Back')} onPress={() => go(step - 1)} haptic="select" />}
         </View>
         <Dots step={step} count={STEPS.length} />
-        <View className="w-24 items-end">
+        <View className="flex-1 items-end">
           {step > 0 && !last && (
             <Button variant="ghost" size="sm" onPress={() => finish(false)} haptic="select">
               {t('Überspringen', 'Skip')}
@@ -76,11 +76,15 @@ export function OnboardingScreen() {
         </View>
       </View>
 
-      <ScrollView className="flex-1" contentContainerClassName="px-6 pt-2 pb-6" keyboardShouldPersistTaps="handled">
-        <Animated.View key={step} entering={(forward ? FadeInRight : FadeInLeft).duration(320)} exiting={(forward ? FadeOutLeft : FadeOutRight).duration(180)}>
-          <Step draft={draft} update={update} onNext={next} />
-        </Animated.View>
-      </ScrollView>
+      <View className="flex-1">
+        <ScrollView className="flex-1" contentContainerClassName="px-6 pt-4 pb-8" keyboardShouldPersistTaps="handled">
+          <Animated.View key={step} entering={(forward ? FadeInRight : FadeInLeft).duration(320)} exiting={(forward ? FadeOutLeft : FadeOutRight).duration(180)}>
+            <Step draft={draft} update={update} onNext={next} />
+          </Animated.View>
+        </ScrollView>
+        <EdgeFade fade={20} />
+        <EdgeFade edge="bottom" fade={24} />
+      </View>
 
       <View className="gap-1 px-6 pt-2" style={{ paddingBottom: insets.bottom + 12 }}>
         {last ? (
@@ -108,7 +112,7 @@ function Dots({ step, count }: { step: number; count: number }) {
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={t(`Schritt ${step + 1} von ${count}`, `Step ${step + 1} of ${count}`)}
-      className="flex-1 flex-row items-center justify-center gap-2"
+      className="flex-row items-center justify-center gap-2 px-2"
     >
       {Array.from({ length: count }, (_, i) => (
         <Animated.View key={i} layout={LinearTransition.duration(250)} className={cn('h-2 rounded-full', i === step ? 'w-7 bg-primary' : i < step ? 'w-2 bg-primary/50' : 'w-2 bg-input')} />

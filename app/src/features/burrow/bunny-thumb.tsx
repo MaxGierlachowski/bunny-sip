@@ -6,8 +6,8 @@ import * as art from '@/components/bunny/shapes'
  * A still, cheap bunny for the outfit grid: the same artwork as <Bunny>, drawn in one SVG without any animation,
  * so a dozen of them cost nothing.
  */
-export function BunnyThumb({ outfit, size = 72 }: { outfit: string | null; size?: number }) {
-  const colors = art.furColors[useColorScheme() === 'dark' ? 'dark' : 'light']
+export function BunnyThumb({ outfit, fur, size = 72 }: { outfit: string | null; fur?: string | null; size?: number }) {
+  const colors = art.furPalette(fur, useColorScheme() === 'dark' ? 'dark' : 'light')
   const clothes = art.outfit((art.OUTFITS as readonly string[]).includes(outfit ?? '') ? (outfit as art.Outfit) : null)
   const pose = art.earPose.happy
   const ear = (side: 'left' | 'right') => {
@@ -29,6 +29,7 @@ export function BunnyThumb({ outfit, size = 72 }: { outfit: string | null; size?
       <Shapes shapes={art.face('happy')} />
       <Shapes shapes={art.eyes('happy')} />
       <Shapes shapes={clothes.front} />
+      <Shapes shapes={clothes.sparkles} />
     </Svg>
   )
 }

@@ -1,42 +1,50 @@
-import { ScrollView, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { dayKey, drinkInfo, entriesForDay, todayStats, type BunnyStatus, type DrinkEntry } from '@shared/index.ts'
+import { View } from 'react-native'
+import { router, useIsFocused } from 'expo-router'
+import { useState } from 'react'
+import { activeEntries, dayKey, drinkInfo, effectiveMl, entriesForDay, rewards, todayStats, weekPath, type BunnyStatus, type DrinkEntry } from '@shared/index.ts'
 import { BunnyScene } from '@/components/bunny/BunnyScene'
 import { Confetti } from '@/components/bunny/Confetti'
-import { Text } from '@/components/ui'
+import { Button, ScreenScroll, Text } from '@/components/ui'
 import { t } from '@/lib/lang'
 import { useApp } from '@/store'
 import { EntryList } from './entry-list'
 import { longDate, volumeLabel } from './format'
 import { QuickAdd } from './quick-add'
 import { TodayProgress } from './today-progress'
-import { useAchievementToasts, useGoalCelebration } from './use-moments'
+import { useAchievementToasts, useGoalCelebration, useTrailMoments } from './use-moments'
 import { useNow } from './use-now'
+import { WeekPathMap } from './week-path'
+
+/** Today shows the newest drinks only; the rest are one tap away on the day page. */
+const RECENT = 3
+/** Scrolled further than this, the hero (bunny and glass) is out of view. */
+const HERO_HEIGHT = 520
 
 /** Today tab: greeting, bunny and glass, the numbers, one-tap cups and today's drinks. */
 export function TodayScreen() {
-  const insets = useSafeAreaInsets()
   const now = useNow()
   const entries = useApp((s) => s.entries)
   const settings = useApp((s) => s.settings)
   const celebratedDay = useApp((s) => s.celebratedDay)
+  // The glass and the bunny only animate while they can be seen: this tab is shown and the hero is not scrolled away.
+  const focused = useIsFocused()
+  const [heroInView, setHeroInView] = useState(true)
 
   const stats = todayStats(entries, settings, now)
   const today = entriesForDay(entries, stats.dayKey, settings.dayStart).reverse()
   const logKey = loggedToday(entries, stats.dayKey, settings.dayStart)
+  const path = weekPath(entries, settings, stats.dayKey)
+  const wallet = rewards(entries, settings)
+  const totalMl = activeEntries(entries).reduce((sum, e) => sum + effectiveMl(e), 0)
   useGoalCelebration(stats)
   useAchievementToasts(now)
+  useTrailMoments(path, wallet)
 
   const name = settings.bunnyName || 'Hops'
   const sceneLabel = `${moodLine(stats.status, name)} ${t('Glas', 'Glass')}: ${volumeLabel(stats.drankMl, settings.units)} / ${volumeLabel(stats.goalMl, settings.units)}`
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerClassName="gap-6 px-5"
-      contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 32 }}
-    >
+    <ScreenScroll contentContainerClassName="gap-6 px-5" scrollEventThrottle={100} onScroll={(e) => setHeroInView(e.nativeEvent.contentOffset.y < HERO_HEIGHT)}>
       <View className="gap-1">
         <Text variant="caption" className="uppercase tracking-wider">
           {longDate(now)}
@@ -51,6 +59,8 @@ export function TodayScreen() {
             progress={stats.progress}
             mood={stats.status}
             outfit={settings.outfit}
+            fur={settings.fur}
+            paused={!focused || !heroInView}
             hopKey={logKey}
             dropKey={logKey}
             liquidColor={today[0] ? drinkInfo(today[0].drink).color : null}
@@ -71,7 +81,14 @@ export function TodayScreen() {
           {today.length > 0 && <Text variant="caption">{today.length === 1 ? t('1 Getränk', '1 drink') : t(`${today.length} Getränke`, `${today.length} drinks`)}</Text>}
         </View>
         {today.length ? (
-          <EntryList entries={today} units={settings.units} />
+          <>
+            <EntryList entries={today.slice(0, RECENT)} units={settings.units} />
+            {today.length > RECENT && (
+              <Button variant="ghost" size="sm" haptic="select" onPress={() => router.push(`/day/${stats.dayKey}`)}>
+                {t(`Alle ${today.length} anzeigen`, `Show all ${today.length}`)}
+              </Button>
+            )}
+          </>
         ) : (
           <View className="items-center gap-1 rounded-card border-2 border-dashed border-border px-6 py-7">
             <Text variant="headline" className="text-center">
@@ -83,7 +100,18 @@ export function TodayScreen() {
           </View>
         )}
       </View>
-    </ScrollView>
+
+      <WeekPathMap
+        path={path}
+        rewards={wallet}
+        totalMl={totalMl}
+        goalMl={settings.goalMl}
+        units={settings.units}
+        name={name}
+        outfit={settings.outfit}
+        fur={settings.fur}
+      />
+    </ScreenScroll>
   )
 }
 

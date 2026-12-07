@@ -14,6 +14,8 @@ export type GlassCanvasProps = {
   shine: string
   /** Changes when a drop lands: the surface splashes. */
   splashKey?: number
+  /** Stop the waves and bubbles while the glass is off screen. */
+  paused?: boolean
   /** Wait this long (ms) before the level moves, so a falling drop lands first. */
   levelDelay?: number
 }

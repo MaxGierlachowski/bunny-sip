@@ -323,7 +323,7 @@ try {
 
   await flow('7 Burrow: an unlocked outfit is selectable, a locked one is not', () => [phone], async () => {
     await tab(phone, 'Burrow')
-    await phone.getByText('Wardrobe').waitFor()
+    await phone.getByRole('heading', { name: 'Wardrobe' }).waitFor()
     const scarf = radio(phone, 'Scarf')
     await scarf.click()
     await until(async () => (await scarf.getAttribute('aria-checked')) === 'true', 'scarf selected')
@@ -523,7 +523,7 @@ try {
     metrics.historyMs = Date.now() - t
     t = Date.now()
     await tab(big, 'Burrow')
-    await big.getByText('Wardrobe').waitFor({ timeout: 20_000 })
+    await big.getByRole('heading', { name: 'Wardrobe' }).waitFor({ timeout: 20_000 })
     metrics.burrowMs = Date.now() - t
     await tab(big, 'Today')
     const shown = Number((await total(big)).replace(/,/g, ''))

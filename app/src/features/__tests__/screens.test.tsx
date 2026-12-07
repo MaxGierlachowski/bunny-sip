@@ -16,6 +16,7 @@ jest.mock('expo-sqlite/kv-store', () => ({
 }))
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), navigate: jest.fn(), canGoBack: () => true },
+  useIsFocused: () => true,
 }))
 // Toasts are checked through their calls; the undo callback is invoked by the test.
 jest.mock('@/lib/toast', () => ({

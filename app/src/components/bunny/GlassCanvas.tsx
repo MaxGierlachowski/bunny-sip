@@ -26,7 +26,7 @@ const BUBBLES = [
  * rising bubbles, a soft outline and highlights. Waves move on the UI thread (frame callback);
  * with Reduce Motion the surface is flat and still. Web loads this file lazily (SkiaGlass.web.tsx).
  */
-export default function GlassCanvas({ width, height, progress, top, bottom, outline, glassFill, shine, splashKey, levelDelay = 0 }: GlassCanvasProps) {
+export default function GlassCanvas({ width, height, progress, top, bottom, outline, glassFill, shine, splashKey, paused = false, levelDelay = 0 }: GlassCanvasProps) {
   const reduceMotion = useReducedMotion()
   const g = glassGeometry(width, height)
   const glassPath = Skia.Path.MakeFromSVGString(g.outer)!
@@ -49,9 +49,10 @@ export default function GlassCanvas({ width, height, progress, top, bottom, outl
   const frames = useFrameCallback((info) => {
     time.set(info.timeSinceFirstFrame / 1000)
   }, false)
+  // The waves cost a frame callback, so they only run while someone can see them.
   useEffect(() => {
-    frames.setActive(!reduceMotion)
-  }, [frames, reduceMotion])
+    frames.setActive(!reduceMotion && !paused)
+  }, [frames, reduceMotion, paused])
 
   const { left, right, innerTop, innerBottom } = g
   const fillHeight = (innerBottom - innerTop) * FILL_SHARE

@@ -39,7 +39,13 @@ it gets sleepy or thirsty at worst. No ads, no paywall in v1.
 4. **Burrow** (tab 3, the collection and motivation layer)
    - Bunny with selectable outfits (scarf, bow, sun hat, headphones, crown, etc.) and a background colour, unlocked by
      milestones (first log, 3/7/14/30/100 day streak, 10/50/100 goals reached). All free.
-   - Achievement list with progress. No loot boxes, no currency in v1.
+   - Achievement list with progress. No loot boxes, no real money.
+   - **Weekly trail** (on Today, under the day view, fading in): a winding path six daily goals long. Each day adds at most
+     one daily goal, so one missed day can be made up. Coins every half goal (5, 10 at whole goals), fun fact signs about
+     the total drunk, and a chest at the end with an epic outfit (unicorn horn, wizard hat, space helmet, fairy wings, in
+     that order; 50 bonus coins after that). Coins buy shop outfits and fur colours in the Burrow.
+   - Coins are never stored: they are derived from the history (`shared/rewards.ts`), so devices always agree.
+     Purchases are `Settings.wardrobe` and sync with the settings.
 5. **Settings** (tab 4)
    - Daily goal, units, cups (edit favourite cups: name, size, drink type), day starts at (default 04:00 so night owls log into "today").
    - Reminders: on/off, active window, interval (60, 90, 120, 180 min), smart behaviour (skip right after a log, stop after the goal).
@@ -141,7 +147,7 @@ wear/                    Wear OS app (Gradle, Kotlin, Compose for Wear OS, Tiles
 ### 4.1 Data model (integers in ml, ISO timestamps in UTC)
 
 - `DrinkEntry { id (uuid v7), drink (DrinkId), amountMl, loggedAt, updatedAt, deletedAt? }`
-- `Settings` (one row per user, synced as a whole with `updatedAt`): goal, units, day start, wake/sleep, reminders, bunny name, outfit, favourite cups.
+- `Settings` (one row per user, synced as a whole with `updatedAt`): goal, units, day start, wake/sleep, reminders, bunny name, outfit, fur colour, bought items (wardrobe), favourite cups.
 - Effective water = `amountMl * hydrationFactor` of the drink. Factors follow the Beverage Hydration Index (Maughan 2016):
   water, sparkling, tea, coffee, soda, juice 1.0; milk 1.2; sports drink 1.1; smoothie 0.9; soup 0.9; other 1.0. Shown openly in the drink sheet.
 

@@ -1,5 +1,5 @@
 import Constants from 'expo-constants'
-import { router } from 'expo-router'
+import { router, useIsFocused } from 'expo-router'
 import { Download, FileSpreadsheet, Info, Scale, ScrollText, UserRound, Vibrate, Watch } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
@@ -87,7 +87,7 @@ function BodySheet({ onClose }: { onClose: () => void }) {
       title={t('Gewicht und Aktivität', 'Weight and activity')}
       description={t('Wird nur für die Empfehlung genutzt.', 'Only used for the recommendation.')}
       closeLabel={t('Schließen', 'Close')}
-      footer={<Button onPress={onClose}>{t('Fertig', 'Done')}</Button>}
+      footer={(close) => <Button onPress={() => close()}>{t('Fertig', 'Done')}</Button>}
     >
       <Text variant="label">{t('Gewicht', 'Weight')}</Text>
       <Stepper
@@ -230,6 +230,7 @@ const LICENCES = [
 ]
 
 function AboutSection() {
+  const focused = useIsFocused()
   const [licences, setLicences] = useState(false)
   const version = [Constants.expoConfig?.version, currentRelease && `(${currentRelease})`].filter(Boolean).join(' ')
   return (
@@ -239,7 +240,7 @@ function AboutSection() {
         <ListRow icon={ScrollText} iconColor="mutedForeground" title={t('Lizenzen', 'Licences')} onPress={() => setLicences(true)} />
       </Section>
       <View className="items-center gap-1 pt-2">
-        <Bunny mood="happy" size={88} decorative />
+        <Bunny mood="happy" size={88} decorative paused={!focused} />
         <Text variant="caption" className="text-center">
           {t('Mit Liebe und Karotten gemacht 🥕', 'Made with love and carrots 🥕')}
         </Text>

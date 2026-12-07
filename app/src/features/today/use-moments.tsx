@@ -1,7 +1,7 @@
 import { router } from 'expo-router'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { AccessibilityInfo } from 'react-native'
-import { ACHIEVEMENTS, achievementById, evaluateAchievements, newlyUnlocked, type TodayStats } from '@shared/index.ts'
+import { ACHIEVEMENTS, achievementById, evaluateAchievements, newlyUnlocked, type Rewards, type TodayStats, type WeekPath } from '@shared/index.ts'
 import { Button } from '@/components/ui'
 import { outfitName } from '@/features/burrow/outfits'
 import { haptic } from '@/lib/haptics'
@@ -66,4 +66,43 @@ export function useAchievementToasts(now: Date) {
     }, 900)
     return () => clearTimeout(timer)
   }, [fresh])
+}
+
+/** Coins picked up on the weekly trail and the epic at its end, told with a toast while the app is open. */
+export function useTrailMoments(path: WeekPath, rewards: Rewards) {
+  const epic = rewards.epics.at(-1)
+  const last = useRef({ week: path.weekKey, coins: path.coins, complete: path.complete })
+  useEffect(() => {
+    const before = last.current
+    last.current = { week: path.weekKey, coins: path.coins, complete: path.complete }
+    if (before.week !== path.weekKey || path.coins <= before.coins) return
+    const gained = path.coins - before.coins
+    // After the drop and the hop, while the bunny walks.
+    const timer = setTimeout(() => {
+      if (!path.complete || before.complete) {
+        toast(t(`+${gained} Münzen auf dem Wochenpfad`, `+${gained} coins on the weekly trail`), { id: `coins-${path.weekKey}` })
+        return
+      }
+      haptic.success()
+      const id = `epic-${path.weekKey}`
+      toast(epic ? t(`Wochenziel geschafft! Epic freigeschaltet: ${outfitName(epic)}`, `Weekly goal done! Epic unlocked: ${outfitName(epic)}`) : t(`Wochenziel geschafft! +${gained} Münzen`, `Weekly goal done! +${gained} coins`), {
+        id,
+        duration: 7000,
+        action: (
+          <Button
+            variant="secondary"
+            size="sm"
+            haptic="select"
+            onPress={() => {
+              toast.dismiss(id)
+              router.navigate('/burrow')
+            }}
+          >
+            {t('Ansehen', 'View')}
+          </Button>
+        ),
+      })
+    }, 1200)
+    return () => clearTimeout(timer)
+  }, [path.weekKey, path.coins, path.complete, epic])
 }

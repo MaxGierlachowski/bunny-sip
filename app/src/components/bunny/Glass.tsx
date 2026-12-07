@@ -16,6 +16,8 @@ export type GlassProps = {
   liquidColor?: string | null
   /** Change this number to drop a water drop into the glass (the level then rises after it lands). */
   dropKey?: number
+  /** Stop the moving water while the glass is off screen. */
+  paused?: boolean
   /** Spoken description; default "Glass xx % full". */
   accessibilityLabel?: string
   style?: StyleProp<ViewStyle>
@@ -28,7 +30,7 @@ export const DROP_FALL_MS = 380
  * A big glass whose water level is today's progress. The liquid (Skia) has two moving waves, a gradient and
  * rising bubbles; the level springs to new values. Reduce Motion: a flat, still surface.
  */
-export function Glass({ progress, width = 180, liquidColor, dropKey, accessibilityLabel, style }: GlassProps) {
+export function Glass({ progress, width = 180, liquidColor, dropKey, paused, accessibilityLabel, style }: GlassProps) {
   const colors = useThemeColors()
   const dark = useColorScheme() === 'dark'
   const height = Math.round(width * GLASS_ASPECT)
@@ -53,6 +55,7 @@ export function Glass({ progress, width = 180, liquidColor, dropKey, accessibili
         glassFill={dark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.75)'}
         shine={dark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.8)'}
         splashKey={dropKey}
+        paused={paused}
         levelDelay={dropKey === undefined ? 0 : DROP_FALL_MS}
       />
       {dropKey !== undefined && (

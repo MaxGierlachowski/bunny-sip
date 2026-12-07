@@ -3,7 +3,7 @@ import { ChevronLeft, CircleCheck, Plus } from 'lucide-react-native'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { dayKey, entriesForDay, progress, totalsByDay } from '@shared/index.ts'
-import { Button, Card, EmptyState, Icon, ProgressBar, Text } from '@/components/ui'
+import { Button, Card, EdgeFade, EmptyState, Icon, ProgressBar, Text } from '@/components/ui'
 import { t } from '@/lib/lang'
 import { useApp } from '@/store'
 import { EntryList } from '@/features/today/entry-list'
@@ -29,7 +29,8 @@ export function DayScreen({ dayKey: key }: { dayKey: string }) {
           {longDate(keyDate(key))}
         </Text>
       </View>
-      <ScrollView contentContainerClassName="gap-5 px-5 pt-2" contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
+      <View className="flex-1">
+        <ScrollView contentContainerClassName="gap-5 px-5 pt-3" contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
         <Card
           accessible
           accessibilityLabel={t(
@@ -68,7 +69,9 @@ export function DayScreen({ dayKey: key }: { dayKey: string }) {
         <Button variant={list.length ? 'secondary' : 'primary'} icon={Plus} onPress={addPast}>
           {t('Getränk nachtragen', 'Add a drink')}
         </Button>
-      </ScrollView>
+        </ScrollView>
+        <EdgeFade fade={20} />
+      </View>
     </View>
   )
 }

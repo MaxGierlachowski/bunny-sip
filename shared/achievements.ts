@@ -1,4 +1,4 @@
-/** Milestones that unlock bunny outfits (PLAN 2.1.4). All free, no currency. */
+/** Milestones that unlock bunny outfits (PLAN 2.1.4). Coin and epic outfits live in rewards.ts. */
 import type { DrinkEntry, Lang, Settings } from './types.ts'
 import { activeEntries, goalDayKeys, streak } from './stats.ts'
 

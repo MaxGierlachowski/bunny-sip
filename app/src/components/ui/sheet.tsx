@@ -1,51 +1,130 @@
-import type { ReactNode } from 'react'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native'
-import Animated, { FadeIn, SlideInDown, useReducedMotion } from 'react-native-reanimated'
+import { useEffect, useState, type ReactNode } from 'react'
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native'
+import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler'
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { scheduleOnRN } from 'react-native-worklets'
 import { Text } from './text'
+
+/** Closes the sheet with its slide out; `after` runs once it is gone. */
+export type CloseSheet = (after?: () => void) => void
+type Slot = ReactNode | ((close: CloseSheet) => ReactNode)
 
 type Props = {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
   description?: string
-  children: ReactNode
-  /** Sticky area under the content, e.g. the Save button. */
-  footer?: ReactNode
+  /** Content; pass a function to get `close` for buttons that should slide the sheet away. */
+  children: Slot
+  /** Sticky area under the content, e.g. the Save button. Same function form as children. */
+  footer?: Slot
   /** Spoken label of the backdrop that closes the sheet. */
   closeLabel?: string
 }
 
+// The iOS sheet curve: quick start, long soft landing, no bounce.
+const OPEN = { duration: 380, easing: Easing.bezier(0.32, 0.72, 0, 1) }
+const CLOSE = { duration: 240, easing: Easing.bezier(0.32, 0.72, 0, 1) }
+
 /**
- * In-screen bottom sheet (28 dp top corners, grabber, backdrop tap and Android back close it). Built on
- * React Native's Modal, so it works on Android, iOS and web without extra native libraries.
- *
- * For a sheet that is its own route (the drink sheet), prefer an Expo Router screen with
- * `options={{ presentation: 'formSheet', sheetAllowedDetents: [0.6, 1], sheetGrabberVisible: true }}`
- * and render <SheetHeader> at its top.
+ * In-screen bottom sheet: slides up on a smooth curve, drag the grabber down (or tap the backdrop, or Android back)
+ * to close, slides away before it unmounts. Built on React Native's Modal, so it works everywhere without extra
+ * native libraries. Sheets rendered only while open (`{open && <MySheet/>}`) should close through `close`
+ * (function children or footer) so the slide out can play before the parent removes them.
  */
 export function Sheet({ open, onOpenChange, title, description, children, footer, closeLabel = 'Close' }: Props) {
   const insets = useSafeAreaInsets()
   const reduceMotion = useReducedMotion()
-  const close = () => onOpenChange(false)
+  const window = useWindowDimensions()
+  const [visible, setVisible] = useState(open)
+  const shown = useSharedValue(0)
+  const height = useSharedValue(window.height)
+  const drag = useSharedValue(0)
+  // Whether the open sheet has been measured; the slide in starts from its first layout.
+  const laidOut = useSharedValue(false)
+
+  if (open && !visible) setVisible(true)
+
+  const finishClose = () => {
+    laidOut.set(false)
+    setVisible(false)
+  }
+
+  const slideOut = (then: () => void) => {
+    shown.set(withTiming(0, reduceMotion ? { duration: 150 } : CLOSE, (done) => done && scheduleOnRN(then)))
+  }
+
+  const slideIn = () => {
+    drag.set(0)
+    shown.set(withTiming(1, reduceMotion ? { duration: 150 } : OPEN))
+  }
+
+  // Closed from outside (open became false): slide away, then unmount the modal. Reopened while sliding away: come back.
+  useEffect(() => {
+    if (!open && visible) slideOut(finishClose)
+    if (open && laidOut.get()) slideIn()
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const close: CloseSheet = (after) => {
+    slideOut(() => {
+      onOpenChange(false)
+      finishClose()
+      after?.()
+    })
+  }
+
+  // Start the slide once the real height is known, so the first frame is already off screen.
+  const onLayout = (e: LayoutChangeEvent) => {
+    height.set(e.nativeEvent.layout.height)
+    if (laidOut.get()) return
+    laidOut.set(true)
+    if (open) slideIn()
+  }
+
+  // Drag the header down to close; a short or slow drag springs back.
+  const pan = usePanGesture({
+    onUpdate: (e) => {
+      drag.set(e.translationY > 0 ? e.translationY : e.translationY / 6)
+    },
+    onDeactivate: (e) => {
+      if (e.translationY > height.get() * 0.25 || e.velocityY > 900) scheduleOnRN(close)
+      else drag.set(withSpring(0, { damping: 22, stiffness: 260 }))
+    },
+  })
+
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: reduceMotion ? 0 : (1 - shown.get()) * height.get() + drag.get() }],
+    opacity: reduceMotion ? shown.get() : 1,
+  }))
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: shown.get() }))
+  const render = (slot: Slot) => (typeof slot === 'function' ? slot(close) : slot)
 
   return (
-    <Modal visible={open} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 justify-end">
-        <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={close} className="absolute inset-0 bg-black/40" />
-        <Animated.View
-          entering={reduceMotion ? FadeIn.duration(200) : SlideInDown.springify().damping(20).stiffness(220)}
-          accessibilityViewIsModal
-          className="max-h-[90%] rounded-t-sheet bg-card"
-          style={{ paddingBottom: insets.bottom + 16 }}
-        >
-          <SheetHeader title={title} description={description} />
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4 px-5 pb-2" bounces={false}>
-            {children}
-          </ScrollView>
-          {footer && <View className="px-5 pt-3">{footer}</View>}
-        </Animated.View>
-      </KeyboardAvoidingView>
+    <Modal visible={visible} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => close()}>
+      <GestureHandlerRootView style={styles.fill}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={styles.fill} className="justify-end">
+          <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={() => close()} className="flex-1 bg-black/40" />
+          </Animated.View>
+          <Animated.View
+            onLayout={onLayout}
+            accessibilityViewIsModal
+            className="max-h-[90%] rounded-t-sheet bg-card"
+            style={[{ paddingBottom: insets.bottom + 16 }, sheetStyle]}
+          >
+            <GestureDetector gesture={pan}>
+              <View>
+                <SheetHeader title={title} description={description} />
+              </View>
+            </GestureDetector>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4 px-5 pb-2" bounces={false}>
+              {render(children)}
+            </ScrollView>
+            {footer && <View className="px-5 pt-3">{render(footer)}</View>}
+          </Animated.View>
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   )
 }
@@ -66,3 +145,5 @@ export function SheetHeader({ title, description }: { title: string; description
     </View>
   )
 }
+
+const styles = StyleSheet.create({ fill: { flex: 1 } })

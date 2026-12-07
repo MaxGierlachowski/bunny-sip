@@ -15,7 +15,7 @@ jest.mock('expo-notifications', () => ({
 }))
 // sonner-native pulls in gesture-handler, which needs the UI runtime; toasts are not under test here.
 jest.mock('sonner-native', () => ({ toast: Object.assign(jest.fn(), { error: jest.fn(), success: jest.fn(), loading: jest.fn(), dismiss: jest.fn() }) }))
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() } }))
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() }, useIsFocused: () => true }))
 
 const initial = useApp.getState()
 

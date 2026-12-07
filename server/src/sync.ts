@@ -30,6 +30,8 @@ const settingsSchema = z.object({
   }),
   bunnyName: z.string().max(40),
   outfit: z.string().max(40).nullable(),
+  fur: z.string().max(40).nullish(),
+  wardrobe: z.array(z.string().max(40)).max(100).optional(),
   cups: z.array(z.object({ id, name: z.string().max(40), drink, amountMl: z.number().int().positive().max(5000) })).max(20),
   weightKg: z.number().positive().max(500).nullish(),
   activity: z.enum(['low', 'medium', 'high']).optional(),

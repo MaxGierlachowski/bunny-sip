@@ -31,3 +31,17 @@ test('applySync merges remote entries and stores the cursor', () => {
   expect(s.entries.some((e) => e.id === 'r1')).toBe(true)
   expect(s.sync).toEqual({ cursor: 7, lastSyncedAt: '2026-12-07T10:01:00.000Z' })
 })
+
+test('buy spends earned coins once and puts the item on', () => {
+  // Six goal days in one week walk the whole trail: 130 coins.
+  const { logDrink, buy } = useApp.getState()
+  useApp.setState({ settings: { ...useApp.getState().settings, goalMl: 1000, wardrobe: [] } })
+  for (let d = 2; d <= 7; d++) logDrink({ drink: 'water', amountMl: 1000, loggedAt: new Date(2026, 10, d, 12) })
+
+  expect(buy('snorkel')).toBe(false)
+  expect(buy('party-hat')).toBe(true)
+  expect(useApp.getState().settings.outfit).toBe('party-hat')
+  expect(buy('party-hat')).toBe(false)
+  expect(buy('caramel')).toBe(false)
+  expect(useApp.getState().settings.wardrobe).toEqual(['party-hat'])
+})

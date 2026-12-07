@@ -10,6 +10,10 @@ export type BunnySceneProps = {
   progress: number
   mood: Mood
   outfit?: string | null
+  /** Fur colour id (see FURS), snow by default. */
+  fur?: string | null
+  /** Stop idle loops and moving water while the scene is off screen. */
+  paused?: boolean
   /** Increment to make the bunny hop. */
   hopKey?: number
   /** Increment to drop a drop into the glass. */
@@ -29,7 +33,7 @@ const MAX_WIDTH = 420
  * Today hero: the bunny leans on a big glass that fills with today's progress, both on one soft shadow.
  * Scales with the available width. One accessible element; the art inside is hidden from screen readers.
  */
-export function BunnyScene({ progress, mood, outfit, hopKey, dropKey, liquidColor, width, accessibilityLabel, style }: BunnySceneProps) {
+export function BunnyScene({ progress, mood, outfit, fur, paused, hopKey, dropKey, liquidColor, width, accessibilityLabel, style }: BunnySceneProps) {
   const [measured, setMeasured] = useState(0)
   const w = Math.min(width ?? measured, MAX_WIDTH)
   const onLayout = (e: LayoutChangeEvent) => setMeasured(Math.round(e.nativeEvent.layout.width))
@@ -64,11 +68,14 @@ export function BunnyScene({ progress, mood, outfit, hopKey, dropKey, liquidColo
             width={glassW}
             liquidColor={liquidColor}
             dropKey={dropKey}
+            paused={paused}
             style={{ position: 'absolute', left: glassX, top: ground - glassH - 2 }}
           />
           <Bunny
             mood={mood}
             outfit={outfit}
+            fur={fur}
+            paused={paused}
             size={bunnyW}
             hopKey={hopKey}
             shadow={false}

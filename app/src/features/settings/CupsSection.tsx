@@ -119,16 +119,16 @@ function CupSheet({ cup, isNew, canRemove, units, onSave, onRemove, onClose }: S
       onOpenChange={(open) => !open && onClose()}
       title={isNew ? t('Neuer Becher', 'New cup') : t('Becher bearbeiten', 'Edit cup')}
       closeLabel={t('Schließen', 'Close')}
-      footer={
+      footer={(close) => (
         <View className="gap-2">
-          <Button onPress={() => onSave({ ...cup, name: finalName.slice(0, 40), drink, amountMl })}>{t('Speichern', 'Save')}</Button>
+          <Button onPress={() => close(() => onSave({ ...cup, name: finalName.slice(0, 40), drink, amountMl }))}>{t('Speichern', 'Save')}</Button>
           {!isNew && canRemove && (
-            <Button variant="destructive" icon={Trash2} onPress={() => onRemove(cup)}>
+            <Button variant="destructive" icon={Trash2} onPress={() => close(() => onRemove(cup))}>
               {t('Becher entfernen', 'Remove cup')}
             </Button>
           )}
         </View>
-      }
+      )}
     >
       <Input label={t('Name', 'Name')} value={name} onChangeText={setName} placeholder={drinkLabel(drink, lang)} maxLength={40} returnKeyType="done" />
       <Text variant="label">{t('Menge', 'Amount')}</Text>

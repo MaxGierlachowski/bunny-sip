@@ -20,13 +20,15 @@ import { spring } from '@/theme/motion'
 import * as art from './shapes'
 import type { Mood, Outfit, Shape } from './shapes'
 
-export type { Mood, Outfit } from './shapes'
-export { MOODS, OUTFITS } from './shapes'
+export type { Fur, Mood, Outfit } from './shapes'
+export { EPIC_OUTFITS, FURS, MOODS, OUTFITS } from './shapes'
 
 export type BunnyProps = {
   mood: Mood
-  /** One of OUTFITS ('scarf', 'bow', 'sunhat', 'headphones', 'flower', 'glasses', 'crown', 'cape', 'bandana', 'beret') or null. */
+  /** One of OUTFITS (e.g. 'scarf', 'party-hat', 'wizard') or null; unknown ids draw no outfit. */
   outfit?: Outfit | string | null
+  /** One of FURS ('snow', 'caramel', 'cloud', 'cocoa'); snow for null or unknown ids. */
+  fur?: string | null
   /** Width in dp; the height is 1.16 x width. Default 160. */
   size?: number
   /** Change this number to make the bunny hop once (e.g. increment it after each log). */
@@ -37,6 +39,8 @@ export type BunnyProps = {
   decorative?: boolean
   /** Overrides the spoken mood description. */
   accessibilityLabel?: string
+  /** Stop the idle loops (breathing, blinks, twitches) while the bunny is off screen. Hops still play. */
+  paused?: boolean
   style?: StyleProp<ViewStyle>
 }
 
@@ -58,15 +62,19 @@ const origin = (x: number, y: number) => `${(x / art.VIEW_W) * 100}% ${((y - art
 
 /**
  * The Bunny Sip mascot: layered SVG artwork (shapes.ts) animated on the UI thread with Reanimated.
- * Idle: breathing, random blinks (3 to 6 s), ear twitches, mood extras (z's, sweat drop, sparkles).
+ * Idle: breathing, random blinks (3 to 6 s), ear twitches, mood extras (z's, sweat drop, sparkles), epic outfit twinkle.
  * Mood changes crossfade the face and swing the ears. Reduce Motion: a still bunny, no loops, no hop.
  */
-export function Bunny({ mood, outfit, size = 160, hopKey = 0, shadow = true, decorative, accessibilityLabel, style }: BunnyProps) {
-  const colors = art.furColors[useColorScheme() === 'dark' ? 'dark' : 'light']
+export function Bunny({ mood, outfit, fur, size = 160, hopKey = 0, shadow = true, decorative, paused = false, accessibilityLabel, style }: BunnyProps) {
+  const colors = art.furPalette(fur, useColorScheme() === 'dark' ? 'dark' : 'light')
   const reduceMotion = useReducedMotion()
   const clothes = art.outfit(isOutfit(outfit) ? outfit : null)
   const hop = useHop(hopKey, reduceMotion)
-  const breath = useLoop(!reduceMotion, 1700)
+  // Idle loops stop with Reduce Motion and while paused.
+  const still = reduceMotion || paused
+  const breath = useLoop(!still, 1700)
+  // Epic outfits bring sparkles that twinkle softly.
+  const twinkle = useLoop(!still && clothes.sparkles.length > 0, 1100)
 
   const hopStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: -hop.lift.get() * size * 0.16 }, { scaleY: hop.squash.get() }, { scaleX: 2 - hop.squash.get() }],
@@ -75,6 +83,7 @@ export function Bunny({ mood, outfit, size = 160, hopKey = 0, shadow = true, dec
     transform: [{ scaleY: 1 + 0.018 * breath.get() }, { scaleX: 1 - 0.006 * breath.get() }],
   }))
   const shadowStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: 1 - 0.3 * hop.lift.get() }], opacity: 1 - 0.4 * hop.lift.get() }))
+  const twinkleStyle = useAnimatedStyle(() => ({ opacity: 1 - 0.6 * twinkle.get() }))
 
   return (
     <View
@@ -95,20 +104,21 @@ export function Bunny({ mood, outfit, size = 160, hopKey = 0, shadow = true, dec
               <Layer shapes={art.pawsUp(colors)} />
             </Animated.View>
           )}
-          <Ear side="left" mood={mood} colors={colors} reduceMotion={reduceMotion} />
-          <Ear side="right" mood={mood} colors={colors} reduceMotion={reduceMotion} />
+          <Ear side="left" mood={mood} colors={colors} reduceMotion={still} />
+          <Ear side="right" mood={mood} colors={colors} reduceMotion={still} />
           <Layer shapes={art.body(colors)} />
           <Layer shapes={clothes.neck} />
           <Layer shapes={art.head(colors)} />
           <Animated.View key={mood} entering={FadeIn.duration(250)} exiting={FadeOut.duration(200)} style={StyleSheet.absoluteFill}>
             {mood !== 'celebrating' && <Layer shapes={art.pawsDown(colors)} />}
             <Layer shapes={art.face(mood)} />
-            <Eyes mood={mood} reduceMotion={reduceMotion} />
+            <Eyes mood={mood} reduceMotion={still} />
             <Layer shapes={clothes.front} />
             {art.moodExtras(mood).map((shapes, i) => (
-              <Extra key={i} index={i} mood={mood} shapes={shapes} reduceMotion={reduceMotion} />
+              <Extra key={i} index={i} mood={mood} shapes={shapes} reduceMotion={still} />
             ))}
           </Animated.View>
+          <Layer shapes={clothes.sparkles} style={twinkleStyle} />
         </Animated.View>
       </Animated.View>
     </View>

@@ -58,7 +58,7 @@ function TimeSheet({ title, step, timeKey, onClose }: { title: string; step: num
       onOpenChange={(open) => !open && onClose()}
       title={title}
       closeLabel={t('Schließen', 'Close')}
-      footer={<Button onPress={onClose}>{t('Fertig', 'Done')}</Button>}
+      footer={(close) => <Button onPress={() => close()}>{t('Fertig', 'Done')}</Button>}
     >
       <Stepper
         value={parseTime(value)}

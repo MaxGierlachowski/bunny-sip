@@ -2,12 +2,15 @@ import '@/lib/polyfills'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import {
+  canBuy,
   defaultSettings,
   editEntry,
   mergeEntries,
   mergeSettings,
   newEntry,
   restoreEntry,
+  rewards,
+  shopItem,
   softDelete,
   type DrinkEntry,
   type DrinkId,
@@ -40,6 +43,8 @@ export type AppState = {
   restoreEntry: (id: string) => void
   updateSettings: (patch: Partial<Omit<Settings, 'updatedAt'>>) => void
   completeOnboarding: () => void
+  /** Buys a shop item with coins and puts it on; false when it is owned already or too expensive. */
+  buy: (id: string) => boolean
   markCelebrated: (dayKey: string) => void
   markAchievementsSeen: (ids: string[]) => void
   /**
@@ -79,6 +84,14 @@ export const useApp = create<AppState>()(
       restoreEntry: (id) => set((s) => ({ entries: changeEntry(s.entries, id, (e) => restoreEntry(e, now())) })),
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch, updatedAt: now().toISOString() } })),
       completeOnboarding: () => set({ onboarded: true }),
+      buy: (id) => {
+        const { entries, settings } = useApp.getState()
+        const item = shopItem(id)
+        if (!item || !canBuy(id, settings, rewards(entries, settings).balance)) return false
+        const wear = item.kind === 'fur' ? { fur: id } : { outfit: id }
+        set((s) => ({ settings: { ...s.settings, ...wear, wardrobe: [...(s.settings.wardrobe ?? []), id], updatedAt: now().toISOString() } }))
+        return true
+      },
       markCelebrated: (dayKey) => set({ celebratedDay: dayKey }),
       markAchievementsSeen: (ids) => set((s) => ({ seenAchievements: [...new Set([...s.seenAchievements, ...ids])] })),
       applySync: (response, syncedAt, firstSync = false) =>

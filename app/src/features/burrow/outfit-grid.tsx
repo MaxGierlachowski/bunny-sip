@@ -1,62 +1,105 @@
-import { Check, Lock } from 'lucide-react-native'
+import { Check, Lock, Sparkles } from 'lucide-react-native'
 import { View } from 'react-native'
-import { OUTFIT_IDS, type OutfitId } from '@shared/index.ts'
+import { Coin } from '@/components/bunny/Coin'
 import { Icon, PressableScale, Text } from '@/components/ui'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { BunnyThumb } from './bunny-thumb'
-import { achievementDescription, achievementForOutfit, outfitName, requirementLabel } from './outfits'
+import { achievementDescription, outfitName, requirementLabel, type ItemStatus } from './outfits'
 
-type Props = { selected: string | null; unlocked: OutfitId[]; onSelect: (outfit: OutfitId | null) => void }
+type Props = {
+  /** Item ids in order; null is "no outfit". */
+  items: (string | null)[]
+  /** Outfits are shown on the bunny in its fur, fur colours on a bunny without outfit. */
+  kind: 'outfit' | 'fur'
+  selected: string | null
+  fur?: string | null
+  statusOf: (id: string) => ItemStatus
+  onSelect: (id: string | null) => void
+  onBuy: (id: string) => void
+}
 
-/** "None" plus every outfit. Locked ones show a lock and the milestone that unlocks them. */
-export function OutfitGrid({ selected, unlocked, onSelect }: Props) {
-  const options: (OutfitId | null)[] = [null, ...OUTFIT_IDS]
+/** A wardrobe section. Owned items are put on with a tap; others show what it takes: a milestone, coins or a weekly goal. */
+export function OutfitGrid({ items, kind, selected, fur, statusOf, onSelect, onBuy }: Props) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={t('Outfits', 'Outfits')} className="-m-1.5 flex-row flex-wrap">
-      {options.map((id) => (
-        <OutfitTile key={id ?? 'none'} id={id} selected={selected === id} locked={!!id && !unlocked.includes(id)} onSelect={onSelect} />
-      ))}
+    <View accessibilityRole="radiogroup" accessibilityLabel={kind === 'fur' ? t('Fellfarben', 'Fur colours') : t('Outfits', 'Outfits')} className="-m-1.5 flex-row flex-wrap">
+      {items.map((id) => {
+        const status: ItemStatus = id ? statusOf(id) : { kind: 'owned' }
+        const press = () => {
+          if (status.kind === 'owned') return onSelect(id)
+          if (status.kind === 'shop' && id) return onBuy(id)
+          toast(lockedHint(id, status))
+        }
+        return (
+          <Tile key={id ?? 'none'} id={id} status={status} selected={selected === id} onPress={press}>
+            <BunnyThumb outfit={kind === 'fur' ? null : id} fur={kind === 'fur' ? id : fur} size={64} />
+          </Tile>
+        )
+      })}
     </View>
   )
 }
 
-function OutfitTile({ id, selected, locked, onSelect }: { id: OutfitId | null; selected: boolean; locked: boolean; onSelect: Props['onSelect'] }) {
-  const achievement = id ? achievementForOutfit(id) : undefined
+function lockedHint(id: string | null, status: ItemStatus) {
   const name = outfitName(id)
-  const hint = locked && achievement ? requirementLabel(achievement) : selected ? t('Angezogen', 'Wearing') : ' '
-  const onPress = () => {
-    if (!locked) return onSelect(id)
-    if (achievement) toast(t(`${name}: ${achievementDescription(achievement)}`, `${name}: ${achievementDescription(achievement)}`))
-  }
+  if (status.kind === 'milestone') return `${name}: ${achievementDescription(status.achievement)}`
+  return t(`${name}: Schaffe ein Wochenziel auf dem Wochenpfad.`, `${name}: Finish a weekly goal on the weekly trail.`)
+}
+
+function Tile({ id, status, selected, onPress, children }: { id: string | null; status: ItemStatus; selected: boolean; onPress: () => void; children: React.ReactNode }) {
+  const name = outfitName(id)
+  const owned = status.kind === 'owned'
+  const locked = status.kind === 'milestone' || status.kind === 'epic'
+  const label = owned
+    ? name
+    : status.kind === 'shop'
+      ? t(`${name}, ${status.price} Münzen`, `${name}, ${status.price} coins`)
+      : `${name}, ${t('gesperrt', 'locked')}. ${lockedHint(id, status)}`
 
   return (
     <View className="w-1/3 p-1.5">
       <PressableScale
-        haptic={locked ? 'tap' : 'select'}
+        haptic={owned ? 'select' : 'tap'}
         accessibilityRole="radio"
         aria-checked={selected}
         aria-disabled={locked}
-        accessibilityLabel={locked && achievement ? t(`${name}, gesperrt. ${achievementDescription(achievement)}`, `${name}, locked. ${achievementDescription(achievement)}`) : name}
+        accessibilityLabel={label}
         onPress={onPress}
-        className={cn('items-center gap-1 rounded-card border-2 px-1 pt-3 pb-2.5', selected ? 'border-primary bg-secondary' : 'border-transparent bg-card', !selected && 'shadow-soft dark:border-border dark:shadow-none')}
+        className={cn(
+          'items-center gap-1 rounded-card border-2 px-1 pt-3 pb-2.5',
+          selected ? 'border-primary bg-secondary' : 'border-transparent bg-card',
+          !selected && 'shadow-soft dark:border-border dark:shadow-none',
+          status.kind === 'epic' && 'border-[#B98CFF]/60',
+        )}
       >
-        <View style={{ opacity: locked ? 0.35 : 1 }}>
-          <BunnyThumb outfit={id} size={64} />
-        </View>
-        <Text variant="label" className="text-center text-[14px] leading-[18px]">
+        <View style={{ opacity: locked ? 0.35 : 1 }}>{children}</View>
+        <Text variant="label" numberOfLines={1} className="text-center text-[14px] leading-[18px]">
           {name}
         </Text>
-        <Text variant="caption" numberOfLines={2} className="text-center text-[11px] leading-[14px]">
-          {hint}
-        </Text>
+        <Footer status={status} selected={selected} />
         {(locked || selected) && (
-          <View className={cn('absolute top-2 right-2 size-6 items-center justify-center rounded-full', locked ? 'bg-muted' : 'bg-primary')}>
-            <Icon as={locked ? Lock : Check} size={13} strokeWidth={3} color={locked ? 'mutedForeground' : 'primaryForeground'} />
+          <View className={cn('absolute top-2 right-2 size-6 items-center justify-center rounded-full', selected ? 'bg-primary' : status.kind === 'epic' ? 'bg-[#9B6BFF]' : 'bg-muted')}>
+            <Icon as={selected ? Check : status.kind === 'epic' ? Sparkles : Lock} size={13} strokeWidth={3} color={selected ? 'primaryForeground' : status.kind === 'epic' ? 'card' : 'mutedForeground'} />
           </View>
         )}
       </PressableScale>
     </View>
+  )
+}
+
+function Footer({ status, selected }: { status: ItemStatus; selected: boolean }) {
+  if (status.kind === 'shop')
+    return (
+      <View className="flex-row items-center gap-1 rounded-full bg-[#FFF1C9] px-2 py-0.5 dark:bg-[#4A3B1F]">
+        <Coin size={14} />
+        <Text className="font-sans-bold text-[12px] leading-[15px]">{status.price}</Text>
+      </View>
+    )
+  const hint = status.kind === 'milestone' ? requirementLabel(status.achievement) : status.kind === 'epic' ? t('Epic · Wochenziel', 'Epic · weekly goal') : selected ? t('Angezogen', 'Wearing') : ' '
+  return (
+    <Text variant="caption" numberOfLines={2} className={cn('text-center text-[11px] leading-[14px]', status.kind === 'epic' && 'font-sans-bold text-[#9B6BFF]')}>
+      {hint}
+    </Text>
   )
 }

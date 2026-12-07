@@ -2,7 +2,7 @@ import { Bell, Coffee, CupSoda, Droplet, GlassWater, Plus, Trash2 } from 'lucide
 import { useState, type ReactNode } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Bunny, MOODS, OUTFITS, type Mood } from '@/components/bunny/Bunny'
+import { Bunny, EPIC_OUTFITS, FURS, MOODS, OUTFITS, type Fur, type Mood } from '@/components/bunny/Bunny'
 import { BunnyScene } from '@/components/bunny/BunnyScene'
 import { Confetti } from '@/components/bunny/Confetti'
 import { Glass } from '@/components/bunny/Glass'
@@ -25,6 +25,7 @@ import {
   ToggleGroup,
   Chip,
 } from '@/components/ui'
+import { BunnyThumb } from '@/features/burrow/bunny-thumb'
 import { haptic } from '@/lib/haptics'
 import { toast, undoToast } from '@/lib/toast'
 
@@ -53,6 +54,27 @@ export default function Gallery() {
             <Labeled key={outfit} label={outfit} width="33.3%">
               <Bunny mood="happy" outfit={outfit} size={100} />
             </Labeled>
+          ))}
+        </View>
+      </Section>
+      <Section title="Fur">
+        <View className="flex-row flex-wrap gap-y-3">
+          {FURS.map((fur, i) => (
+            <Labeled key={fur} label={fur} width="25%">
+              <Bunny mood={MOODS[i]} fur={fur} size={76} />
+            </Labeled>
+          ))}
+          {EPIC_OUTFITS.map((outfit, i) => (
+            <Labeled key={outfit} label={`${outfit} ${FURS[(i + 1) % FURS.length]}`} width="25%">
+              <Bunny mood="celebrating" outfit={outfit} fur={FURS[(i + 1) % FURS.length]} size={76} />
+            </Labeled>
+          ))}
+        </View>
+      </Section>
+      <Section title="Thumbnails">
+        <View className="flex-row flex-wrap justify-center gap-2">
+          {OUTFITS.map((outfit, i) => (
+            <BunnyThumb key={outfit} outfit={outfit} fur={FURS[i % FURS.length]} size={56} />
           ))}
         </View>
       </Section>
@@ -108,6 +130,7 @@ function SceneDemo() {
   const [hopKey, setHopKey] = useState(0)
   const [dropKey, setDropKey] = useState(0)
   const [burst, setBurst] = useState(0)
+  const [fur, setFur] = useState<Fur>('snow')
 
   const log = () => {
     const next = Math.min(progress + 0.15, 1)
@@ -124,7 +147,7 @@ function SceneDemo() {
 
   return (
     <Card className="overflow-hidden">
-      <BunnyScene progress={progress} mood={mood} hopKey={hopKey} dropKey={dropKey} outfit="scarf" />
+      <BunnyScene progress={progress} mood={mood} hopKey={hopKey} dropKey={dropKey} outfit="scarf" fur={fur} />
       <View className="items-center">
         <Text variant="number">{Math.round(progress * 2000)} ml</Text>
         <Text variant="caption">of 2000 ml</Text>
@@ -157,6 +180,7 @@ function SceneDemo() {
         </Button>
       </View>
       <ToggleGroup accessibilityLabel="Mood" options={MOODS.map((m) => ({ value: m, label: m }))} value={mood} onValueChange={setMood} />
+      <ToggleGroup accessibilityLabel="Fur" options={FURS.map((f) => ({ value: f, label: f }))} value={fur} onValueChange={setFur} />
       <Confetti trigger={burst} />
     </Card>
   )

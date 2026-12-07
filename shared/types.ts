@@ -41,6 +41,10 @@ export type Settings = {
   reminders: ReminderSettings
   bunnyName: string
   outfit: string | null
+  /** Fur colour id, 'snow' when missing. */
+  fur?: string | null
+  /** Ids of shop items bought with coins. */
+  wardrobe?: string[]
   /** Favourite cups shown as quick add buttons, in order. */
   cups: Cup[]
   weightKg?: number | null

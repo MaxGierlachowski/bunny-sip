@@ -1,7 +1,7 @@
-import { ACHIEVEMENTS, type Achievement, type OutfitId } from '@shared/index.ts'
+import { ACHIEVEMENTS, EPIC_OUTFITS, OUTFIT_IDS, SHOP, type Achievement, type OutfitId, type Rewards, type Settings } from '@shared/index.ts'
 import { lang, t } from '@/lib/lang'
 
-const NAMES: Record<OutfitId, [de: string, en: string]> = {
+const NAMES: Record<string, [de: string, en: string]> = {
   scarf: ['Schal', 'Scarf'],
   bow: ['Schleife', 'Bow'],
   sunhat: ['Sonnenhut', 'Sun hat'],
@@ -12,6 +12,37 @@ const NAMES: Record<OutfitId, [de: string, en: string]> = {
   cape: ['Umhang', 'Cape'],
   bandana: ['Halstuch', 'Bandana'],
   beret: ['Baskenmütze', 'Beret'],
+  'party-hat': ['Partyhut', 'Party hat'],
+  sunglasses: ['Sonnenbrille', 'Sunglasses'],
+  'rain-hat': ['Regenhut', 'Rain hat'],
+  'flower-crown': ['Blumenkranz', 'Flower crown'],
+  snorkel: ['Taucherbrille', 'Snorkel'],
+  unicorn: ['Einhorn Horn', 'Unicorn horn'],
+  wizard: ['Zauberhut', 'Wizard hat'],
+  astronaut: ['Astronautenhelm', 'Space helmet'],
+  wings: ['Feenflügel', 'Fairy wings'],
+  snow: ['Schneeweiß', 'Snow'],
+  caramel: ['Karamell', 'Caramel'],
+  cloud: ['Wolkengrau', 'Cloud'],
+  cocoa: ['Kakao', 'Cocoa'],
+}
+
+/** Every outfit in wardrobe order: milestone outfits, shop outfits, then the epics. */
+export const ALL_OUTFITS: string[] = [...OUTFIT_IDS, ...SHOP.filter((i) => i.kind === 'outfit').map((i) => i.id), ...EPIC_OUTFITS]
+
+/** How an item can be had: owned, or what it takes to get it. */
+export type ItemStatus =
+  | { kind: 'owned' }
+  | { kind: 'milestone'; achievement: Achievement }
+  | { kind: 'shop'; price: number }
+  | { kind: 'epic' }
+
+export function itemStatus(id: string, settings: Settings, wallet: Rewards, milestoneOutfits: OutfitId[]): ItemStatus {
+  if (id === 'snow' || (settings.wardrobe ?? []).includes(id) || (wallet.epics as string[]).includes(id) || (milestoneOutfits as string[]).includes(id)) return { kind: 'owned' }
+  const achievement = ACHIEVEMENTS.find((a) => a.outfit === id)
+  if (achievement) return { kind: 'milestone', achievement }
+  const item = SHOP.find((i) => i.id === id)
+  return item ? { kind: 'shop', price: item.price } : { kind: 'epic' }
 }
 
 export function outfitName(id: string | null | undefined): string {
