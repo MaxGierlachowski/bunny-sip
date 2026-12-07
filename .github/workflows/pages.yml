@@ -1,0 +1,43 @@
+# Publishes the product page (site/) at the root of GitHub Pages. The page is plain HTML, no build step.
+name: Pages
+
+on:
+  push:
+    paths: ['site/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the page
+        run: |
+          test -f site/index.html && test -f site/favicon.png && test -f site/assets/og.png
+          # Self-contained: no external scripts, stylesheets, fonts or images.
+          if grep -Eq '<script[^>]+src="https?://|<link[^>]+rel="(stylesheet|preload|icon)"[^>]+href="https?://|<img[^>]+src="https?://|url\(["'"'"']?https?://' site/index.html; then echo "external resource"; exit 1; fi
+          # Every local file the page points to exists.
+          for f in $(grep -oE '(src|href|srcset)="assets/[^"'"'"']+"' site/index.html | cut -d'"' -f2 | sort -u); do test -f "site/$f" || { echo "missing $f"; exit 1; }; done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    if: github.ref_name == github.event.repository.default_branch
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

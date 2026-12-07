@@ -7,6 +7,7 @@ Ein süßer Trink Tracker mit Hase. Handy App (Android, iOS), Wear OS Companion 
 | `app/` | Expo App (SDK 58, Expo Router) |
 | `shared/` | Gemeinsame Logik für App und Server |
 | `server/` | API (Hono, Node 24, SQLite), Deployment über Dokploy |
+| `site/` | Landing Page auf GitHub Pages (`docs/landing.md`) |
 | `docs/` | Recherche und Plan |
 
 ## Entwickeln

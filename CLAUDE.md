@@ -8,6 +8,7 @@ Cute, bunny themed hydration tracker. Expo app (Android, iOS, web for tests), We
 - `shared/` Pure TypeScript used by app and server (domain math, sync types, validation). No React, no Node APIs. Imports between shared files use explicit `.ts` extensions.
 - `server/` Hono API on Node 24 (native TypeScript, `node:sqlite`). Run with `node src/index.ts`, test with `npm test` (node:test).
 - `tools/art/` Python scripts that paint the bunny, outfits, companions, weather and scenes with OpenAI's image API and build `app/assets/art`, `app/src/components/bunny/art.ts`, the watch drawables and the launcher and splash icons. Raw images stay out of git.
+- `site/` Landing page on GitHub Pages, see `docs/landing.md`.
 - `docs/` Research and plan. `docs/PLAN.md` is the source of truth for features.
 
 ## Rules

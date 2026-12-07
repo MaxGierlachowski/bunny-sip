@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bunny Sip – Trink mit deinem Hasen</title>
+  <meta name="description" content="Bunny Sip ist ein kuscheliger Trink Tracker: ein Tipp pro Glas, ein Hase, der mitfiebert, Freunde, die dich anspornen, und eine Wear OS Uhr am Handgelenk.">
+  <meta name="theme-color" content="#fff8f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17141f" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://maxgierlachowski.github.io/bunny-sip/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bunny Sip – Trink mit deinem Hasen">
+  <meta property="og:description" content="Ein Tipp pro Glas, ein Hase, der mitfiebert, und Freunde, die dich anspornen.">
+  <meta property="og:image" content="https://maxgierlachowski.github.io/bunny-sip/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/fredoka-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/nunito-400.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: Fredoka; font-weight: 600; font-display: swap; src: url(assets/fonts/fredoka-600.woff2) format('woff2'); }
+    @font-face { font-family: Fredoka; font-weight: 700; font-display: swap; src: url(assets/fonts/fredoka-700.woff2) format('woff2'); }
+    @font-face { font-family: Nunito; font-weight: 400; font-display: swap; src: url(assets/fonts/nunito-400.woff2) format('woff2'); }
+    @font-face { font-family: Nunito; font-weight: 700; font-display: swap; src: url(assets/fonts/nunito-700.woff2) format('woff2'); }
+
+    :root {
+      --bg: #fff8f1; --fg: #3b2f3a; --card: #ffffff; --muted: #f8ede6; --muted-fg: #75646f;
+      --primary: #ff8fb1; --primary-deep: #f06e97; --on-primary: #3b2f3a; --secondary: #ffe4ec;
+      --water: #5ab4f5; --water-deep: #2e86de; --carrot: #ff9f43; --mint: #5cc98f; --border: #f1e4da;
+      --shadow: 0 1px 2px rgba(59, 47, 58, .05), 0 10px 30px -10px rgba(240, 110, 151, .28);
+      --shadow-lg: 0 2px 4px rgba(59, 47, 58, .05), 0 30px 60px -20px rgba(240, 110, 151, .38);
+      --radius: 28px; --ease: cubic-bezier(.34, 1.56, .64, 1);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #17141f; --fg: #f6eef2; --card: #221e2c; --muted: #2c2638; --muted-fg: #a89ba6;
+        --primary: #ff9dbb; --primary-deep: #ff7fa6; --secondary: #3a2a3c;
+        --water: #6ec1ff; --water-deep: #3f95e8; --carrot: #ffb066; --mint: #6fdca1; --border: #332c3f;
+        --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 34px -14px rgba(0, 0, 0, .7);
+        --shadow-lg: 0 2px 4px rgba(0, 0, 0, .3), 0 30px 70px -20px rgba(0, 0, 0, .8);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 400 18px/1.6 Nunito, system-ui, sans-serif; overflow-x: hidden; }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: inherit; }
+    h1, h2, h3 { font-family: Fredoka, Nunito, system-ui, sans-serif; font-weight: 700; line-height: 1.08; margin: 0; letter-spacing: -.01em; }
+    h2 { font-size: clamp(34px, 5vw, 54px); }
+    h3 { font-size: 22px; font-weight: 600; line-height: 1.25; }
+    p { margin: 0; }
+    .muted { color: var(--muted-fg); }
+    .wrap { width: min(1160px, 100% - 40px); margin: 0 auto; }
+    .skip { position: absolute; left: -999px; top: 8px; z-index: 99; padding: 10px 16px; border-radius: 12px; background: var(--card); }
+    .skip:focus { left: 8px; }
+    :focus-visible { outline: 3px solid var(--primary-deep); outline-offset: 3px; border-radius: 12px; }
+
+    /* Buttons and chips */
+    .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; border: 0; cursor: pointer;
+      font: 700 17px/1 Nunito, sans-serif; text-decoration: none; transition: transform .25s var(--ease), box-shadow .25s, background .2s; }
+    .btn:hover { transform: translateY(-2px) scale(1.02); }
+    .btn:active { transform: scale(.96); }
+    .btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: 0 10px 24px -10px var(--primary-deep); }
+    .btn-ghost { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
+    .btn svg { width: 20px; height: 20px; flex: none; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow);
+      font-size: 14px; font-weight: 700; color: var(--muted-fg); }
+    .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 0 var(--mint); animation: ping 2.4s infinite; }
+    @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(92, 201, 143, .6); } 70%, 100% { box-shadow: 0 0 0 8px rgba(92, 201, 143, 0); } }
+    .eyebrow { font: 700 14px/1 Nunito, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--primary-deep); }
+
+    /* Navigation */
+    nav.top { position: sticky; top: 0; z-index: 40; transition: background .3s, box-shadow .3s; }
+    nav.top.scrolled { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--border); }
+    nav.top .wrap { display: flex; align-items: center; gap: 22px; height: 72px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 22px Fredoka, sans-serif; }
+    .brand img { width: 40px; height: 40px; border-radius: 12px; }
+    nav.top .links { display: flex; gap: 22px; margin-left: auto; font-weight: 700; font-size: 16px; }
+    nav.top .links a { text-decoration: none; color: var(--muted-fg); transition: color .2s; }
+    nav.top .links a:hover { color: var(--fg); }
+    .lang { display: flex; padding: 4px; border-radius: 999px; background: var(--muted); }
+    .lang button { border: 0; background: none; color: var(--muted-fg); font: 700 13px Nunito, sans-serif; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
+    nav.top .btn { min-height: 44px; padding: 0 18px; font-size: 15px; }
+    @media (max-width: 900px) { nav.top .links { display: none; } .lang { margin-left: auto; } }
+    @media (max-width: 480px) { nav.top .btn { display: none; } }
+
+    /* Hero */
+    .hero { position: relative; padding: 40px 0 90px; }
+    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+    .hero h1 { font-size: clamp(46px, 7.2vw, 86px); margin: 22px 0 22px; }
+    .hero h1 .wave { color: var(--water-deep); position: relative; white-space: nowrap; }
+    .hero h1 .wave svg { position: absolute; left: 0; right: 0; bottom: -10px; width: 100%; height: 16px; }
+    .hero h1 .wave path { stroke: var(--primary); stroke-width: 6; fill: none; stroke-linecap: round; stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw 1.4s .6s ease forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .hero .lead { font-size: 21px; max-width: 34ch; }
+    .hero .cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+    .hero .facts { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 40px; }
+    .hero .facts div { display: flex; flex-direction: column; }
+    .hero .facts b { font: 700 30px/1 Fredoka, sans-serif; }
+    .hero .facts span { font-size: 15px; color: var(--muted-fg); }
+    .bubbles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+    .bubbles span { position: absolute; bottom: -60px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .9), color-mix(in srgb, var(--water) 35%, transparent) 60%);
+      opacity: .5; animation: rise linear infinite; }
+    @keyframes rise { to { transform: translate(var(--drift), -120vh); } }
+    @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; gap: 40px; } .hero { padding-top: 16px; } }
+
+    /* The interactive scene */
+    .stage { position: relative; }
+    .scene { position: relative; aspect-ratio: 4 / 4.3; border-radius: 40px; overflow: hidden; box-shadow: var(--shadow-lg); background: #cfe9c4 center / cover; isolation: isolate; }
+    .scene::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); pointer-events: none; }
+    .scene .bunny { position: absolute; right: 4%; bottom: 7%; width: 60%; transform-origin: 50% 100%; animation: breathe 4s ease-in-out infinite; }
+    .scene .bunny img { position: absolute; inset: 0; width: 100%; }
+    .scene .bunny img:first-child { position: relative; }
+    .scene .bunny.hop { animation: hop .6s var(--ease); }
+    @keyframes breathe { 50% { transform: scale(1.015, .985); } }
+    @keyframes hop { 0% { transform: translateY(0) scale(1); } 30% { transform: translateY(-14%) scale(.97, 1.04); } 60% { transform: translateY(0) scale(1.05, .95); } 100% { transform: none; } }
+    .scene .bird { position: absolute; left: 9%; top: 9%; width: 15%; animation: float 5s ease-in-out infinite; }
+    @keyframes float { 50% { transform: translateY(-10px) rotate(-4deg); } }
+    .petal { position: absolute; top: -40px; width: 22px; pointer-events: none; animation: fall linear forwards; z-index: 2; }
+    @keyframes fall { to { transform: translate(var(--drift), 115cqh) rotate(var(--spin)); } }
+    .scene { container-type: size; }
+    .glass { position: absolute; left: 8%; bottom: 15%; width: 32%; height: 42%; border: 5px solid #fff; border-top: 0; border-radius: 6px 6px 34px 34px;
+      background: rgba(255, 255, 255, .28); backdrop-filter: blur(2px); overflow: hidden; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .25); cursor: pointer; }
+    .glass .water { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(var(--water), var(--water-deep)); transition: height 1s var(--ease); }
+    .glass .water svg { position: absolute; left: 0; top: -12px; width: 200%; height: 14px; animation: wave 3s linear infinite; }
+    .glass .water svg path { fill: var(--water); }
+    .glass .shine { position: absolute; left: 12%; top: 8%; bottom: 12%; width: 8%; border-radius: 99px; background: rgba(255, 255, 255, .55); }
+    .glass .mark { position: absolute; left: 0; right: 0; height: 2px; border-top: 2px dashed rgba(255, 255, 255, .8); }
+    @keyframes wave { to { transform: translateX(-50%); } }
+    .plus { position: absolute; font: 700 28px Fredoka, sans-serif; color: #fff; text-shadow: 0 2px 10px rgba(46, 134, 222, .8); pointer-events: none; animation: plus 1.2s ease-out forwards; z-index: 3; }
+    @keyframes plus { from { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: 1; transform: translateY(-10px) scale(1.1); } to { transform: translateY(-90px) scale(1); opacity: 0; } }
+    .confetti { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 4; pointer-events: none; animation: confetti 2.4s ease-in forwards; }
+    @keyframes confetti { to { transform: translate(var(--drift), 115cqh) rotate(var(--spin)); opacity: .9; } }
+    .meter { position: relative; margin: -46px 22px 0; padding: 20px 22px 22px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow-lg); z-index: 2; }
+    .meter .row { display: flex; align-items: baseline; gap: 8px; }
+    .meter .ml { font: 700 46px/1 Fredoka, sans-serif; font-variant-numeric: tabular-nums; }
+    .meter .goal { font: 600 22px Fredoka, sans-serif; color: var(--muted-fg); white-space: nowrap; }
+    .meter .mood { margin-left: auto; font-size: 15px; color: var(--muted-fg); text-align: right; max-width: 18ch; line-height: 1.3; }
+    @media (max-width: 520px) { .meter .row { flex-wrap: wrap; } .meter .mood { margin-left: 0; width: 100%; max-width: none; text-align: left; margin-top: 6px; } }
+    .bar { height: 12px; border-radius: 99px; background: var(--muted); overflow: hidden; margin: 14px 0 16px; }
+    .bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--water), var(--water-deep)); transition: width 1s var(--ease); }
+    .cups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .cup { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 22px; border: 0; cursor: pointer; background: var(--muted); color: var(--fg);
+      font: 700 16px Nunito, sans-serif; transition: transform .25s var(--ease), background .2s; }
+    .cup small { font-weight: 400; color: var(--muted-fg); font-size: 13px; }
+    .cup:hover { transform: translateY(-3px); background: var(--secondary); }
+    .cup:active { transform: scale(.92); }
+    .cup:first-child { background: var(--primary); color: var(--on-primary); }
+    .cup:first-child small { color: inherit; opacity: .75; }
+    .tryme { position: absolute; right: -8px; top: 24px; z-index: 5; padding: 10px 14px; border-radius: 18px 18px 4px 18px; background: var(--card); box-shadow: var(--shadow);
+      font: 600 16px Fredoka, sans-serif; transform: rotate(4deg); animation: nudge 3s ease-in-out infinite; }
+    @keyframes nudge { 50% { transform: rotate(2deg) translateY(-6px); } }
+
+    /* Sections */
+    section { position: relative; padding: 110px 0; }
+    section.band { background: var(--muted); }
+    section.band::before, section.band::after { content: ''; position: absolute; left: 0; right: 0; height: 40px; background: var(--muted);
+      -webkit-mask: radial-gradient(28px 22px at 50% 100%, #000 98%, transparent) 0 0 / 56px 40px repeat-x; mask: radial-gradient(28px 22px at 50% 100%, #000 98%, transparent) 0 0 / 56px 40px repeat-x; }
+    section.band::before { top: -39px; }
+    section.band::after { bottom: -39px; transform: scaleY(-1); }
+    .head { max-width: 720px; margin-bottom: 56px; }
+    .head.center { margin-inline: auto; text-align: center; }
+    .head h2 { margin: 14px 0 18px; }
+    .head p { font-size: 20px; color: var(--muted-fg); }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: step; }
+    .step { position: relative; padding: 32px 28px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+    .step .icon { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 22px; margin-bottom: 20px; }
+    .step .icon svg { width: 32px; height: 32px; }
+    .step::before { counter-increment: step; content: counter(step); position: absolute; right: 24px; top: 20px; font: 700 56px/1 Fredoka, sans-serif; color: var(--muted); }
+    .step p { margin-top: 10px; color: var(--muted-fg); }
+    @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+
+    /* Phones */
+    .phones { display: flex; justify-content: center; align-items: flex-start; gap: 34px; perspective: 1400px; }
+    .phone { width: min(300px, 30vw); flex: none; border-radius: 44px; padding: 10px; background: #2a2330; box-shadow: var(--shadow-lg); transform-style: preserve-3d; }
+    .phone img { border-radius: 35px; width: 100%; aspect-ratio: 390 / 844; object-fit: cover; background: var(--bg); }
+    .phone:nth-child(2) { margin-top: 70px; }
+    .phone figcaption { text-align: center; margin: 18px -40px -64px; font-weight: 700; color: var(--muted-fg); font-size: 16px; }
+    .phones .phone { transition: transform .8s var(--ease); }
+    @media (max-width: 760px) {
+      .phones { overflow-x: auto; scroll-snap-type: x mandatory; justify-content: flex-start; padding: 10px 20px 80px; margin: 0 -20px; }
+      .phone { width: 72vw; scroll-snap-align: center; } .phone:nth-child(2) { margin-top: 0; }
+    }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 120px; }
+    .feature { display: flex; gap: 16px; padding: 22px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); }
+    .feature .dot { flex: none; width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; }
+    .feature .dot svg { width: 24px; height: 24px; }
+    .feature h3 { font-size: 19px; }
+    .feature p { font-size: 16px; color: var(--muted-fg); margin-top: 4px; line-height: 1.5; }
+    @media (max-width: 960px) { .features { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 620px) { .features { grid-template-columns: 1fr; } }
+
+    /* Wardrobe */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; gap: 40px; } .split .media { order: -1; } }
+    .dressup { position: relative; padding: 28px; border-radius: 40px; background: var(--card); box-shadow: var(--shadow-lg); }
+    .dressup .preview { position: relative; display: grid; place-items: center; height: 380px; }
+    .dressup .preview::before { content: ''; position: absolute; width: 300px; height: 300px; bottom: 20px; border-radius: 50%; background: var(--secondary); }
+    .dressup .doll { position: relative; width: 300px; aspect-ratio: 4 / 5; margin-top: -20px; }
+    .dressup .doll img { position: absolute; inset: 0; width: 100%; transition: opacity .25s; }
+    .dressup .doll.pop { animation: pop .5s var(--ease); }
+    @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(.94, 1.06); } 70% { transform: scale(1.04, .97); } 100% { transform: none; } }
+    .sparkle { position: absolute; width: 16px; height: 16px; pointer-events: none; animation: sparkle .8s ease-out forwards; z-index: 3; }
+    .sparkle::before { content: ''; position: absolute; inset: 0; background: var(--carrot); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+    @keyframes sparkle { from { transform: scale(0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1) rotate(90deg); opacity: 0; } }
+    .furs { display: flex; gap: 12px; justify-content: center; margin: 6px 0 18px; }
+    .fur { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--border); cursor: pointer; transition: transform .2s var(--ease), box-shadow .2s; }
+    .fur:hover { transform: scale(1.12); }
+    .fur[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--primary-deep); }
+    .outfits { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .chip { border: 0; cursor: pointer; padding: 8px 14px; border-radius: 999px; background: var(--muted); color: var(--fg); font: 700 14px Nunito, sans-serif; transition: transform .2s var(--ease), background .2s; }
+    .chip:hover { transform: translateY(-2px); }
+    .chip[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+    .coin { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-weight: 700; }
+    .coin::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe08a, #f5b324 60%, #d98e0b); box-shadow: inset 0 0 0 2px #f9c84a; }
+    .dressup .coin { position: absolute; right: 24px; top: 24px; }
+    .checks { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+    .checks li { display: flex; gap: 12px; align-items: flex-start; }
+    .checks li::before { content: ''; flex: none; width: 26px; height: 26px; margin-top: 1px; border-radius: 50%; background: var(--secondary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f06e97' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / 15px no-repeat; }
+    .worlds { display: flex; gap: 10px; margin-top: 28px; }
+    .worlds img { width: 25%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow); transition: transform .3s var(--ease); }
+    .worlds img:hover { transform: translateY(-6px) rotate(-2deg); }
+
+    /* Friends */
+    .friends { position: relative; padding: 26px; border-radius: 40px; background: var(--card); box-shadow: var(--shadow-lg); }
+    .friends h3 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+    .friends h3 small { font: 700 14px Nunito, sans-serif; color: var(--muted-fg); }
+    .tabs { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--muted); margin-bottom: 14px; }
+    .tabs button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; font: 700 14px Nunito, sans-serif; color: var(--muted-fg); cursor: pointer; }
+    .tabs button[aria-pressed="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
+    .friend { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); }
+    .avatar { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: var(--secondary); }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; transform: scale(1.6) translateY(12%); }
+    .friend .name { font-weight: 700; display: flex; gap: 8px; align-items: center; }
+    .friend .name em { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--secondary); color: var(--primary-deep); }
+    .friend .bar { margin: 6px 0 0; height: 10px; }
+    .friend:nth-of-type(2) .bar i { background: linear-gradient(90deg, var(--primary), var(--primary-deep)); }
+    .friend .val { font: 600 16px Fredoka, sans-serif; text-align: right; font-variant-numeric: tabular-nums; }
+    .friend .val small { display: block; font: 400 13px Nunito, sans-serif; color: var(--muted-fg); }
+    .toasts { position: absolute; left: 50%; top: -34px; width: min(360px, 92%); transform: translateX(-50%); z-index: 5; height: 72px; }
+    .toast { position: absolute; inset: 0; display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 22px; background: color-mix(in srgb, var(--card) 92%, transparent);
+      backdrop-filter: blur(10px); box-shadow: var(--shadow-lg); border: 1px solid var(--border); opacity: 0; transform: translateY(-16px) scale(.96); transition: opacity .45s, transform .6s var(--ease); }
+    .toast.show { opacity: 1; transform: none; }
+    .toast .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; overflow: hidden; background: var(--secondary); }
+    .toast b { display: block; font-size: 15px; line-height: 1.3; }
+    .toast span { font-size: 14px; color: var(--muted-fg); line-height: 1.3; }
+    .gift { margin-top: 16px; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 22px; background: var(--muted); }
+    .gift .coins { position: relative; }
+    .flycoin { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe08a, #f5b324 60%, #d98e0b); pointer-events: none; animation: flycoin .9s ease-in forwards; z-index: 6; }
+    @keyframes flycoin { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; } }
+
+    /* Watch */
+    .watch { position: relative; width: 300px; height: 300px; margin: 0 auto; }
+    .watch .strap { position: absolute; left: 50%; width: 150px; height: 130px; transform: translateX(-50%); background: linear-gradient(90deg, #d9cbd2, #efe3e8 50%, #d9cbd2); }
+    .watch .strap.t { top: -100px; border-radius: 30px 30px 0 0; }
+    .watch .strap.b { bottom: -100px; border-radius: 0 0 30px 30px; }
+    @media (prefers-color-scheme: dark) { .watch .strap { background: linear-gradient(90deg, #3a3344, #4a4255 50%, #3a3344); } }
+    .watch .face { position: absolute; inset: 0; border-radius: 50%; background: #0f0d14; box-shadow: 0 0 0 12px #2a2330, 0 0 0 14px #403748, var(--shadow-lg); display: grid; place-items: center; overflow: hidden; }
+    .watch svg.ring { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); transform: rotate(-90deg); }
+    .watch .ring circle { fill: none; stroke-width: 12; stroke-linecap: round; }
+    .watch .ring .track { stroke: #2a2532; }
+    .watch .ring .fill { stroke: url(#ringGrad); stroke-dasharray: 816; stroke-dashoffset: 816; transition: stroke-dashoffset 1.4s var(--ease); }
+    .watch .inner { position: relative; text-align: center; color: #f6eef2; }
+    .watch .inner img { width: 110px; margin: 0 auto -6px; }
+    .watch .inner b { display: block; font: 700 30px/1 Fredoka, sans-serif; font-variant-numeric: tabular-nums; }
+    .watch .inner span { font-size: 13px; color: #a89ba6; }
+    .watch button { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); border: 0; border-radius: 999px; padding: 8px 16px; background: #ff9dbb; color: #3b2f3a;
+      font: 700 14px Nunito, sans-serif; cursor: pointer; transition: transform .2s var(--ease); }
+    .watch button:active { transform: translateX(-50%) scale(.9); }
+    .watch-wrap { padding: 110px 0; }
+
+    /* Trust */
+    .trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .trust .card { padding: 26px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+    .trust .card .dot { width: 50px; height: 50px; border-radius: 18px; display: grid; place-items: center; margin-bottom: 16px; }
+    .trust .card .dot svg { width: 26px; height: 26px; }
+    .trust .card p { font-size: 16px; color: var(--muted-fg); margin-top: 8px; line-height: 1.5; }
+    @media (max-width: 960px) { .trust { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .trust { grid-template-columns: 1fr; } }
+
+    /* FAQ */
+    .faq { max-width: 820px; margin: 0 auto; display: grid; gap: 12px; }
+    .faq details { border-radius: 24px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .faq summary { list-style: none; cursor: pointer; padding: 22px 26px; font: 600 20px Fredoka, sans-serif; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: '+'; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--secondary); color: var(--primary-deep);
+      font: 700 22px/1 Nunito, sans-serif; transition: transform .35s var(--ease); }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { padding: 0 26px 24px; color: var(--muted-fg); }
+
+    /* Final call */
+    .final { position: relative; overflow: hidden; border-radius: 48px; padding: 80px 40px 0; text-align: center; color: #f6eef2; background: #1d1830 center 70% / cover; box-shadow: var(--shadow-lg); }
+    .final::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(23, 20, 31, .75), rgba(23, 20, 31, .2) 60%, transparent); }
+    .final > * { position: relative; }
+    .final h2 { max-width: 16ch; margin: 0 auto 18px; }
+    .final p { color: #d9cdd6; max-width: 48ch; margin: 0 auto; }
+    .final .cta { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin: 32px 0 26px; }
+    .final .btn-ghost { background: rgba(255, 255, 255, .14); color: #fff; box-shadow: none; backdrop-filter: blur(6px); }
+    .final .sleepy { width: 260px; margin: 0 auto -16px; }
+    .final .note { font-size: 14px; color: #bfb2bd; }
+    .star { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; animation: twinkle 3s ease-in-out infinite; }
+    @keyframes twinkle { 50% { opacity: .2; transform: scale(.6); } }
+
+    footer { padding: 60px 0 50px; color: var(--muted-fg); font-size: 15px; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 18px 30px; justify-content: space-between; align-items: center; }
+    footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
+    footer a { text-decoration: none; font-weight: 700; }
+    footer a:hover { color: var(--fg); }
+
+    /* Reveal on scroll */
+    .reveal { opacity: 0; transform: translateY(34px) scale(.98); transition: opacity .8s ease, transform .9s var(--ease); transition-delay: var(--d, 0s); }
+    .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+      .reveal { opacity: 1; transform: none; }
+      .hero h1 .wave path { stroke-dashoffset: 0; }
+      .toast.show { opacity: 1; }
+    }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main" data-en="Skip to content">Zum Inhalt springen</a>
+
+  <nav class="top" aria-label="Hauptmenü">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="apple-touch-icon.png" alt="" width="40" height="40">Bunny Sip</a>
+      <div class="links">
+        <a href="#how" data-en="How it works">So geht's</a>
+        <a href="#burrow" data-en="Burrow">Hasenbau</a>
+        <a href="#friends" data-en="Friends">Freunde</a>
+        <a href="#watch" data-en="Watch">Uhr</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="lang" role="group" aria-label="Sprache / Language">
+        <button type="button" data-lang="de" aria-pressed="true">DE</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn btn-primary" href="#download" data-en="Get the app">App holen</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <header class="hero" id="top">
+      <div class="bubbles" aria-hidden="true"></div>
+      <div class="wrap">
+        <div>
+          <span class="pill reveal"><i></i><span data-en="Android and Wear OS · free · no ads">Android und Wear OS · kostenlos · ohne Werbung</span></span>
+          <h1 class="reveal" style="--d:.08s" data-en='Drink water. <span class="wave">Make a bunny<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 40 2 77 9 T 151 9 T 225 9 T 297 7"/></svg></span> happy.'>Trink Wasser. <span class="wave">Mach einen Hasen<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 40 2 77 9 T 151 9 T 225 9 T 297 7"/></svg></span> glücklich.</h1>
+          <p class="lead muted reveal" style="--d:.16s" data-en="Bunny Sip is a cosy water tracker: one tap per glass, a bunny that cheers you on, and friends who keep you going.">Bunny Sip ist ein kuscheliger Trink Tracker: ein Tipp pro Glas, ein Hase, der mitfiebert, und Freunde, die dich anspornen.</p>
+          <div class="cta reveal" style="--d:.24s">
+            <a class="btn btn-primary" href="https://github.com/MaxGierlachowski/bunny-sip/raw/apk-preview/BunnySip-phone.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14"/></svg>
+              <span data-en="Download for Android">Für Android laden</span>
+            </a>
+            <a class="btn btn-ghost" href="#how" data-en="See how it works">So funktioniert's</a>
+          </div>
+          <div class="facts reveal" style="--d:.32s">
+            <div><b>1</b><span data-en="tap per glass">Tipp pro Glas</span></div>
+            <div><b>19</b><span data-en="outfits to collect">Outfits zum Sammeln</span></div>
+            <div><b>0</b><span data-en="ads and trackers">Werbung und Tracker</span></div>
+          </div>
+        </div>
+
+        <div class="stage reveal" style="--d:.12s">
+          <div class="tryme" aria-hidden="true" data-en="Try it! 💧">Probier's aus! 💧</div>
+          <div class="scene" id="scene" style="background-image:url(assets/art/meadow.webp)">
+            <img class="bird" src="assets/art/bird.webp" alt="" width="246" height="256">
+            <button class="glass" id="glass" type="button" aria-label="Ein Glas trinken" data-en-label="Drink a glass">
+              <span class="water" id="water"><svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 Q 25 0 50 7 T 100 7 T 150 7 T 200 7 V14 H0Z"/></svg></span>
+              <span class="mark" style="bottom:100%"></span>
+              <span class="shine"></span>
+            </button>
+            <div class="bunny" id="bunny">
+              <img id="bunnyImg" src="assets/art/caramel-thirsty.webp" alt="Der Hase hat Durst" width="640" height="800">
+            </div>
+          </div>
+          <div class="meter">
+            <div class="row">
+              <span class="ml" id="ml" aria-live="polite">500</span><span class="goal">/ 2.000 ml</span>
+              <span class="mood" id="mood"></span>
+            </div>
+            <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+            <div class="cups">
+              <button class="cup" type="button" data-ml="250"><span>250 ml</span><small data-en="Glass">Glas</small></button>
+              <button class="cup" type="button" data-ml="300"><span>300 ml</span><small data-en="Tea">Tee</small></button>
+              <button class="cup" type="button" data-ml="500"><span>500 ml</span><small data-en="Bottle">Flasche</small></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="how" class="band">
+      <div class="wrap">
+        <div class="head center reveal">
+          <span class="eyebrow" data-en="How it works">So geht's</span>
+          <h2 data-en="Three taps a day, one happy bunny.">Ein paar Tipps am Tag, ein glücklicher Hase.</h2>
+          <p data-en="No spreadsheets, no guilt. Bunny Sip turns drinking into a tiny daily ritual you actually look forward to.">Keine Tabellen, kein schlechtes Gewissen. Bunny Sip macht aus dem Trinken ein kleines Ritual, auf das du dich freust.</p>
+        </div>
+        <div class="steps">
+          <article class="step reveal">
+            <div class="icon" style="background:color-mix(in srgb, var(--water) 22%, transparent);color:var(--water-deep)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1.5 17a2 2 0 0 1-2 1.8h-5a2 2 0 0 1-2-1.8z"/><path d="M6.6 10h10.8"/></svg>
+            </div>
+            <h3 data-en="Tap your cup">Tipp dein Glas an</h3>
+            <p data-en="Your favourite cups sit right on the home screen. One tap logs water, tea, coffee or juice, the watch does it from your wrist.">Deine Lieblingsbecher liegen direkt auf dem Startbildschirm. Ein Tipp trägt Wasser, Tee, Kaffee oder Saft ein, die Uhr macht das vom Handgelenk.</p>
+          </article>
+          <article class="step reveal" style="--d:.1s">
+            <div class="icon" style="background:var(--secondary);color:var(--primary-deep)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg>
+            </div>
+            <h3 data-en="Watch your bunny perk up">Dein Hase blüht auf</h3>
+            <p data-en="Thirsty in the morning, hopping at noon, throwing confetti when you hit your goal. Gentle reminders nudge you at the right time.">Morgens durstig, mittags am Hüpfen, Konfetti, wenn du dein Ziel schaffst. Sanfte Erinnerungen stupsen dich zur richtigen Zeit an.</p>
+          </article>
+          <article class="step reveal" style="--d:.2s">
+            <div class="icon" style="background:color-mix(in srgb, var(--carrot) 22%, transparent);color:var(--carrot)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l9.5-9.5M14.5 4.5c1.5-.5 3 .2 3.5 1.5 1.3.5 2 2 1.5 3.5L9 20l-5 0 0-5z"/><path d="M17 3l1 2M21 7l-2-1"/></svg>
+            </div>
+            <h3 data-en="Grow your streak">Sammel Karotten</h3>
+            <p data-en="Every goal day earns a carrot and moves your bunny along the week path. Coins buy outfits, a carrot joker saves a missed day.">Jeder Zieltag bringt eine Karotte und schiebt deinen Hasen über den Wochenpfad. Münzen kaufen Outfits, ein Karotten Joker rettet einen verpassten Tag.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="screens">
+      <div class="wrap">
+        <div class="head center reveal">
+          <span class="eyebrow" data-en="The app">Die App</span>
+          <h2 data-en="Soft on the eyes, quick on the thumb.">Sanft fürs Auge, schnell für den Daumen.</h2>
+          <p data-en="Painted art, rounded type and a dark mode for late night sips. Everything works offline first.">Gemalte Grafiken, runde Schrift und ein Dunkelmodus für den Schluck am Abend. Alles läuft zuerst offline.</p>
+        </div>
+        <div class="phones" id="phones">
+          <figure class="phone reveal">
+            <picture><source srcset="assets/shots/today-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/shots/today-light.webp" alt="Heute: Hase, Glas, Tagesfortschritt und Becher" data-en-alt="Today: bunny, glass, progress and cups" width="390" height="844" loading="lazy"></picture>
+            <figcaption data-en="Today">Heute</figcaption>
+          </figure>
+          <figure class="phone reveal" style="--d:.1s">
+            <picture><source srcset="assets/shots/history-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/shots/history-light.webp" alt="Verlauf mit Wochenbalken und Serie" data-en-alt="History with week bars and streak" width="390" height="844" loading="lazy"></picture>
+            <figcaption data-en="History">Verlauf</figcaption>
+          </figure>
+          <figure class="phone reveal" style="--d:.2s">
+            <picture><source srcset="assets/shots/burrow-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/shots/burrow-light.webp" alt="Hasenbau mit Kleiderschrank" data-en-alt="Burrow with the wardrobe" width="390" height="844" loading="lazy"></picture>
+            <figcaption data-en="Burrow">Hasenbau</figcaption>
+          </figure>
+        </div>
+
+        <div class="features">
+          <div class="feature reveal">
+            <span class="dot" style="background:color-mix(in srgb, var(--water) 20%, transparent);color:var(--water-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 6 7.3 6 11a6 6 0 0 1-12 0c0-3.7 3-7 6-11z"/></svg></span>
+            <div><h3 data-en="A goal that fits you">Ein Ziel, das passt</h3><p data-en="Suggested from your weight and activity, in ml or oz.">Empfohlen aus Gewicht und Aktivität, in ml oder oz.</p></div>
+          </div>
+          <div class="feature reveal" style="--d:.06s">
+            <span class="dot" style="background:var(--secondary);color:var(--primary-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>
+            <div><h3 data-en="Smart reminders">Kluge Erinnerungen</h3><p data-en="Only while you are awake, and quiet when you are on track.">Nur wenn du wach bist, und still, wenn du gut dabei bist.</p></div>
+          </div>
+          <div class="feature reveal" style="--d:.12s">
+            <span class="dot" style="background:color-mix(in srgb, var(--carrot) 20%, transparent);color:var(--carrot)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg></span>
+            <div><h3 data-en="History that motivates">Verlauf, der motiviert</h3><p data-en="Week bars, a carrot calendar, streaks and fun stats.">Wochenbalken, Karottenkalender, Serien und lustige Zahlen.</p></div>
+          </div>
+          <div class="feature reveal">
+            <span class="dot" style="background:color-mix(in srgb, var(--mint) 22%, transparent);color:var(--mint)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15l-3.5 2 1-4-3-2.7 4-.3L12 6l1.5 4 4 .3-3 2.7 1 4z"/><circle cx="12" cy="12" r="10"/></svg></span>
+            <div><h3 data-en="Milestones">Meilensteine</h3><p data-en="First sip, seven day streak, ten goals and more unlock outfits.">Erster Schluck, sieben Tage am Stück, zehn Ziele und mehr schalten Outfits frei.</p></div>
+          </div>
+          <div class="feature reveal" style="--d:.06s">
+            <span class="dot" style="background:var(--secondary);color:var(--primary-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6A7 7 0 0 0 21 12z"/></svg></span>
+            <div><h3 data-en="Light and dark">Hell und dunkel</h3><p data-en="Follows your phone, with scenes from meadow to starry night.">Folgt deinem Handy, mit Welten von Blumenwiese bis Sternennacht.</p></div>
+          </div>
+          <div class="feature reveal" style="--d:.12s">
+            <span class="dot" style="background:color-mix(in srgb, var(--water) 20%, transparent);color:var(--water-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg></span>
+            <div><h3 data-en="Updates by itself">Aktualisiert sich selbst</h3><p data-en="The app finds new versions on start and installs them.">Die App findet neue Versionen beim Start und installiert sie.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="burrow" class="band">
+      <div class="wrap split">
+        <div>
+          <div class="reveal">
+            <span class="eyebrow" data-en="The burrow">Der Hasenbau</span>
+            <h2 style="margin:14px 0 18px" data-en="Dress up your bunny. Go on, try it.">Zieh deinen Hasen an. Na los, probier's.</h2>
+            <p class="muted" style="font-size:20px" data-en="Coins from the week path buy scarves, crowns and headphones. Reach your weekly goal and an epic outfit lands in the wardrobe.">Münzen vom Wochenpfad kaufen Schals, Kronen und Kopfhörer. Schaffst du dein Wochenziel, landet ein episches Outfit im Schrank.</p>
+          </div>
+          <ul class="checks">
+            <li class="reveal" data-en="19 painted outfits, from bow to space helmet">19 gemalte Outfits, von der Schleife bis zum Astronautenhelm</li>
+            <li class="reveal" style="--d:.06s" data-en="4 fur colours, 4 little companions and 5 worlds">4 Fellfarben, 4 kleine Begleiter und 5 Welten</li>
+            <li class="reveal" style="--d:.12s" data-en="Weather that floats by: blossoms, rain and snow">Wetter, das vorbeischwebt: Blüten, Regen und Schnee</li>
+          </ul>
+          <div class="worlds reveal" style="--d:.16s">
+            <img src="assets/art/forest.webp" alt="Zauberwald" data-en-alt="Enchanted forest" loading="lazy" width="768" height="1152">
+            <img src="assets/art/beach.webp" alt="Strand" data-en-alt="Beach" loading="lazy" width="768" height="1152">
+            <img src="assets/art/winter.webp" alt="Winterland" data-en-alt="Winterland" loading="lazy" width="768" height="1152">
+            <img src="assets/art/night.webp" alt="Sternennacht" data-en-alt="Starry night" loading="lazy" width="768" height="1152">
+          </div>
+        </div>
+        <div class="media reveal" style="--d:.1s">
+          <div class="dressup">
+            <span class="coin" id="wallet">120</span>
+            <div class="preview">
+              <div class="doll" id="doll">
+                <img id="dollBase" src="assets/art/caramel-happy.webp" alt="Dein Hase" data-en-alt="Your bunny" width="640" height="800" loading="lazy">
+                <img id="dollBlink" src="assets/art/caramel-blink.webp" alt="" width="640" height="800" loading="lazy" style="opacity:0">
+                <img id="dollOutfit" src="assets/art/outfits/scarf.webp" alt="" width="640" height="800" loading="lazy">
+              </div>
+            </div>
+            <div class="furs" role="group" aria-label="Fellfarbe" data-en-label="Fur colour" id="furs"></div>
+            <div class="outfits" role="group" aria-label="Outfit" id="outfits"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="friends">
+      <div class="wrap split">
+        <div class="media reveal">
+          <div class="friends" id="friendsCard">
+            <div class="toasts" aria-live="polite" id="toasts"></div>
+            <div class="tabs" role="group" aria-label="Zeitraum" data-en-label="Period">
+              <button type="button" aria-pressed="true" data-period="day" data-en="Today">Heute</button>
+              <button type="button" aria-pressed="false" data-period="week" data-en="This week">Diese Woche</button>
+            </div>
+            <div id="friendRows"></div>
+            <div class="gift">
+              <span data-en="Send Mia some coins">Mia ein paar Münzen schenken</span>
+              <button class="btn btn-primary coins" type="button" id="giftBtn" style="min-height:42px;padding:0 16px;font-size:15px"><span class="coin" style="box-shadow:none;background:none;padding:0">50</span></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="reveal">
+            <span class="eyebrow" data-en="Friends">Freunde</span>
+            <h2 style="margin:14px 0 18px" data-en="Drinking together is better.">Zusammen trinkt es sich schöner.</h2>
+            <p class="muted" style="font-size:20px" data-en="Add friends by email, see their bunnies and compare today or the whole week. A little friendly pressure goes a long way.">Finde Freunde über ihre E-Mail, sieh ihre Hasen und vergleicht euch heute oder die ganze Woche. Ein bisschen freundlicher Druck wirkt Wunder.</p>
+          </div>
+          <ul class="checks">
+            <li class="reveal" data-en="Friend requests, no public profiles, no searching by name">Freundschaftsanfragen, keine öffentlichen Profile, keine Suche nach Namen</li>
+            <li class="reveal" style="--d:.06s" data-en="Push when friends drink, reach their goal or send you coins">Push, wenn Freunde trinken, ihr Ziel schaffen oder dir Münzen schenken</li>
+            <li class="reveal" style="--d:.12s" data-en="A gentle nudge for friends who forgot their glass">Ein sanfter Anstupser für Freunde, die ihr Glas vergessen haben</li>
+            <li class="reveal" style="--d:.18s" data-en="Bundled pushes, at most one per friend every two hours">Gebündelte Pushes, höchstens einer pro Freund alle zwei Stunden</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="watch" class="band">
+      <div class="wrap split">
+        <div>
+          <div class="reveal">
+            <span class="eyebrow" data-en="Wear OS">Wear OS</span>
+            <h2 style="margin:14px 0 18px" data-en="Your bunny on your wrist.">Dein Hase am Handgelenk.</h2>
+            <p class="muted" style="font-size:20px" data-en="Log a glass without reaching for your phone. The watch shows your day at a glance and syncs with the phone in the background.">Trag ein Glas ein, ohne zum Handy zu greifen. Die Uhr zeigt deinen Tag auf einen Blick und gleicht sich im Hintergrund mit dem Handy ab.</p>
+          </div>
+          <ul class="checks">
+            <li class="reveal" data-en="One tap for your usual glass">Ein Tipp für dein übliches Glas</li>
+            <li class="reveal" style="--d:.06s" data-en="Progress ring and the same moody bunny">Fortschrittsring und derselbe launische Hase</li>
+            <li class="reveal" style="--d:.12s" data-en="Connected with a short code from the phone">Verbunden mit einem kurzen Code vom Handy</li>
+          </ul>
+        </div>
+        <div class="media watch-wrap reveal" style="--d:.1s">
+          <div class="watch" id="watchEl">
+            <div class="strap t"></div><div class="strap b"></div>
+            <div class="face">
+              <svg class="ring" viewBox="0 0 280 280" aria-hidden="true">
+                <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ec1ff"/><stop offset="1" stop-color="#3f95e8"/></linearGradient></defs>
+                <circle class="track" cx="140" cy="140" r="130"/>
+                <circle class="fill" id="ring" cx="140" cy="140" r="130"/>
+              </svg>
+              <div class="inner">
+                <img src="assets/art/caramel-happy.webp" alt="" width="640" height="800" loading="lazy" id="watchBunny">
+                <b id="watchMl">1.250</b>
+                <span>/ 2.000 ml</span>
+              </div>
+              <button type="button" id="watchBtn">+ 250 ml</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="trust">
+      <div class="wrap">
+        <div class="head center reveal">
+          <span class="eyebrow" data-en="Your data">Deine Daten</span>
+          <h2 data-en="Cute, but serious about privacy.">Süß, aber ernst beim Datenschutz.</h2>
+        </div>
+        <div class="trust">
+          <div class="card reveal">
+            <span class="dot" style="background:color-mix(in srgb, var(--mint) 22%, transparent);color:var(--mint)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
+            <h3 data-en="Local first">Zuerst lokal</h3>
+            <p data-en="Everything lives on your phone and works without internet.">Alles liegt auf deinem Handy und läuft auch ohne Internet.</p>
+          </div>
+          <div class="card reveal" style="--d:.06s">
+            <span class="dot" style="background:color-mix(in srgb, var(--water) 20%, transparent);color:var(--water-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/></svg></span>
+            <h3 data-en="Account optional">Konto optional</h3>
+            <p data-en="Only for sync between devices, the watch and friends.">Nur für Sync zwischen Geräten, die Uhr und Freunde.</p>
+          </div>
+          <div class="card reveal" style="--d:.12s">
+            <span class="dot" style="background:var(--secondary);color:var(--primary-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <h3 data-en="Your own server">Eigener Server</h3>
+            <p data-en="A small open source API you can host yourself.">Eine kleine Open Source API, die du selbst betreiben kannst.</p>
+          </div>
+          <div class="card reveal" style="--d:.18s">
+            <span class="dot" style="background:color-mix(in srgb, var(--carrot) 20%, transparent);color:var(--carrot)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span>
+            <h3 data-en="No ads, no trackers">Keine Werbung</h3>
+            <p data-en="No analytics, no third party SDKs selling your sips.">Keine Analyse, keine fremden SDKs, die deine Schlucke verkaufen.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="band">
+      <div class="wrap">
+        <div class="head center reveal">
+          <span class="eyebrow">FAQ</span>
+          <h2 data-en="Questions, answered.">Fragen und Antworten.</h2>
+        </div>
+        <div class="faq">
+          <details class="reveal"><summary data-en="Does it cost anything?">Kostet das etwas?</summary><p data-en="No. Bunny Sip is free, without ads, subscriptions or in app purchases. Coins are only earned by drinking.">Nein. Bunny Sip ist kostenlos, ohne Werbung, Abo oder In App Käufe. Münzen gibt es nur fürs Trinken.</p></details>
+          <details class="reveal"><summary data-en="How do I install the APK?">Wie installiere ich die APK?</summary><p data-en="Download it on your Android phone, open it and allow installs from this source once. After that the app updates itself.">Lade sie auf deinem Android Handy, öffne sie und erlaube einmal die Installation aus dieser Quelle. Danach aktualisiert sich die App selbst.</p></details>
+          <details class="reveal"><summary data-en="Is there an iPhone version?">Gibt es eine iPhone Version?</summary><p data-en="The app is built for iOS as well, but for now it ships for Android and Wear OS.">Die App ist auch für iOS gebaut, erscheint aber vorerst für Android und Wear OS.</p></details>
+          <details class="reveal"><summary data-en="Do I need an account?">Brauche ich ein Konto?</summary><p data-en="No. Without one everything stays on your phone. An account adds sync, the watch and friends.">Nein. Ohne Konto bleibt alles auf deinem Handy. Mit Konto kommen Sync, die Uhr und Freunde dazu.</p></details>
+          <details class="reveal"><summary data-en="How do I find my friends?">Wie finde ich meine Freunde?</summary><p data-en="Search for their exact email address and send a request. Nobody can browse users, and only friends see your bunny and progress.">Such nach ihrer genauen E-Mail-Adresse und schick eine Anfrage. Niemand kann Nutzer durchstöbern, und nur Freunde sehen deinen Hasen und deinen Fortschritt.</p></details>
+          <details class="reveal"><summary data-en="How much should I drink?">Wie viel soll ich trinken?</summary><p data-en="Bunny Sip suggests a goal from your weight and activity. Coffee and tea count too, you can always set your own goal.">Bunny Sip schlägt ein Ziel aus Gewicht und Aktivität vor. Kaffee und Tee zählen mit, und du kannst jederzeit dein eigenes Ziel setzen.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" style="padding-top:120px">
+      <div class="wrap">
+        <div class="final reveal" style="background-image:url(assets/art/night.webp)" id="final">
+          <h2 data-en="Ready for the first sip?">Bereit für den ersten Schluck?</h2>
+          <p data-en="Your bunny is already a little thirsty.">Dein Hase hat schon ein bisschen Durst.</p>
+          <div class="cta">
+            <a class="btn btn-primary" href="https://github.com/MaxGierlachowski/bunny-sip/raw/apk-preview/BunnySip-phone.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14"/></svg>
+              <span data-en="Phone APK">Handy APK</span>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/MaxGierlachowski/bunny-sip/raw/apk-preview/BunnySip-Wear.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M9 6l1-4h4l1 4M9 18l1 4h4l1-4"/></svg>
+              <span data-en="Wear OS APK">Wear OS APK</span>
+            </a>
+          </div>
+          <p class="note" data-en="Android 7 or newer. Open source on GitHub.">Android 7 oder neuer. Open Source auf GitHub.</p>
+          <img class="sleepy" src="assets/art/caramel-sleepy.webp" alt="" width="640" height="800" loading="lazy">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span data-en="Bunny Sip · made with love and lots of water">Bunny Sip · gemacht mit Liebe und viel Wasser</span>
+      <nav aria-label="Footer">
+        <a href="https://github.com/MaxGierlachowski/bunny-sip">GitHub</a>
+        <a href="https://github.com/MaxGierlachowski/bunny-sip/releases" data-en="Releases">Versionen</a>
+        <a href="assets/fonts/OFL-Fredoka.txt" data-en="Font licences">Schriftlizenzen</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    var lang = localStorage.getItem('bunny-sip-lang') || (/^de\b/i.test(navigator.language) ? 'de' : 'en')
+    var L = function (de, en) { return lang === 'de' ? de : en }
+    var $ = function (s, r) { return (r || document).querySelector(s) }
+    var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)) }
+    var fmt = function (n) { return n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US') }
+    var rand = function (a, b) { return a + Math.random() * (b - a) }
+
+    // Language: every text with data-en keeps its German original in data-de.
+    function applyLang() {
+      document.documentElement.lang = lang
+      $$('[data-en]').forEach(function (el) {
+        if (!el.hasAttribute('data-de')) el.setAttribute('data-de', el.innerHTML)
+        el.innerHTML = el.getAttribute(lang === 'de' ? 'data-de' : 'data-en')
+      })
+      $$('[data-en-alt]').forEach(function (el) {
+        if (!el.hasAttribute('data-de-alt')) el.setAttribute('data-de-alt', el.alt)
+        el.alt = el.getAttribute(lang === 'de' ? 'data-de-alt' : 'data-en-alt')
+      })
+      $$('[data-en-label]').forEach(function (el) {
+        if (!el.hasAttribute('data-de-label')) el.setAttribute('data-de-label', el.getAttribute('aria-label'))
+        el.setAttribute('aria-label', el.getAttribute(lang === 'de' ? 'data-de-label' : 'data-en-label'))
+      })
+      $$('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)) })
+      render()
+      renderWardrobe()
+      renderFriends()
+    }
+    $$('.lang button').forEach(function (b) {
+      b.addEventListener('click', function () { lang = b.dataset.lang; localStorage.setItem('bunny-sip-lang', lang); applyLang() })
+    })
+
+    // Navigation turns solid once the page scrolls.
+    var nav = $('nav.top')
+    addEventListener('scroll', function () { nav.classList.toggle('scrolled', scrollY > 10) }, { passive: true })
+
+    // Reveal on scroll.
+    var io = 'IntersectionObserver' in window && new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } })
+    }, { rootMargin: '0px 0px -8% 0px' })
+    $$('.reveal').forEach(function (el) { io ? io.observe(el) : el.classList.add('in') })
+
+    // Bubbles behind the hero.
+    if (!reduce) {
+      var bubbles = $('.bubbles')
+      for (var i = 0; i < 14; i++) {
+        var b = document.createElement('span'), s = rand(10, 46)
+        b.style.cssText = 'left:' + rand(0, 100) + '%;width:' + s + 'px;height:' + s + 'px;animation-duration:' + rand(14, 30) + 's;animation-delay:-' + rand(0, 30) + 's;--drift:' + rand(-60, 60) + 'px'
+        bubbles.appendChild(b)
+      }
+    }
+
+    // The hero scene: tap a cup or the glass, the bunny reacts.
+    var GOAL = 2000, ml = 500, shown = 500, lastTouch = 0, sceneVisible = true
+    var scene = $('#scene'), bunny = $('#bunny'), img = $('#bunnyImg')
+    function mood() {
+      if (ml >= GOAL) return ['celebrating', L('Ziel geschafft! Hops tanzt.', 'Goal reached! Hops is dancing.')]
+      if (ml >= GOAL * 0.5) return ['happy', L('Läuft! Hops ist bester Laune.', 'Nice! Hops is in a great mood.')]
+      return ['thirsty', L('Hops hätte gern einen Schluck.', 'Hops would love a sip.')]
+    }
+    function render() {
+      var m = mood()
+      var src = 'assets/art/caramel-' + m[0] + '.webp'
+      if (img.getAttribute('src') !== src) img.src = src
+      img.alt = m[1]
+      $('#mood').textContent = m[1]
+      $('#water').style.height = Math.min(100, ml / GOAL * 100) + '%'
+      $('#bar').style.width = Math.min(100, ml / GOAL * 100) + '%'
+      $('#glass').setAttribute('aria-label', L('Ein Glas trinken', 'Drink a glass') + ', ' + fmt(ml) + ' / ' + fmt(GOAL) + ' ml')
+      $('.meter .goal').textContent = '/ ' + fmt(GOAL) + ' ml'
+      countTo(ml)
+    }
+    function countTo(target) {
+      var el = $('#ml'), from = shown, start = performance.now()
+      if (reduce) { shown = target; el.textContent = fmt(target); return }
+      requestAnimationFrame(function step(t) {
+        var p = Math.min(1, (t - start) / 700), e = 1 - Math.pow(1 - p, 3)
+        shown = Math.round(from + (target - from) * e)
+        el.textContent = fmt(shown)
+        if (p < 1) requestAnimationFrame(step)
+      })
+    }
+    function drink(amount) {
+      var wasDone = ml >= GOAL
+      ml = wasDone ? amount : ml + amount
+      render()
+      if (reduce) return
+      bunny.classList.remove('hop'); void bunny.offsetWidth; bunny.classList.add('hop')
+      var plus = document.createElement('span')
+      plus.className = 'plus'; plus.textContent = '+' + amount
+      plus.style.left = '16%'; plus.style.bottom = '40%'
+      scene.appendChild(plus); setTimeout(function () { plus.remove() }, 1300)
+      if (!wasDone && ml >= GOAL) confetti(scene, 60)
+    }
+    function confetti(host, n) {
+      var colors = ['#ff8fb1', '#5ab4f5', '#ff9f43', '#5cc98f', '#ffd166', '#c39bff']
+      for (var i = 0; i < n; i++) {
+        var c = document.createElement('span')
+        c.className = 'confetti'
+        c.style.cssText = 'left:' + rand(0, 100) + '%;background:' + colors[i % colors.length] + ';animation-delay:' + rand(0, .5) + 's;animation-duration:' + rand(1.8, 3) + 's;--drift:' + rand(-80, 80) + 'px;--spin:' + rand(-720, 720) + 'deg'
+        host.appendChild(c)
+        setTimeout(c.remove.bind(c), 3800)
+      }
+    }
+    $$('.cup').forEach(function (c) { c.addEventListener('click', function () { lastTouch = Date.now(); drink(+c.dataset.ml) }) })
+    $('#glass').addEventListener('click', function () { lastTouch = Date.now(); drink(250) })
+    if (io) new IntersectionObserver(function (es) { sceneVisible = es[0].isIntersecting }).observe(scene)
+
+    // Falling petals, and a demo that sips on its own until someone takes over.
+    if (!reduce) {
+      setInterval(function () {
+        if (!sceneVisible || document.hidden) return
+        var p = document.createElement('img')
+        p.src = 'assets/art/petal.webp'; p.alt = ''; p.className = 'petal'
+        p.style.cssText = 'left:' + rand(5, 95) + '%;width:' + rand(14, 26) + 'px;animation-duration:' + rand(6, 10) + 's;--drift:' + rand(-90, 90) + 'px;--spin:' + rand(-360, 360) + 'deg'
+        scene.appendChild(p); setTimeout(function () { p.remove() }, 10500)
+      }, 900)
+      setInterval(function () {
+        if (!sceneVisible || document.hidden || Date.now() - lastTouch < 8000) return
+        if (ml >= GOAL) { if (Date.now() - lastTouch > 4000) { ml = 250; render() } return }
+        drink([250, 300, 500][Math.floor(Math.random() * 3)])
+      }, 2600)
+    }
+
+    // Wardrobe: pick a fur and an outfit, the bunny tries it on.
+    var FURS = { snow: ['Schneeweiß', 'Snow', '#f7f3f5'], caramel: ['Karamell', 'Caramel', '#e2ad74'], cloud: ['Wolkengrau', 'Cloud', '#bdb5c4'], cocoa: ['Kakao', 'Cocoa', '#8d5d45'] }
+    var OUTFITS = { none: ['Ohne', 'None'], scarf: ['Schal', 'Scarf'], bow: ['Schleife', 'Bow'], sunhat: ['Sonnenhut', 'Sun hat'], headphones: ['Kopfhörer', 'Headphones'],
+      flower: ['Blume', 'Flower'], crown: ['Krone', 'Crown'], glasses: ['Brille', 'Glasses'], cape: ['Umhang', 'Cape'], bandana: ['Halstuch', 'Bandana'], beret: ['Baskenmütze', 'Beret'],
+      'party-hat': ['Partyhut', 'Party hat'], sunglasses: ['Sonnenbrille', 'Sunglasses'], 'rain-hat': ['Regenhut', 'Rain hat'], 'flower-crown': ['Blumenkranz', 'Flower crown'],
+      snorkel: ['Taucherbrille', 'Snorkel'], unicorn: ['Einhorn Horn', 'Unicorn horn'], wizard: ['Zauberhut', 'Wizard hat'], astronaut: ['Astronautenhelm', 'Space helmet'], wings: ['Feenflügel', 'Fairy wings'] }
+    var fur = 'caramel', outfit = 'scarf', doll = $('#doll')
+    function renderWardrobe() {
+      $('#furs').innerHTML = Object.keys(FURS).map(function (k) {
+        return '<button type="button" class="fur" data-fur="' + k + '" aria-pressed="' + (k === fur) + '" aria-label="' + L(FURS[k][0], FURS[k][1]) + '" style="background:' + FURS[k][2] + '"></button>'
+      }).join('')
+      $('#outfits').innerHTML = Object.keys(OUTFITS).map(function (k) {
+        return '<button type="button" class="chip" data-outfit="' + k + '" aria-pressed="' + (k === outfit) + '">' + L(OUTFITS[k][0], OUTFITS[k][1]) + '</button>'
+      }).join('')
+    }
+    function dress() {
+      $('#dollBase').src = 'assets/art/' + fur + '-happy.webp'
+      $('#dollBlink').src = 'assets/art/' + fur + '-blink.webp'
+      var o = $('#dollOutfit')
+      o.style.opacity = outfit === 'none' ? 0 : 1
+      if (outfit !== 'none') o.src = 'assets/art/outfits/' + outfit + '.webp'
+      $$('#furs .fur').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.fur === fur)) })
+      $$('#outfits .chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.outfit === outfit)) })
+      if (reduce) return
+      doll.classList.remove('pop'); void doll.offsetWidth; doll.classList.add('pop')
+      for (var i = 0; i < 8; i++) {
+        var s = document.createElement('span'), a = i / 8 * Math.PI * 2
+        s.className = 'sparkle'
+        s.style.cssText = 'left:50%;top:40%;--dx:' + Math.cos(a) * 140 + 'px;--dy:' + Math.sin(a) * 140 + 'px'
+        doll.appendChild(s); setTimeout(s.remove.bind(s), 900)
+      }
+    }
+    $('#furs').addEventListener('click', function (e) { var b = e.target.closest('.fur'); if (b) { fur = b.dataset.fur; dress() } })
+    $('#outfits').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (b) { outfit = b.dataset.outfit; dress() } })
+    if (!reduce) setInterval(function () {
+      var blink = $('#dollBlink')
+      blink.style.opacity = 1; setTimeout(function () { blink.style.opacity = 0 }, 160)
+    }, 3800)
+
+    // Friends: compare today or the week, pushes drop in, coins fly over.
+    var FRIENDS = [
+      { name: L('Du', 'You'), me: true, fur: 'caramel', day: 1250, week: 9.8 },
+      { name: 'Mia', fur: 'snow', day: 1750, week: 11.2 },
+      { name: 'Jonas', fur: 'cocoa', day: 900, week: 7.4 },
+      { name: 'Lea', fur: 'cloud', day: 2000, week: 12.6 }
+    ]
+    var period = 'day'
+    function renderFriends() {
+      FRIENDS[0].name = L('Du', 'You')
+      var rows = FRIENDS.slice().sort(function (a, b) { return b[period] - a[period] })
+      $('#friendRows').innerHTML = rows.map(function (f) {
+        var share = period === 'day' ? f.day / 2000 : f.week / 14
+        var val = period === 'day' ? fmt(f.day) + ' ml' : fmt(f.week) + ' l'
+        return '<div class="friend"><span class="avatar"><img src="assets/art/' + f.fur + '-happy.webp" alt="" loading="lazy"></span>' +
+          '<div><span class="name">' + f.name + (f.me ? ' <em>' + L('ich', 'me') + '</em>' : '') + '</span><div class="bar"><i data-w="' + Math.min(100, share * 100) + '"></i></div></div>' +
+          '<span class="val">' + val + '<small>' + Math.round(share * 100) + ' %</small></span></div>'
+      }).join('')
+      requestAnimationFrame(function () { requestAnimationFrame(function () { $$('#friendRows .bar i').forEach(function (i) { i.style.width = i.dataset.w + '%' }) }) })
+    }
+    $$('.tabs button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        period = b.dataset.period
+        $$('.tabs button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)) })
+        renderFriends()
+      })
+    })
+    var toastN = 0
+    function pushes() {
+      return [
+        ['snow', L('Mia hat getrunken', 'Mia had a drink'), L('500 ml Wasser, noch 250 ml bis zum Ziel', '500 ml water, 250 ml to go')],
+        ['cloud', L('Lea hat ihr Ziel geschafft!', 'Lea reached her goal!'), L('2.000 ml heute, schick ein Lob', '2,000 ml today, send some love')],
+        ['cocoa', L('Jonas stupst dich an', 'Jonas nudged you'), L('Zeit für einen Schluck?', 'Time for a sip?')],
+        ['snow', L('Mia schenkt dir 50 Münzen', 'Mia sent you 50 coins'), L('Für das nächste Outfit', 'For your next outfit')]
+      ]
+    }
+    function nextToast() {
+      var p = pushes()[toastN++ % 4], host = $('#toasts')
+      var t = document.createElement('div')
+      t.className = 'toast'
+      t.innerHTML = '<span class="ic avatar" style="width:40px;height:40px;border-radius:12px"><img src="assets/art/' + p[0] + '-happy.webp" alt=""></span><div><b>' + p[1] + '</b><span>' + p[2] + '</span></div>'
+      host.appendChild(t)
+      requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.add('show') }) })
+      setTimeout(function () { t.classList.remove('show'); setTimeout(t.remove.bind(t), 700) }, 3200)
+    }
+    var friendsVisible = false
+    if (io) new IntersectionObserver(function (es) { friendsVisible = es[0].isIntersecting }, { threshold: .3 }).observe($('#friendsCard'))
+    setInterval(function () { if (friendsVisible && !document.hidden) nextToast() }, 4200)
+    var wallet = 120
+    $('#giftBtn').addEventListener('click', function () {
+      var btn = this, host = $('#friendsCard'), box = host.getBoundingClientRect(), from = btn.getBoundingClientRect()
+      if (!reduce) for (var i = 0; i < 6; i++) {
+        var c = document.createElement('span')
+        c.className = 'flycoin'
+        c.style.cssText = 'left:' + (from.left - box.left + from.width / 2 - 10) + 'px;top:' + (from.top - box.top) + 'px;--dx:' + rand(-140, -60) + 'px;--dy:' + rand(-260, -160) + 'px;animation-delay:' + i * .07 + 's'
+        host.appendChild(c); setTimeout(c.remove.bind(c), 1300)
+      }
+      wallet = Math.max(0, wallet - 50); $('#wallet').textContent = wallet
+      btn.disabled = true
+      setTimeout(function () { btn.disabled = false }, 1200)
+    })
+
+    // Watch: the ring fills when it comes into view, the button adds a glass.
+    var watchMl = 1250, ring = $('#ring'), C = 2 * Math.PI * 130
+    function renderWatch() {
+      ring.style.strokeDashoffset = C * (1 - Math.min(1, watchMl / 2000))
+      $('#watchMl').textContent = fmt(watchMl)
+      $('#watchBunny').src = 'assets/art/caramel-' + (watchMl >= 2000 ? 'celebrating' : watchMl >= 1000 ? 'happy' : 'thirsty') + '.webp'
+    }
+    ring.style.strokeDasharray = C; ring.style.strokeDashoffset = C
+    if (io) new IntersectionObserver(function (es) { if (es[0].isIntersecting) renderWatch() }, { threshold: .4 }).observe($('#watchEl')); else renderWatch()
+    $('#watchBtn').addEventListener('click', function () { watchMl = watchMl >= 2000 ? 250 : watchMl + 250; renderWatch() })
+
+    // Stars over the night scene.
+    var fin = $('#final')
+    for (var k = 0; k < 26; k++) {
+      var st = document.createElement('span')
+      st.className = 'star'
+      st.style.cssText = 'left:' + rand(2, 98) + '%;top:' + rand(2, 45) + '%;animation-delay:-' + rand(0, 3) + 's;opacity:' + rand(.4, 1)
+      fin.appendChild(st)
+    }
+
+    // Phones tilt gently with the scroll position.
+    var phones = $$('#phones .phone')
+    if (!reduce && matchMedia('(min-width: 761px)').matches) {
+      addEventListener('scroll', function () {
+        var r = $('#phones').getBoundingClientRect(), p = (innerHeight / 2 - (r.top + r.height / 2)) / innerHeight
+        phones.forEach(function (ph, i) {
+          if (!ph.classList.contains('in')) return
+          ph.style.transform = 'rotateY(' + (i - 1) * -8 * (1 - Math.abs(p)) + 'deg) translateY(' + (i - 1 === 0 ? p * -40 : p * 30) + 'px)'
+        })
+      }, { passive: true })
+    }
+
+    applyLang()
+  })()
+  </script>
+</body>
+</html>
