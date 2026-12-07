@@ -1,0 +1,101 @@
+name: Google Play
+
+# Builds the Google Play version (an app bundle without the own updater, signed with the upload key) and, once a
+# service account is set up, uploads it to the internal test track. Started by hand under Actions.
+#
+# Secrets (Settings, Secrets and variables, Actions):
+#   ANDROID_KEYSTORE_BASE64     the upload key (.jks, alias "upload") as base64, same as for the APKs
+#   ANDROID_KEY_PASSWORD        its password
+#   PLAY_SERVICE_ACCOUNT_JSON   optional: JSON key of a service account with release rights in the Play Console.
+#                               Without it the bundle is only kept as an artifact, for the first upload by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release number, for example 012. Becomes the version code, so it has to grow with every upload.
+        required: true
+      status:
+        description: draft until the app had its first release in the Play Console, then completed.
+        type: choice
+        options: [draft, completed]
+        default: draft
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    env:
+      EXPO_PUBLIC_STORE: play
+      EXPO_PUBLIC_RELEASE: ${{ inputs.release }}
+      EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+      HAS_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 and ANDROID_KEY_PASSWORD are missing in the repository secrets"
+            exit 1
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "BUNNY_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          echo "BUNNY_KEY_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx expo prebuild --platform android --no-install
+
+      - name: Build app bundle
+        working-directory: app/android
+        run: ./gradlew bundleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon
+
+      - name: Check bundle
+        run: |
+          aab=android/app/build/outputs/bundle/release/app-release.aab
+          signer=$(keytool -printcert -jarfile "$aab" | grep -m1 'Owner:')
+          echo "Signed by $signer, $(du -h "$aab" | cut -f1)"
+          case "$signer" in *"Android Debug"*) echo "::error::Bundle is signed with the debug key"; exit 1 ;; esac
+          mv "$aab" "android/BunnySip-${{ inputs.release }}.aab"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BunnySip-${{ inputs.release }}-play
+          path: app/android/BunnySip-${{ inputs.release }}.aab
+          retention-days: 30
+
+      - name: Upload to the internal test
+        if: env.HAS_SERVICE_ACCOUNT == 'true'
+        uses: r0adkll/upload-google-play@v1.1.3
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: app.bunnysip
+          releaseFiles: app/android/BunnySip-${{ inputs.release }}.aab
+          releaseName: ${{ inputs.release }}
+          track: internal
+          status: ${{ inputs.status }}

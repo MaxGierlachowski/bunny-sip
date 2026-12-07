@@ -12,7 +12,7 @@ const GRANT_READ_URI_PERMISSION = 1
 
 /** Release this APK was built as (set by CI), undefined for local builds. */
 export const currentRelease = process.env.EXPO_PUBLIC_RELEASE || undefined
-export const canSelfUpdate = Platform.OS === 'android' && !!currentRelease
+export const canSelfUpdate = Platform.OS === 'android' && !!currentRelease && process.env.EXPO_PUBLIC_STORE !== 'play'
 
 export type AppRelease = { tag: string; apkUrl: string }
 
