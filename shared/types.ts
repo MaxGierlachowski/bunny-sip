@@ -45,6 +45,12 @@ export type Settings = {
   fur?: string | null
   /** Ids of shop items bought with coins. */
   wardrobe?: string[]
+  /** Animated friend next to the bunny (COMPANION_IDS), none when missing. */
+  companion?: string | null
+  /** Weather animation on the Today screen (WEATHER_IDS), none when missing. */
+  weather?: string | null
+  /** Today backdrop (SCENE_IDS), the meadow when missing. */
+  scene?: string | null
   /** Favourite cups shown as quick add buttons, in order. */
   cups: Cup[]
   weightKg?: number | null

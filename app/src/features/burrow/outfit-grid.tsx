@@ -5,14 +5,15 @@ import { Icon, PressableScale, Text } from '@/components/ui'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { BunnyThumb } from './bunny-thumb'
+import type { PerkKind } from '@shared/index.ts'
+import { PerkPreview } from './perk-preview'
 import { achievementDescription, outfitName, requirementLabel, type ItemStatus } from './outfits'
 
 type Props = {
-  /** Item ids in order; null is "no outfit". */
+  /** Item ids in order; null is "none" (no outfit, no companion, no weather). */
   items: (string | null)[]
-  /** Outfits are shown on the bunny in its fur, fur colours on a bunny without outfit. */
-  kind: 'outfit' | 'fur'
+  /** Outfits are shown on the bunny in its fur, fur colours on a bunny without outfit, the rest as pictures. */
+  kind: PerkKind
   selected: string | null
   fur?: string | null
   statusOf: (id: string) => ItemStatus
@@ -23,7 +24,7 @@ type Props = {
 /** A wardrobe section. Owned items are put on with a tap; others show what it takes: a milestone, coins or a weekly goal. */
 export function OutfitGrid({ items, kind, selected, fur, statusOf, onSelect, onBuy }: Props) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={kind === 'fur' ? t('Fellfarben', 'Fur colours') : t('Outfits', 'Outfits')} className="-m-1.5 flex-row flex-wrap">
+    <View accessibilityRole="radiogroup" accessibilityLabel={GROUP[kind]()} className="-m-1.5 flex-row flex-wrap">
       {items.map((id) => {
         const status: ItemStatus = id ? statusOf(id) : { kind: 'owned' }
         const press = () => {
@@ -33,12 +34,20 @@ export function OutfitGrid({ items, kind, selected, fur, statusOf, onSelect, onB
         }
         return (
           <Tile key={id ?? 'none'} id={id} status={status} selected={selected === id} onPress={press}>
-            <BunnyThumb outfit={kind === 'fur' ? null : id} fur={kind === 'fur' ? id : fur} size={64} />
+            <PerkPreview kind={kind} id={id} fur={fur} size={64} />
           </Tile>
         )
       })}
     </View>
   )
+}
+
+const GROUP: Record<PerkKind, () => string> = {
+  outfit: () => t('Outfits', 'Outfits'),
+  fur: () => t('Fellfarben', 'Fur colours'),
+  companion: () => t('Begleiter', 'Companions'),
+  weather: () => t('Wetter', 'Weather'),
+  scene: () => t('Umgebungen', 'Scenes'),
 }
 
 function lockedHint(id: string | null, status: ItemStatus) {

@@ -88,7 +88,8 @@ export const useApp = create<AppState>()(
         const { entries, settings } = useApp.getState()
         const item = shopItem(id)
         if (!item || !canBuy(id, settings, rewards(entries, settings).balance)) return false
-        const wear = item.kind === 'fur' ? { fur: id } : { outfit: id }
+        // Buying puts the item on right away, in its own slot (outfit, fur, companion, weather or scene).
+        const wear = { [item.kind]: id }
         set((s) => ({ settings: { ...s.settings, ...wear, wardrobe: [...(s.settings.wardrobe ?? []), id], updatedAt: now().toISOString() } }))
         return true
       },

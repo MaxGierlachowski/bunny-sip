@@ -2,7 +2,9 @@ import { render, screen } from '@testing-library/react-native'
 import { Bunny, EPIC_OUTFITS, FURS, MOODS, OUTFITS } from '../bunny/Bunny'
 import { BunnyScene } from '../bunny/BunnyScene'
 import { Glass } from '../bunny/Glass'
-import { furColors, furPalette, outfit as outfitLayers } from '../bunny/shapes'
+import { bunnyArt, companionArt, outfitArt, sceneArt } from '../bunny/art'
+import { furOf } from '../bunny/shapes'
+import { COMPANION_IDS, SCENE_IDS } from '@shared/index.ts'
 import { BunnyThumb } from '@/features/burrow/bunny-thumb'
 
 test.each(MOODS)('renders the %s bunny with a spoken mood', async (mood) => {
@@ -17,20 +19,19 @@ test('renders every outfit and ignores unknown ones', async () => {
   }
 })
 
-test('every outfit draws something and only epic outfits sparkle', () => {
-  for (const name of OUTFITS) {
-    const layers = outfitLayers(name)
-    expect(layers.back.length + layers.neck.length + layers.front.length).toBeGreaterThan(0)
-    expect(layers.sparkles.length > 0).toBe((EPIC_OUTFITS as readonly string[]).includes(name))
-  }
+test('every outfit, fur, mood, companion and scene has painted art', () => {
+  for (const name of OUTFITS) expect(outfitArt[name]).toBeDefined()
+  for (const fur of FURS) for (const mood of [...MOODS, 'blink'] as const) expect(bunnyArt[fur][mood]).toBeDefined()
+  for (const id of COMPANION_IDS) expect(companionArt[id]).toBeDefined()
+  for (const id of SCENE_IDS) expect(sceneArt[id]).toBeDefined()
+  expect(EPIC_OUTFITS.every((name) => (OUTFITS as readonly string[]).includes(name))).toBe(true)
 })
 
-test('fur palettes fall back to snow', () => {
-  expect(furPalette('snow', 'light')).toBe(furColors.light)
-  expect(furPalette('nope', 'dark')).toBe(furColors.dark)
-  expect(furPalette(null, 'light')).toBe(furColors.light)
-  expect(furPalette('toString', 'light')).toBe(furColors.light)
-  expect(new Set(FURS.map((f) => furPalette(f, 'light').fur)).size).toBe(FURS.length)
+test('unknown furs fall back to snow', () => {
+  expect(furOf('cocoa')).toBe('cocoa')
+  expect(furOf('nope')).toBe('snow')
+  expect(furOf(null)).toBe('snow')
+  expect(furOf('toString')).toBe('snow')
 })
 
 test('renders every fur on the bunny and the thumbnail', async () => {

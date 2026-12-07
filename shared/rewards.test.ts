@@ -66,11 +66,11 @@ test('purchases are spent from the balance and never twice', () => {
   const entries = goalDays(2026, 11, [2, 3, 4, 5, 6, 7])
   const owner = settings({ goalMl: 2000, wardrobe: ['party-hat'] })
   const r = rewards(entries, owner)
-  assert.equal(r.spent, 60)
-  assert.equal(r.balance, 70)
+  assert.equal(r.spent, 120)
+  assert.equal(r.balance, 10)
   assert.equal(canBuy('party-hat', owner, r.balance), false, 'already owned')
   assert.equal(canBuy('sunglasses', owner, r.balance), false, 'too expensive')
-  assert.equal(canBuy('party-hat', s, 60), true)
+  assert.equal(canBuy('party-hat', s, 120), true)
   assert.equal(canBuy('nope', s, 1000), false)
 })
 
@@ -82,4 +82,10 @@ test('the balance never drops below zero', () => {
 test('every shop item has a positive price and a unique id', () => {
   assert.equal(new Set(SHOP.map((i) => i.id)).size, SHOP.length)
   assert.ok(SHOP.every((i) => i.price > 0))
+})
+
+test('the whole catalogue takes at least half a year of perfect weeks', () => {
+  const total = SHOP.reduce((sum, i) => sum + i.price, 0)
+  assert.ok(total >= 26 * coinsFor(PATH_DAYS), `catalogue ${total}`)
+  assert.ok(SHOP.filter((i) => i.kind === 'scene').every((i) => i.price >= coinsFor(PATH_DAYS) * 2), 'a scene takes weeks')
 })

@@ -25,7 +25,23 @@ const NAMES: Record<string, [de: string, en: string]> = {
   caramel: ['Karamell', 'Caramel'],
   cloud: ['Wolkengrau', 'Cloud'],
   cocoa: ['Kakao', 'Cocoa'],
+  butterfly: ['Schmetterling', 'Butterfly'],
+  chick: ['Küken', 'Chick'],
+  bee: ['Hummel', 'Bumblebee'],
+  bird: ['Blaumeise', 'Bluebird'],
+  sunny: ['Sonnenschein', 'Sunshine'],
+  blossoms: ['Blütenregen', 'Blossoms'],
+  rain: ['Regenschauer', 'Rain shower'],
+  snowfall: ['Schneefall', 'Snowfall'],
+  meadow: ['Blumenwiese', 'Meadow'],
+  beach: ['Strand', 'Beach'],
+  forest: ['Zauberwald', 'Enchanted forest'],
+  winter: ['Winterland', 'Winterland'],
+  night: ['Sternennacht', 'Starry night'],
 }
+
+/** Free from the start: the white fur and the meadow. */
+const FREE = ['snow', 'meadow']
 
 /** Every outfit in wardrobe order: milestone outfits, shop outfits, then the epics. */
 export const ALL_OUTFITS: string[] = [...OUTFIT_IDS, ...SHOP.filter((i) => i.kind === 'outfit').map((i) => i.id), ...EPIC_OUTFITS]
@@ -38,7 +54,7 @@ export type ItemStatus =
   | { kind: 'epic' }
 
 export function itemStatus(id: string, settings: Settings, wallet: Rewards, milestoneOutfits: OutfitId[]): ItemStatus {
-  if (id === 'snow' || (settings.wardrobe ?? []).includes(id) || (wallet.epics as string[]).includes(id) || (milestoneOutfits as string[]).includes(id)) return { kind: 'owned' }
+  if (FREE.includes(id) || (settings.wardrobe ?? []).includes(id) || (wallet.epics as string[]).includes(id) || (milestoneOutfits as string[]).includes(id)) return { kind: 'owned' }
   const achievement = ACHIEVEMENTS.find((a) => a.outfit === id)
   if (achievement) return { kind: 'milestone', achievement }
   const item = SHOP.find((i) => i.id === id)

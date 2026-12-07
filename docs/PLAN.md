@@ -43,9 +43,14 @@ it gets sleepy or thirsty at worst. No ads, no paywall in v1.
    - **Weekly trail** (on Today, under the day view, fading in): a winding path six daily goals long. Each day adds at most
      one daily goal, so one missed day can be made up. Coins every half goal (5, 10 at whole goals), fun fact signs about
      the total drunk, and a chest at the end with an epic outfit (unicorn horn, wizard hat, space helmet, fairy wings, in
-     that order; 50 bonus coins after that). Coins buy shop outfits and fur colours in the Burrow.
+     that order; 50 bonus coins after that). Coins buy shop outfits, fur colours, companions, weather and scenes in the Burrow.
+   - Perks: a companion that stays with the bunny (butterfly, chick, bumblebee, bluebird), animated weather on Today
+     (sunshine, blossoms, rain, snowfall) and the painted scene behind the bunny (meadow free; beach, forest, winterland,
+     starry night). Priced so the whole shop takes about a year of perfect weeks (130 coins each), at least half a year for
+     a good part of it (a test in `shared/rewards.test.ts` keeps it that way).
    - Coins are never stored: they are derived from the history (`shared/rewards.ts`), so devices always agree.
-     Purchases are `Settings.wardrobe` and sync with the settings.
+     Purchases are `Settings.wardrobe` and sync with the settings; the worn perks are `outfit`, `fur`, `companion`,
+     `weather` and `scene`.
 5. **Settings** (tab 4)
    - Daily goal, units, cups (edit favourite cups: name, size, drink type), day starts at (default 04:00 so night owls log into "today").
    - Reminders: on/off, active window, interval (60, 90, 120, 180 min), smart behaviour (skip right after a log, stop after the goal).
@@ -109,8 +114,11 @@ Rules from `02-ui-guidelines.md` apply. Highlights:
 - **Components**: uniwind (Tailwind for React Native) with react-native-reusables components in `app/src/components/ui`
   (button, card, text, input, switch, dialog, tabs, progress, separator, toggle group), the same approach as BurrowCinema.
   Bottom sheet via `@gorhom/bottom-sheet` or the reusables sheet. Icons: `lucide-react-native`. Toasts: `sonner-native`.
-- **Mascot**: an original bunny drawn as layered SVG (`react-native-svg`) and animated with Reanimated (ears, eyes, cheeks, body, paws as
-  separate parts). Moods change eyes and ears. Outfits are extra SVG layers. No third party artwork, so no licence issues.
+- **Mascot and world**: original painted art made with OpenAI's image API (`tools/art`, see its scripts): one master
+  bunny, mood faces as masked edits pasted back onto the master so every layer lines up, fur colours recoloured in code,
+  outfits as painted stickers placed on the same canvas. Shipped as WebP (about 2 MB) and stacked with `expo-image`,
+  animated with Reanimated (breathing, sway, blinks, hops, mood extras). Companions, weather particles and scenes come
+  from the same pipeline. The Wear app keeps its vector bunny.
 - **Liquid**: `@shopify/react-native-skia` path with two sine waves clipped to the glass shape, animated on the UI thread.
 - **Copy**: short, warm, never guilt. German and English (i18n ready, German first as the user's language, English fallback).
 
@@ -125,7 +133,7 @@ app/                     Expo SDK 58, Expo Router, React Compiler on
     drink.tsx            drink sheet (formSheet / modal)
     account.tsx, connect-watch.tsx, entry/[id].tsx
   src/components/ui/     react-native-reusables components
-  src/components/bunny/  Bunny (SVG parts, moods, outfits), Glass (Skia liquid), Confetti
+  src/components/bunny/  Bunny (painted layers), Companion, Weather, Backdrop, Glass (Skia liquid), Confetti; art.ts is generated
   src/features/          today, history, burrow, settings, onboarding, reminders, sync (components + hooks per feature)
   src/store/             zustand store: entries, settings, cups, unlocks; persisted (expo-sqlite kv-store native, localStorage web)
   src/lib/               api client, auth client, haptics, notifications, appUpdate, i18n
@@ -147,7 +155,7 @@ wear/                    Wear OS app (Gradle, Kotlin, Compose for Wear OS, Tiles
 ### 4.1 Data model (integers in ml, ISO timestamps in UTC)
 
 - `DrinkEntry { id (uuid v7), drink (DrinkId), amountMl, loggedAt, updatedAt, deletedAt? }`
-- `Settings` (one row per user, synced as a whole with `updatedAt`): goal, units, day start, wake/sleep, reminders, bunny name, outfit, fur colour, bought items (wardrobe), favourite cups.
+- `Settings` (one row per user, synced as a whole with `updatedAt`): goal, units, day start, wake/sleep, reminders, bunny name, outfit, fur colour, companion, weather, scene, bought items (wardrobe), favourite cups.
 - Effective water = `amountMl * hydrationFactor` of the drink. Factors follow the Beverage Hydration Index (Maughan 2016):
   water, sparkling, tea, coffee, soda, juice 1.0; milk 1.2; sports drink 1.1; smoothie 0.9; soup 0.9; other 1.0. Shown openly in the drink sheet.
 

@@ -73,7 +73,7 @@ step('sign in twice (two sessions), wrong password is 401')
 // Phone logs offline-first, then its first sync uploads everything.
 const now = new Date()
 phone.entries.push(newEntry({ drink: 'water', amountMl: 250 }, now), newEntry({ drink: 'tea', amountMl: 300 }, now), newEntry({ drink: 'coffee', amountMl: 200 }, now))
-phone.settings = { ...phone.settings, goalMl: 2400, fur: 'cocoa', wardrobe: ['party-hat'], updatedAt: now.toISOString() }
+phone.settings = { ...phone.settings, goalMl: 2400, fur: 'cocoa', wardrobe: ['party-hat', 'bird'], companion: 'bird', scene: 'night', updatedAt: now.toISOString() }
 const first = await phone.syncNow()
 assert.equal(first.pushed, 3)
 assert.ok(phone.sync.cursor > 0)
@@ -88,7 +88,7 @@ tablet.settings = { ...tablet.settings, goalMl: 1500, updatedAt: later(0).toISOS
 await tablet.syncNow()
 assert.equal(tablet.entries.length, 3)
 assert.equal(tablet.settings.goalMl, 2400)
-assert.deepEqual([tablet.settings.fur, tablet.settings.wardrobe], ['cocoa', ['party-hat']], 'bought items sync')
+assert.deepEqual([tablet.settings.fur, tablet.settings.wardrobe, tablet.settings.companion, tablet.settings.scene], ['cocoa', ['party-hat', 'bird'], 'bird', 'night'], 'bought items sync')
 await phone.syncNow()
 assert.equal(phone.settings.goalMl, 2400)
 step('tablet pulls 3 entries and the account settings, its own fresh settings do not overwrite them')

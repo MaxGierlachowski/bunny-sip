@@ -45,3 +45,15 @@ test('buy spends earned coins once and puts the item on', () => {
   expect(buy('caramel')).toBe(false)
   expect(useApp.getState().settings.wardrobe).toEqual(['party-hat'])
 })
+
+test('a bought companion, weather or scene goes into its own slot', () => {
+  const { logDrink, buy } = useApp.getState()
+  useApp.setState({ entries: [], settings: { ...useApp.getState().settings, goalMl: 1000, wardrobe: [], outfit: null } })
+  // Two perfect weeks: 260 coins.
+  for (const d of [2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14]) logDrink({ drink: 'water', amountMl: 1000, loggedAt: new Date(2026, 10, d, 12) })
+
+  expect(buy('butterfly')).toBe(true)
+  const { settings } = useApp.getState()
+  expect([settings.companion, settings.outfit, settings.wardrobe]).toEqual(['butterfly', null, ['butterfly']])
+  expect(buy('night')).toBe(false)
+})

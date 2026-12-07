@@ -8,6 +8,7 @@ import { Button, ScreenScroll, Text } from '@/components/ui'
 import { t } from '@/lib/lang'
 import { useApp } from '@/store'
 import { EntryList } from './entry-list'
+import { HeroBackdrop } from './hero-backdrop'
 import { longDate, volumeLabel } from './format'
 import { QuickAdd } from './quick-add'
 import { TodayProgress } from './today-progress'
@@ -55,11 +56,13 @@ export function TodayScreen() {
 
       <View className="gap-4">
         <View className="-mt-4">
+          <HeroBackdrop scene={settings.scene} weather={settings.weather} paused={!focused || !heroInView} />
           <BunnyScene
             progress={stats.progress}
             mood={stats.status}
             outfit={settings.outfit}
             fur={settings.fur}
+            companion={settings.companion}
             paused={!focused || !heroInView}
             hopKey={logKey}
             dropKey={logKey}

@@ -17,7 +17,7 @@ import { funFact } from './fun-facts'
 import { PATH_HEIGHT, PATH_LENGTH, PATH_TOP, freeSide, lengthAt, pointAt, stationPoint, trail } from './path-geometry'
 
 const AnimatedPath = Animated.createAnimatedComponent(Path)
-const BUNNY = 54
+const BUNNY = 72
 const FACTS = STATIONS.filter((s) => s.kind === 'fact')
 
 type Props = {
@@ -167,7 +167,7 @@ function PathBunny({ width, progress, outfit, fur }: { width: number; progress: 
   const style = useAnimatedStyle(() => {
     const p = pointAt(walked.get(), width)
     const hop = Math.abs(Math.sin(walked.get() * Math.PI * 36)) * 10 * bounce.get()
-    return { transform: [{ translateX: p.x - BUNNY / 2 }, { translateY: p.y - BUNNY * 1.02 - hop }] }
+    return { transform: [{ translateX: p.x - BUNNY / 2 }, { translateY: p.y - BUNNY * 1.22 - hop }] }
   })
 
   return (
@@ -236,7 +236,7 @@ function Chest({ width, path, rewards, remaining }: { width: number; path: WeekP
       <View className={cn('size-20 items-center justify-center rounded-full border-4', path.complete ? 'border-[#B98CFF] bg-[#F1E6FF]' : 'border-input bg-card')}>
         {epic ? (
           <View style={{ opacity: path.complete ? 1 : 0.55 }}>
-            <BunnyThumb outfit={epic} size={58} />
+            <BunnyThumb outfit={epic} size={62} />
           </View>
         ) : (
           <Coin size={44} />

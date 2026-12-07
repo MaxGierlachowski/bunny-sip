@@ -76,7 +76,7 @@ test('settings sync as a whole, last write wins', async () => {
   const stale = settings({ goalMl: 1000, updatedAt: '2026-12-06T08:00:00.000Z' })
   assert.equal((await syncAs(app, token, { cursor: other.cursor, entries: [], settings: stale })).settings, null)
 
-  const fresh = settings({ goalMl: 2500, activity: 'high', weightKg: 70, fur: 'cocoa', wardrobe: ['party-hat'], updatedAt: '2026-12-08T08:00:00.000Z' })
+  const fresh = settings({ goalMl: 2500, activity: 'high', weightKg: 70, fur: 'cocoa', wardrobe: ['party-hat', 'bird'], companion: 'bird', weather: 'snowfall', scene: 'night', updatedAt: '2026-12-08T08:00:00.000Z' })
   const res = await syncAs(app, token, { cursor: other.cursor, entries: [], settings: fresh })
   assert.deepEqual(res.settings, fresh)
 })

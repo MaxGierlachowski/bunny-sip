@@ -28,17 +28,39 @@ export type EpicOutfit = (typeof EPIC_OUTFITS)[number]
 export const FUR_IDS = ['snow', 'caramel', 'cloud', 'cocoa'] as const
 export type FurId = (typeof FUR_IDS)[number]
 
-export type ShopItem = { id: string; kind: 'outfit' | 'fur'; price: number }
+export const COMPANION_IDS = ['butterfly', 'chick', 'bee', 'bird'] as const
+export const WEATHER_IDS = ['sunny', 'blossoms', 'rain', 'snowfall'] as const
+/** Backdrops of the Today screen; the meadow is free. */
+export const SCENE_IDS = ['meadow', 'beach', 'forest', 'winter', 'night'] as const
 
+export type PerkKind = 'outfit' | 'fur' | 'companion' | 'weather' | 'scene'
+export type ShopItem = { id: string; kind: PerkKind; price: number }
+
+/**
+ * Priced so the whole catalogue takes about a year of perfect weeks (130 coins each) and
+ * at least half a year for a good part of it.
+ */
 export const SHOP: ShopItem[] = [
-  { id: 'party-hat', kind: 'outfit', price: 60 },
-  { id: 'sunglasses', kind: 'outfit', price: 90 },
-  { id: 'rain-hat', kind: 'outfit', price: 120 },
-  { id: 'flower-crown', kind: 'outfit', price: 150 },
-  { id: 'snorkel', kind: 'outfit', price: 180 },
-  { id: 'caramel', kind: 'fur', price: 200 },
-  { id: 'cloud', kind: 'fur', price: 200 },
-  { id: 'cocoa', kind: 'fur', price: 250 },
+  { id: 'party-hat', kind: 'outfit', price: 120 },
+  { id: 'sunglasses', kind: 'outfit', price: 160 },
+  { id: 'rain-hat', kind: 'outfit', price: 200 },
+  { id: 'flower-crown', kind: 'outfit', price: 240 },
+  { id: 'snorkel', kind: 'outfit', price: 280 },
+  { id: 'caramel', kind: 'fur', price: 300 },
+  { id: 'cloud', kind: 'fur', price: 300 },
+  { id: 'cocoa', kind: 'fur', price: 400 },
+  { id: 'butterfly', kind: 'companion', price: 250 },
+  { id: 'chick', kind: 'companion', price: 300 },
+  { id: 'bee', kind: 'companion', price: 400 },
+  { id: 'bird', kind: 'companion', price: 500 },
+  { id: 'sunny', kind: 'weather', price: 250 },
+  { id: 'blossoms', kind: 'weather', price: 300 },
+  { id: 'rain', kind: 'weather', price: 300 },
+  { id: 'snowfall', kind: 'weather', price: 400 },
+  { id: 'beach', kind: 'scene', price: 300 },
+  { id: 'forest', kind: 'scene', price: 350 },
+  { id: 'winter', kind: 'scene', price: 400 },
+  { id: 'night', kind: 'scene', price: 500 },
 ]
 
 export const shopItem = (id: string) => SHOP.find((item) => item.id === id)

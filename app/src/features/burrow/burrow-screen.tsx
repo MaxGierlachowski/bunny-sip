@@ -2,7 +2,7 @@ import { Pencil } from 'lucide-react-native'
 import { useIsFocused } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { FUR_IDS, evaluateAchievements, rewards, shopItem, unlockedOutfits } from '@shared/index.ts'
+import { COMPANION_IDS, FUR_IDS, SCENE_IDS, WEATHER_IDS, evaluateAchievements, rewards, shopItem, unlockedOutfits, type PerkKind, type Settings } from '@shared/index.ts'
 import { Bunny } from '@/components/bunny/Bunny'
 import { Coin } from '@/components/bunny/Coin'
 import { Button, Icon, Input, ScreenScroll, Sheet, Text } from '@/components/ui'
@@ -12,8 +12,8 @@ import { toast } from '@/lib/toast'
 import { useApp } from '@/store'
 import { useNow } from '@/features/today/use-now'
 import { AchievementList } from './achievement-list'
-import { BunnyThumb } from './bunny-thumb'
 import { OutfitGrid } from './outfit-grid'
+import { PerkPreview } from './perk-preview'
 import { ALL_OUTFITS, itemStatus, outfitName } from './outfits'
 
 /** Burrow tab: the bunny in its outfit, the wardrobe and fur colours (milestones, coins, epics) and the milestones. */
@@ -32,7 +32,7 @@ export function BurrowScreen() {
   const statusOf = (id: string) => itemStatus(id, settings, wallet, unlockedOutfits(progress))
   const owned = ALL_OUTFITS.filter((id) => statusOf(id).kind === 'owned').length
   const name = settings.bunnyName || 'Hops'
-  const wear = (patch: { outfit?: string | null; fur?: string | null }) => {
+  const wear = (patch: Partial<Settings>) => {
     updateSettings(patch)
     setHop((h) => h + 1)
   }
@@ -95,19 +95,27 @@ export function BurrowScreen() {
         />
       </View>
 
-      <View className="gap-3">
-        <Text variant="headline" accessibilityRole="header" className="text-[20px] leading-[26px]">
-          {t('Fellfarbe', 'Fur colour')}
-        </Text>
-        <OutfitGrid
-          items={[...FUR_IDS]}
-          kind="fur"
-          selected={settings.fur ?? 'snow'}
-          statusOf={statusOf}
-          onSelect={(fur) => wear({ fur })}
-          onBuy={setBuying}
-        />
-      </View>
+      {PERKS.map(({ kind, title, caption, items }) => (
+        <View key={kind} className="gap-3">
+          <Text variant="headline" accessibilityRole="header" className="text-[20px] leading-[26px]">
+            {title()}
+          </Text>
+          {caption && (
+            <Text variant="caption" className="-mt-1 text-[15px] leading-[20px]">
+              {caption()}
+            </Text>
+          )}
+          <OutfitGrid
+            items={items}
+            kind={kind}
+            selected={settings[kind] ?? (kind === 'fur' ? 'snow' : kind === 'scene' ? 'meadow' : null)}
+            fur={settings.fur}
+            statusOf={statusOf}
+            onSelect={(id) => wear({ [kind]: id })}
+            onBuy={setBuying}
+          />
+        </View>
+      ))}
 
       <View className="gap-3">
         <Text variant="headline" accessibilityRole="header" className="text-[20px] leading-[26px]">
@@ -120,6 +128,23 @@ export function BurrowScreen() {
       {buying && <BuySheet id={buying} balance={wallet.balance} outfit={settings.outfit} fur={settings.fur} onClose={() => setBuying(null)} onBought={() => setHop((h) => h + 1)} />}
     </ScreenScroll>
   )
+}
+
+type Perk = { kind: Exclude<PerkKind, 'outfit'>; title: () => string; caption?: () => string; items: (string | null)[] }
+
+const PERKS: Perk[] = [
+  { kind: 'fur', title: () => t('Fellfarbe', 'Fur colour'), items: [...FUR_IDS] },
+  { kind: 'companion', title: () => t('Begleiter', 'Companions'), caption: () => t('Ein kleiner Freund, der bei deinem Hasen bleibt.', 'A little friend who stays with your bunny.'), items: [null, ...COMPANION_IDS] },
+  { kind: 'weather', title: () => t('Wetter', 'Weather'), caption: () => t('Animiertes Wetter auf deinem Startbildschirm.', 'Animated weather on your Today screen.'), items: [null, ...WEATHER_IDS] },
+  { kind: 'scene', title: () => t('Umgebung', 'Scene'), caption: () => t('Die Landschaft hinter deinem Hasen.', 'The landscape behind your bunny.'), items: [...SCENE_IDS] },
+]
+
+const KIND_LABEL: Record<PerkKind, () => string> = {
+  outfit: () => t('Neues Outfit', 'New outfit'),
+  fur: () => t('Neue Fellfarbe', 'New fur colour'),
+  companion: () => t('Neuer Begleiter', 'New companion'),
+  weather: () => t('Neues Wetter', 'New weather'),
+  scene: () => t('Neue Umgebung', 'New scene'),
 }
 
 /** Preview and price of a shop item; buying puts it on right away. */
@@ -140,7 +165,7 @@ function BuySheet({ id, balance, outfit, fur, onClose, onBought }: { id: string;
       open
       onOpenChange={(o) => !o && onClose()}
       title={name}
-      description={item.kind === 'fur' ? t('Neue Fellfarbe', 'New fur colour') : t('Neues Outfit', 'New outfit')}
+      description={KIND_LABEL[item.kind]()}
       closeLabel={t('Schließen', 'Close')}
       footer={(close) => (
         <Button disabled={missing > 0} onPress={() => close(buy)}>
@@ -150,7 +175,7 @@ function BuySheet({ id, balance, outfit, fur, onClose, onBought }: { id: string;
     >
       <View className="items-center gap-3">
         <View className="size-40 items-center justify-center rounded-full bg-secondary">
-          <BunnyThumb outfit={item.kind === 'fur' ? outfit : id} fur={item.kind === 'fur' ? id : fur} size={120} />
+          <PerkPreview kind={item.kind} id={id} outfit={outfit} fur={fur} size={item.kind === 'scene' ? 104 : 120} />
         </View>
         <View className="flex-row items-center gap-1.5">
           <Coin size={20} />
