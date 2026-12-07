@@ -58,7 +58,8 @@ export function WeekCard({ entries, settings, today }: Props) {
         {t(` von ${past.length} Tagen`, ` of ${past.length} days`)}
       </Text>
       <GestureDetector gesture={swipe}>
-        <View>
+        {/* Reaches into the card padding, so the 7 tappable columns stay 48 dp wide on a 393 dp phone. */}
+        <View className="-mx-3">
           <WeekBars
             days={week.days.map((d) => ({
               label: keyDate(d.key).toLocaleDateString(locale, { weekday: 'short' }).replace('.', ''),

@@ -82,7 +82,7 @@ test('reminders keep local clock times across the DST change', () => {
 
 test('reminderCopy rotates friendly messages with the bunny name', () => {
   assert.equal(REMINDER_COPY_COUNT, 10)
-  assert.equal(reminderCopy(0, 'de', 'Hops'), 'Hops hat Durst auf einen Schluck mit dir 💧')
+  assert.equal(reminderCopy(0, 'de', 'Hops'), 'Hops hätte Lust auf einen Schluck mit dir 💧')
   assert.equal(reminderCopy(0, 'en', 'Hops'), 'Hops is thirsty for a sip with you 💧')
   assert.equal(reminderCopy(10, 'en', 'Hops'), reminderCopy(0, 'en', 'Hops'))
   assert.equal(reminderCopy(-1, 'en', 'Hops'), reminderCopy(9, 'en', 'Hops'))

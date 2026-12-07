@@ -5,6 +5,7 @@ import { haptic } from '@/lib/haptics'
 import { cn } from '@/lib/utils'
 import type { ColorName } from '@/theme/colors'
 import { Icon } from './icon'
+import { Switch } from './switch'
 import { Text } from './text'
 
 type Props = {
@@ -18,6 +19,8 @@ type Props = {
   trailing?: ReactNode
   onPress?: () => void
   onLongPress?: () => void
+  /** Makes the whole row a switch (the row is the touch target, the switch only shows the state). */
+  toggle?: { value: boolean; onValueChange: (value: boolean) => void; disabled?: boolean }
   /** Overrides the spoken label (default: title and subtitle). */
   accessibilityLabel?: string
   className?: string
@@ -27,7 +30,7 @@ type Props = {
  * Settings / timeline row, at least 56 dp tall. Full-width rows highlight their background when pressed
  * instead of scaling. Text wraps at large font sizes.
  */
-export function ListRow({ title, subtitle, icon, iconColor = 'foreground', trailing, onPress, onLongPress, accessibilityLabel, className }: Props) {
+export function ListRow({ title, subtitle, icon, iconColor = 'foreground', trailing, toggle, onPress, onLongPress, accessibilityLabel, className }: Props) {
   const content = (
     <>
       {icon && (
@@ -46,6 +49,27 @@ export function ListRow({ title, subtitle, icon, iconColor = 'foreground', trail
   )
   const base = 'min-h-14 flex-row items-center gap-3 px-4 py-2.5'
   const label = accessibilityLabel ?? [title, subtitle].filter(Boolean).join(', ')
+
+  if (toggle) {
+    return (
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityLabel={label}
+        aria-checked={toggle.value}
+        disabled={toggle.disabled}
+        onPress={() => {
+          haptic.select()
+          toggle.onValueChange(!toggle.value)
+        }}
+        className={cn(base, 'active:bg-muted', toggle.disabled && 'opacity-50', className)}
+      >
+        {content}
+        <View pointerEvents="none" aria-hidden>
+          <Switch value={toggle.value} disabled={toggle.disabled} />
+        </View>
+      </Pressable>
+    )
+  }
 
   if (!onPress && !onLongPress) {
     return (

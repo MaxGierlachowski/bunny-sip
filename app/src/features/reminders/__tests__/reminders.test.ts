@@ -147,8 +147,8 @@ test('startReminders handles action responses once, including the one that launc
 
 test('Android defines and registers the background task when the entry file loads', () => {
   jest.isolateModules(() => {
-    require('react-native').Platform.OS = 'android'
-    require('../background')
+    jest.requireActual<typeof import('react-native')>('react-native').Platform.OS = 'android'
+    jest.requireActual('../background')
     expect(jest.requireMock('expo-task-manager').defineTask).toHaveBeenCalledWith('bunny-sip-reminder-action', expect.any(Function))
     expect(jest.requireMock('expo-notifications').registerTaskAsync).toHaveBeenCalledWith('bunny-sip-reminder-action')
   })

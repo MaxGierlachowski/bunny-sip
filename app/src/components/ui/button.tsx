@@ -59,7 +59,8 @@ export function Button({ variant, size, icon, loading, disabled, children, class
   return (
     <PressableScale
       disabled={inactive}
-      accessibilityState={{ disabled: !!inactive, busy: !!loading }}
+      aria-disabled={!!inactive}
+      aria-busy={!!loading}
       className={cn(buttonVariants({ variant, size }), inactive && 'opacity-50', className)}
       {...props}
     >

@@ -40,8 +40,7 @@ export function Confetti({ trigger, count = 28 }: Props) {
   return (
     <View
       pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      aria-hidden
       style={StyleSheet.absoluteFill}
       onLayout={(e) => setSize(e.nativeEvent.layout)}
     >

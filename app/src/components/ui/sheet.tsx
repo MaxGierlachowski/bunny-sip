@@ -54,7 +54,7 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
 export function SheetHeader({ title, description }: { title: string; description?: string }) {
   return (
     <View className="items-center gap-1 px-5 pt-3 pb-4">
-      <View className="mb-2 h-1.5 w-10 rounded-full bg-input" accessibilityElementsHidden importantForAccessibility="no" />
+      <View className="mb-2 h-1.5 w-10 rounded-full bg-input" aria-hidden />
       <Text variant="title" className="text-center text-[22px] leading-[28px]">
         {title}
       </Text>

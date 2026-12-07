@@ -43,6 +43,8 @@ export function MonthCard({ goalDays, today }: { goalDays: string[]; today: stri
         goalDays={goalDays}
         today={today}
         locale={locale}
+        // Reaches into the card padding, so the 7 day cells stay 48 dp wide on a 393 dp phone.
+        className="-mx-3"
         onPressDay={(key) => key <= today && router.push({ pathname: '/day/[key]', params: { key } })}
       />
     </Card>

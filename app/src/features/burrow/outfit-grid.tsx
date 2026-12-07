@@ -36,7 +36,8 @@ function OutfitTile({ id, selected, locked, onSelect }: { id: OutfitId | null; s
       <PressableScale
         haptic={locked ? 'tap' : 'select'}
         accessibilityRole="radio"
-        accessibilityState={{ checked: selected, disabled: locked }}
+        aria-checked={selected}
+        aria-disabled={locked}
         accessibilityLabel={locked && achievement ? t(`${name}, gesperrt. ${achievementDescription(achievement)}`, `${name}, locked. ${achievementDescription(achievement)}`) : name}
         onPress={onPress}
         className={cn('items-center gap-1 rounded-card border-2 px-1 pt-3 pb-2.5', selected ? 'border-primary bg-secondary' : 'border-transparent bg-card', !selected && 'shadow-soft dark:border-border dark:shadow-none')}

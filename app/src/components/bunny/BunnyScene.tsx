@@ -54,7 +54,7 @@ export function BunnyScene({ progress, mood, outfit, hopKey, dropKey, liquidColo
       style={[{ width: width ?? '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', height: w ? height : 1 }, style]}
     >
       {w > 0 && (
-        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ flex: 1 }}>
+        <View aria-hidden style={{ flex: 1 }}>
           <Svg width={w} height={height} style={{ position: 'absolute' }}>
             <Ellipse cx={glassX + glassW * 0.5} cy={ground - 2} rx={glassW * 0.5} ry={w * 0.022} fill="#3B2F3A" opacity={0.09} />
             <Ellipse cx={bunnyX + bunnyW * 0.5} cy={ground - 2} rx={bunnyW * 0.34} ry={w * 0.022} fill="#3B2F3A" opacity={0.1} />

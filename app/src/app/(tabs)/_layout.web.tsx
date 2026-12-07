@@ -43,7 +43,7 @@ function TabButton({ icon, label, isFocused, style, ...props }: Omit<TabTriggerS
     <Pressable
       {...props}
       accessibilityRole="tab"
-      accessibilityState={{ selected: !!isFocused }}
+      aria-selected={!!isFocused}
       accessibilityLabel={label}
       // TabTrigger passes a row layout; each tab stacks icon and label.
       style={[style as object, { flexDirection: 'column', justifyContent: 'center' }]}

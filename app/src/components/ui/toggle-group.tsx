@@ -24,7 +24,8 @@ export function Chip({ label, selected = false, onPress, icon, role = 'checkbox'
     <PressableScale
       haptic="select"
       accessibilityRole={role}
-      accessibilityState={{ checked: selected, disabled: !!disabled }}
+      aria-checked={selected}
+      aria-disabled={!!disabled}
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}

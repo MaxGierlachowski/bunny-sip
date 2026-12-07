@@ -185,7 +185,7 @@ function DrinkTile({ drink, selected, onPress }: { drink: DrinkId; selected: boo
       <PressableScale
         haptic="select"
         accessibilityRole="radio"
-        accessibilityState={{ checked: selected }}
+        aria-checked={selected}
         accessibilityLabel={drinkName(drink)}
         onPress={onPress}
         className={cn('min-h-[88px] items-center justify-center gap-1.5 rounded-chip border-2 px-1 py-2', selected ? 'border-primary bg-secondary' : 'border-transparent bg-muted')}

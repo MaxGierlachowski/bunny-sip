@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native'
 import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
 import { Button } from '../ui/button'
+import { ListRow } from '../ui/list-row'
 import { Stepper } from '../ui/stepper'
 
 jest.mock('expo-haptics', () => ({
@@ -61,4 +62,17 @@ test('stepper is adjustable for screen readers', async () => {
   const adjustable = screen.getByRole('adjustable', { name: 'Daily goal' })
   await fireEvent(adjustable, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } })
   expect(screen.getByText('1900 ml')).toBeOnTheScreen()
+})
+
+test('a toggle row is one switch: the whole row flips it, the inner switch is hidden', async () => {
+  function Row() {
+    const [on, setOn] = useState(false)
+    return <ListRow title="Haptics" subtitle="Gentle vibration" toggle={{ value: on, onValueChange: setOn }} />
+  }
+  await render(<Row />)
+  const row = screen.getByRole('switch', { name: 'Haptics, Gentle vibration' })
+  expect(row).not.toBeChecked()
+  await fireEvent.press(row)
+  expect(screen.getByRole('switch', { name: 'Haptics, Gentle vibration' })).toBeChecked()
+  expect(screen.getAllByRole('switch')).toHaveLength(1)
 })

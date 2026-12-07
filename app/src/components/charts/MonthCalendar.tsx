@@ -45,7 +45,7 @@ export function MonthCalendar({ month, goalDays, today, onPressDay, weekStartsOn
 
   return (
     <View className={cn('gap-1', className)}>
-      <View className="flex-row" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View className="flex-row" aria-hidden>
         {weekdays.map((w, i) => (
           <Text key={i} variant="caption" className="flex-1 text-center">
             {w}

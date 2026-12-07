@@ -64,7 +64,7 @@ export function EntryRow({ entry, units }: { entry: DrinkEntry; units: Units }) 
 function DeleteAction({ progress }: { progress: SharedValue<number> }) {
   const style = useAnimatedStyle(() => ({ opacity: progress.get() > 0.01 ? 1 : 0 }))
   return (
-    <Animated.View style={style} className="w-32 flex-row items-center justify-center gap-2 bg-destructive" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Animated.View style={style} className="w-32 flex-row items-center justify-center gap-2 bg-destructive" aria-hidden>
       <Icon as={Trash2} color="card" size={20} />
       <Text variant="label" className="text-card">
         {t('Löschen', 'Delete')}

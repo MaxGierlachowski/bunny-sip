@@ -30,7 +30,9 @@ export function ProgressBar({ value, color = 'water', accessibilityLabel, classN
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(clamped * 100)}
       className={cn('h-3 w-full overflow-hidden rounded-full bg-muted', className)}
     >
       <Animated.View className="absolute inset-y-0 left-0 rounded-full" style={[{ backgroundColor: colors[color] }, fillStyle]} />

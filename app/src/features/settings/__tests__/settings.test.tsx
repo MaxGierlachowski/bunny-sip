@@ -30,7 +30,7 @@ const renderSettings = () =>
 
 test('switches units between ml and oz', async () => {
   await renderSettings()
-  expect(screen.getByText('2000 ml')).toBeOnTheScreen()
+  expect(screen.getByText('2,000 ml')).toBeOnTheScreen()
   await fireEvent.press(screen.getByRole('radio', { name: 'Ounces (oz)' }))
   expect(useApp.getState().settings.units).toBe('oz')
   expect(screen.getByText('68 oz')).toBeOnTheScreen()
@@ -50,7 +50,7 @@ test('steps the daily goal and takes over the recommendation', async () => {
   // 80 kg * 33 ml + 350 ml for medium activity, rounded to 50.
   await fireEvent.press(screen.getByRole('button', { name: 'Use it' }))
   expect(useApp.getState().settings.goalMl).toBe(3000)
-  expect(screen.getByText('3000 ml')).toBeOnTheScreen()
+  expect(screen.getByText('3,000 ml')).toBeOnTheScreen()
 })
 
 test('reorders favourite cups', async () => {

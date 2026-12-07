@@ -1,7 +1,7 @@
 import { Bell, BellOff, Moon, Sparkles, Sunrise, Sunset } from 'lucide-react-native'
 import { useState } from 'react'
 import { parseTime, planReminders, type ReminderSettings, type Settings } from '@shared/index.ts'
-import { Button, ListRow, Sheet, Stepper, Switch, Text, ToggleGroup } from '@/components/ui'
+import { Button, ListRow, Sheet, Stepper, Text, ToggleGroup } from '@/components/ui'
 import { openSystemSettings, requestReminders, useNotificationPermission } from '@/features/reminders'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
@@ -106,9 +106,7 @@ export function RemindersSection() {
         iconColor="primary"
         title={t('Erinnerungen', 'Reminders')}
         subtitle={subtitle}
-        trailing={
-          <Switch value={enabled} disabled={unsupported} onValueChange={(on) => void toggle(on)} accessibilityLabel={t('Erinnerungen', 'Reminders')} />
-        }
+        toggle={{ value: enabled, disabled: unsupported, onValueChange: (on) => void toggle(on) }}
       />
       {blocked && (
         <Block>
@@ -142,7 +140,7 @@ export function RemindersSection() {
           iconColor="carrot"
           title={t('Schlau erinnern', 'Smart reminders')}
           subtitle={t('Pause nach einem Schluck, Ruhe, wenn das Ziel erreicht ist', 'Pause after a sip, quiet once the goal is reached')}
-          trailing={<Switch value={smart} onValueChange={(v) => setReminders({ smart: v })} accessibilityLabel={t('Schlau erinnern', 'Smart reminders')} />}
+          toggle={{ value: smart, onValueChange: (v) => setReminders({ smart: v }) }}
         />
       )}
     </Section>

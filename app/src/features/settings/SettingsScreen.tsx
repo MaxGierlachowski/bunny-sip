@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import { MAX_GOAL_ML, MIN_GOAL_ML, fromDisplay, recommendGoal, toDisplay, volumeStep, type Activity } from '@shared/index.ts'
 import { Bunny } from '@/components/bunny/Bunny'
-import { Button, ListRow, Sheet, Stepper, Switch, Text, ToggleGroup } from '@/components/ui'
+import { Button, ListRow, Sheet, Stepper, Text, ToggleGroup } from '@/components/ui'
 import { SyncRow } from '@/features/sync/SyncRow'
 import { canSelfUpdate, currentRelease } from '@/lib/appUpdate'
 import { locale } from '@/features/today/format'
@@ -62,7 +62,7 @@ function GoalSection() {
         />
         <View className="flex-row flex-wrap items-center justify-between gap-2">
           <Text variant="caption" className="flex-1 text-[15px] leading-[20px]">
-            {t('Empfohlen', 'Recommended')}: {toDisplay(recommended, units)} {units}
+            {t('Empfohlen', 'Recommended')}: {toDisplay(recommended, units).toLocaleString(locale)} {units}
           </Text>
           <Button variant="secondary" size="sm" disabled={recommended === goalMl} onPress={() => updateSettings({ goalMl: recommended })}>
             {t('Übernehmen', 'Use it')}
@@ -174,7 +174,7 @@ function AppSection() {
         iconColor="mutedForeground"
         title={t('Haptik', 'Haptics')}
         subtitle={t('Sanftes Vibrieren beim Eintragen', 'Gentle vibration when you log')}
-        trailing={<Switch value={haptics} onValueChange={setHaptics} accessibilityLabel={t('Haptik', 'Haptics')} />}
+        toggle={{ value: haptics, onValueChange: setHaptics }}
       />
       <ListRow
         icon={FileSpreadsheet}

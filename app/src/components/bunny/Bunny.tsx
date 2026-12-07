@@ -81,8 +81,7 @@ export function Bunny({ mood, outfit, size = 160, hopKey = 0, shadow = true, dec
       accessible={!decorative}
       accessibilityRole={decorative ? undefined : 'image'}
       accessibilityLabel={decorative ? undefined : (accessibilityLabel ?? moodLabel[mood])}
-      accessibilityElementsHidden={decorative}
-      importantForAccessibility={decorative ? 'no-hide-descendants' : 'yes'}
+      aria-hidden={decorative}
       pointerEvents="none"
       style={[{ width: size, height: size * BUNNY_ASPECT }, style]}
     >

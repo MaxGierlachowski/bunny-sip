@@ -90,7 +90,7 @@ export function WeekBars({ days, goal, format = String, height = 160, onPressDay
           )}
         </View>
       )}
-      <View className="flex-row" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View className="flex-row" aria-hidden>
         {days.map((d, i) => (
           <Text key={i} variant="caption" className={cn('flex-1 text-center', d.isToday && 'font-sans-extrabold text-foreground')}>
             {d.label}

@@ -328,9 +328,9 @@ try {
     await scarf.click()
     await until(async () => (await scarf.getAttribute('aria-checked')) === 'true', 'scarf selected')
     assert.equal((await store(phone)).settings.outfit, 'scarf')
+    // Locked tiles stay tappable (they explain how to unlock), so the lock is in the name, not aria-disabled.
     const crown = phone.getByRole('radio', { name: /^Crown, locked\./ })
-    assert.equal(await crown.getAttribute('aria-disabled'), 'true')
-    await crown.click({ force: true })
+    await crown.click()
     await phone.getByText('Crown: Reach your goal 100 days in a row').waitFor()
     assert.equal(await crown.getAttribute('aria-checked'), 'false')
     assert.equal((await store(phone)).settings.outfit, 'scarf')
@@ -443,7 +443,7 @@ try {
   })
 
   await flow('12 reload keeps everything (local first)', () => [phone], async () => {
-    await tab(phone, 'Today')
+    await phone.goto(origin)
     const shown = await total(phone)
     const before = await store(phone)
     await phone.reload()
@@ -472,6 +472,43 @@ try {
     await syncNowInSettings(tablet)
     await tab(tablet, 'Today')
     await expectTotal(tablet, (before + 250).toLocaleString('en-US'))
+  })
+
+  await flow('15 accessibility: every control has a name, a role and a 48 dp target', () => [phone], async () => {
+    const screens = [
+      ['Today', () => tab(phone, 'Today')],
+      ['History', () => tab(phone, 'History')],
+      ['Burrow', () => tab(phone, 'Burrow')],
+      ['Settings', () => tab(phone, 'Settings')],
+      ['Account', () => openSettingsRow(phone, /^Account, /)],
+      ['Connect watch', () => phone.goto(`${origin}/connect-watch`)],
+      ['Drink sheet', () => phone.goto(`${origin}/drink`)],
+    ]
+    const problems = []
+    for (const [name, open] of screens) {
+      await open()
+      await sleep(600)
+      const found = await phone.evaluate(() =>
+        [...document.querySelectorAll('[role=button],[role=tab],[role=radio],[role=switch],[role=checkbox],[role=slider],input,textarea,a[href]')]
+          .filter((el) => {
+            const r = el.getBoundingClientRect()
+            return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight * 4 && !el.closest('[aria-hidden=true]')
+          })
+          .map((el) => {
+            const r = el.getBoundingClientRect()
+            const role = el.getAttribute('role') ?? el.tagName.toLowerCase()
+            const label = (el.getAttribute('aria-label') ?? el.innerText ?? '').trim()
+            return { role, label, w: Math.round(r.width), h: Math.round(r.height) }
+          }),
+      )
+      for (const c of found) {
+        if (!c.label) problems.push(`${name}: ${c.role} without a name (${c.w}x${c.h})`)
+        // A slider is the value between the two stepper buttons, not a touch target of its own.
+        if (c.role !== 'slider' && (c.w < 48 || c.h < 48)) problems.push(`${name}: "${c.label}" ${c.role} is ${c.w}x${c.h}`)
+      }
+    }
+    await phone.goto(origin)
+    assert.deepEqual(problems, [])
   })
 
   await flow('14 large data set: 3 years of drinks render fast', () => [], async () => {

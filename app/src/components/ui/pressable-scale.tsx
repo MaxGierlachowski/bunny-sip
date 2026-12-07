@@ -41,7 +41,8 @@ export function PressableScale({
   return (
     <AnimatedPressable
       accessibilityRole={accessibilityRole}
-      accessibilityState={{ disabled: !!disabled }}
+      // aria-* instead of accessibilityState: React Native maps both, react-native-web only the aria props.
+      aria-disabled={!!disabled}
       disabled={disabled}
       pressRetentionOffset={16}
       onPressIn={(e: GestureResponderEvent) => {

@@ -5,8 +5,7 @@ import { cn } from '@/lib/utils'
 export function Separator({ vertical, className }: { vertical?: boolean; className?: string }) {
   return (
     <View
-      accessibilityElementsHidden
-      importantForAccessibility="no"
+      aria-hidden
       className={cn('self-stretch bg-border', className)}
       style={vertical ? { width: StyleSheet.hairlineWidth * 2 } : { height: StyleSheet.hairlineWidth * 2 }}
     />
