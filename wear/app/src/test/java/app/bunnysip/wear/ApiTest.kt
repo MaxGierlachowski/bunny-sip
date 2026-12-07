@@ -81,7 +81,7 @@ class ApiTest {
             """{"cursor":4,"entries":[{"id":"a","drink":"milk","amountMl":200,"loggedAt":"2026-12-07T08:00:00.000Z",
                "updatedAt":"2026-12-07T08:00:00.000Z","deletedAt":null}],
                "settings":{"goalMl":2400,"units":"ml","dayStart":"05:00","wake":"07:00","sleep":"23:00",
-               "reminders":{"enabled":true,"intervalMin":90,"smart":true},"bunnyName":"Hops","outfit":null,"cups":[],
+               "reminders":{"enabled":true,"intervalMin":90,"smart":true},"bunnyName":"Hops","outfit":"wizard","fur":"cocoa","companion":"bird","cups":[],
                "updatedAt":"2026-12-07T07:00:00.000Z"}}""",
         )
         val entry = DrinkEntry("b", "water", 250, "2026-12-07T09:00:00Z", "2026-12-07T09:00:00Z")
@@ -89,6 +89,7 @@ class ApiTest {
         assertEquals(4, answer.cursor)
         assertEquals("milk", answer.entries.single().drink)
         assertEquals(2400, answer.settings!!.goalMl)
+        assertEquals("wizard" to "cocoa", answer.settings!!.outfit to answer.settings!!.fur)
 
         val request = server.takeRequest()
         assertEquals("/api/sync", request.url.encodedPath)

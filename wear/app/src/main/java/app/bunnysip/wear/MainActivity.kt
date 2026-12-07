@@ -144,14 +144,14 @@ private fun Pages(
     HorizontalPagerScaffold(pagerState) {
         HorizontalPager(pagerState) { page ->
             AnimatedPage(page, pagerState) {
-                if (page == 0) HomePage(today, bunny, lowResRotary) else TodayPage(today, state, bunny, onSignIn)
+                if (page == 0) HomePage(today, state.settings, bunny, lowResRotary) else TodayPage(today, state, bunny, onSignIn)
             }
         }
     }
 }
 
 @Composable
-private fun HomePage(today: Today, bunny: Bunny, lowResRotary: Boolean) {
+private fun HomePage(today: Today, settings: WatchSettings, bunny: Bunny, lowResRotary: Boolean) {
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
     val stepper = remember(lowResRotary) { RotaryStepper(lowResRotary) }
@@ -191,7 +191,7 @@ private fun HomePage(today: Today, bunny: Bunny, lowResRotary: Boolean) {
                     Modifier.semantics(mergeDescendants = true) { contentDescription = description },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    BunnyScene(today.progress, today.mood, Modifier.width((screen * 0.48f).dp).height((screen * 0.27f).dp))
+                    BunnyScene(today.progress, today.mood, settings.outfit, settings.fur, Modifier.width((screen * 0.5f).dp).height((screen * 0.3f).dp))
                     Text("${today.drunkMl}", style = numberStyle, color = Fur)
                 }
                 val entry = undoable

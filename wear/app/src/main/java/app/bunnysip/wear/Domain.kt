@@ -40,6 +40,8 @@ data class WatchSettings(
     val dayStart: String = "04:00",
     val wake: String = "07:00",
     val sleep: String = "22:00",
+    val outfit: String? = null,
+    val fur: String? = null,
     val updatedAt: String? = null,
 )
 

@@ -72,3 +72,16 @@ class SyncTest {
         assertTrue(uuidV7(1000) < uuidV7(2000))
     }
 }
+
+class PaintedArtTest {
+    @Test
+    fun `every fur has every mood and a blink, and outfits match the phone`() {
+        for ((fur, moods) in bunnyArt) {
+            assertEquals(Mood.entries.toSet(), moods.keys)
+            assertTrue(fur in blinkArt)
+        }
+        assertEquals(setOf("snow", "caramel", "cloud", "cocoa"), bunnyArt.keys)
+        assertEquals(19, outfitArt.size)
+        assertTrue(backOutfits.all { it in outfitArt })
+    }
+}

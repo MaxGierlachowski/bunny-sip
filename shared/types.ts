@@ -40,8 +40,9 @@ export type Settings = {
   sleep: string
   reminders: ReminderSettings
   bunnyName: string
+  /** Worn outfit id, also shown on the watch; null for none. */
   outfit: string | null
-  /** Fur colour id, 'snow' when missing. */
+  /** Fur colour id, 'snow' when missing; also shown on the watch. */
   fur?: string | null
   /** Ids of shop items bought with coins. */
   wardrobe?: string[]
