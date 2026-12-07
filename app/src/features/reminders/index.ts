@@ -4,7 +4,7 @@ import { create } from 'zustand'
 import { formatVolume, planReminders, reminderCopy, todayStats } from '@shared/index.ts'
 import { lang, t } from '@/lib/lang'
 import * as notify from '@/lib/notifications'
-import { useApp } from '@/store'
+import { useApp, whenHydrated } from '@/store'
 
 /**
  * Sip reminders (PLAN 2.1.6): planReminders() decides the times, this module turns them into local notifications
@@ -53,17 +53,23 @@ export async function requestReminders(): Promise<boolean> {
   return granted
 }
 
-/** Notification action "Log 250 ml": logs water, confirms in place of the reminder and reschedules. */
-export function handleReminderAction(action: string, notificationId: string) {
-  if (action !== notify.LOG_ACTION) return
-  const { logDrink } = useApp.getState()
-  logDrink({ drink: 'water', amountMl: LOG_ML })
+/**
+ * Notification action "Log 250 ml": logs water once per reminder, confirms in place of the reminder and reschedules.
+ * Called by the response listener while the app runs, for the response that launched the app, and on Android by the
+ * background task when the app is in the background or killed (./background.ts). Resolves true when it logged.
+ */
+export async function handleReminderAction(action: string, notificationId: string): Promise<boolean> {
+  if (action !== notify.LOG_ACTION) return false
+  await whenHydrated()
+  if (!useApp.getState().markReminderHandled(notificationId)) return false
+  useApp.getState().logDrink({ drink: 'water', amountMl: LOG_ML })
   const { entries, settings } = useApp.getState()
   const today = formatVolume(todayStats(entries, settings, new Date()).drankMl, settings.units, lang)
-  notify
+  await notify
     .confirmInPlace(notificationId, t(`${LOG_ML} ml eingetragen`, `Logged ${LOG_ML} ml`), t(`${today} heute 💧`, `${today} today 💧`))
     .catch(() => undefined)
-  void scheduleReminders()
+  await scheduleReminders()
+  return true
 }
 
 /** Keeps reminders scheduled: now, after store changes (debounced), when the app returns. Returns a cleanup function. */

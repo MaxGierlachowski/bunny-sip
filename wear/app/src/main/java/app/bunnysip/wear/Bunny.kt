@@ -106,7 +106,12 @@ class Bunny private constructor(private val context: Context) {
     suspend fun sync(): Boolean = syncLock.withLock {
         val api = api ?: return true
         val start = current()
-        val token = start.encryptedToken?.let(TokenCipher::decrypt) ?: return true
+        val encrypted = start.encryptedToken ?: return true
+        // The Keystore key is gone (e.g. data restored onto another watch): drop the session so the watch can pair again.
+        val token = TokenCipher.decrypt(encrypted) ?: run {
+            forgetSession()
+            return true
+        }
         val pushed = start.entries.filter { it.id in start.pending }
         try {
             for (chunk in pushed.chunked(1000).ifEmpty { listOf(emptyList()) }) {

@@ -9,12 +9,17 @@ services:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
       # Public HTTPS address of the API as the apps see it, e.g. https://bunny.example.com
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8787}
-      # Behind Traefik (Dokploy) the client address comes from X-Real-IP. Set to false when clients connect directly.
+      # Behind Traefik (Dokploy) the client address comes from X-Real-IP. Only honoured from private network peers;
+      # set to false when clients connect directly.
       TRUST_PROXY: ${TRUST_PROXY:-true}
       # Optional, comma separated extra web origins allowed for CORS and auth (e.g. a hosted web build).
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
     volumes:
       - bunny-data:/data
+    # The app only writes to /data: no root, no new privileges, no Linux capabilities, read-only image.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     ports:
       # Bound to localhost only: Traefik reaches the container over the Docker network, the internet does not.
       - "127.0.0.1:${PORT:-8787}:8787"

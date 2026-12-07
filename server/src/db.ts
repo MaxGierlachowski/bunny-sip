@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs'
+import { chmodSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
@@ -6,10 +6,12 @@ import { DatabaseSync } from 'node:sqlite'
 export function openDb(dataDir = process.env.DATA_DIR ?? './data') {
   let file = ':memory:'
   if (dataDir !== ':memory:') {
-    mkdirSync(dataDir, { recursive: true })
+    mkdirSync(dataDir, { recursive: true, mode: 0o700 })
     file = join(dataDir, 'bunny-sip.db')
   }
   const db = new DatabaseSync(file)
+  // Password hashes and session tokens: readable by the server user only (WAL files inherit this mode).
+  if (file !== ':memory:') chmodSync(file, 0o600)
   db.exec(`
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
@@ -35,14 +37,27 @@ export function openDb(dataDir = process.env.DATA_DIR ?? './data') {
       version INTEGER NOT NULL
     );
 
-    -- One server wide, monotonically increasing version. Sync cursors point into it.
+    -- Sync cursors point into a monotonically increasing version per user, so a cursor tells nothing about other users.
+    -- sync_version is the old server wide counter, now frozen: new user counters start above it, above every cursor
+    -- a client may still hold from before.
     CREATE TABLE IF NOT EXISTS sync_version (
       id INTEGER PRIMARY KEY CHECK (id = 1),
       value INTEGER NOT NULL
     );
     INSERT OR IGNORE INTO sync_version (id, value) VALUES (1, 0);
+    CREATE TABLE IF NOT EXISTS user_version (
+      user_id TEXT PRIMARY KEY,
+      value INTEGER NOT NULL
+    );
   `)
   return db
+}
+
+/** Deletes expired sessions and device codes (Better Auth only drops them when they are used again). */
+export function purgeExpired(db: Db, now = new Date()) {
+  const cutoff = now.toISOString()
+  db.prepare('DELETE FROM "session" WHERE "expiresAt" < ?').run(cutoff)
+  db.prepare('DELETE FROM "deviceCode" WHERE "expiresAt" < ?').run(cutoff)
 }
 
 export type Db = ReturnType<typeof openDb>

@@ -39,9 +39,9 @@ describe('buildSyncRequest', () => {
   const settings = { ...initial.settings, updatedAt: '2026-12-07T08:00:00.000Z' }
   const entries = [entry('old', '2026-12-07T08:00:00.000Z'), entry('new', '2026-12-07T10:00:00.000Z')]
 
-  test('first sync sends everything with cursor 0', () => {
+  test('first sync sends every entry with cursor 0, but no settings', () => {
     const req = buildSyncRequest({ entries, settings, sync: { cursor: 0, lastSyncedAt: null } })
-    expect(req).toEqual({ cursor: 0, entries, settings })
+    expect(req).toEqual({ cursor: 0, entries, settings: null })
   })
 
   test('later syncs send only rows changed after lastSyncedAt and the cursor', () => {
@@ -81,7 +81,7 @@ test('lastSyncedAt is the time before the request, so changes during it go out n
   fetchMock.mockImplementationOnce(async () => {
     await new Promise((r) => setTimeout(r, 20))
     during = useApp.getState().logDrink({ drink: 'water', amountMl: 200 }).id
-    return json(200, { cursor: 1, entries: [], settings: null })
+    return json(200, { cursor: 1, entries: [], settings: initial.settings })
   })
   await syncNow()
   const { lastSyncedAt } = useApp.getState().sync
@@ -132,4 +132,32 @@ test('signed out: nothing is sent', async () => {
   useAuth.setState({ token: null })
   expect(await syncNow()).toBe(false)
   expect(fetchMock).not.toHaveBeenCalled()
+})
+
+describe('first sync after sign in (a fresh device)', () => {
+  const account = { ...initial.settings, bunnyName: 'Mümmel', goalMl: 2600, updatedAt: '2026-12-01T08:00:00.000Z' }
+
+  test('pulls the account settings even when this device changed its own later', async () => {
+    useApp.getState().updateSettings({ bunnyName: 'Fresh', goalMl: 1500 })
+    fetchMock.mockImplementation(() => json(200, { cursor: 3, entries: [], settings: account }))
+
+    expect(await syncNow()).toBe(true)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(sentBody().settings).toBeNull()
+    expect(useApp.getState().settings).toEqual(account)
+
+    // Nothing is pushed later either, until the user changes something.
+    await syncNow()
+    expect(sentBody(1).settings).toBeNull()
+  })
+
+  test('an account without settings gets this device’s settings on the next sync', async () => {
+    useApp.getState().updateSettings({ bunnyName: 'Fresh', goalMl: 1500 })
+    fetchMock.mockImplementation(() => json(200, { cursor: 1, entries: [], settings: null }))
+
+    expect(await syncNow()).toBe(true)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(sentBody(0).settings).toBeNull()
+    expect(sentBody(1).settings).toMatchObject({ bunnyName: 'Fresh', goalMl: 1500 })
+  })
 })

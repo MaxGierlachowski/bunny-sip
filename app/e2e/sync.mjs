@@ -28,12 +28,16 @@ function device(name, token) {
     sync: { cursor: 0, lastSyncedAt: null },
     async syncNow() {
       const startedAt = new Date(Date.now() - 1).toISOString()
-      const settingsChanged = !this.sync.lastSyncedAt || Date.parse(this.settings.updatedAt) > Date.parse(this.sync.lastSyncedAt)
+      // The first sync never pushes settings: it takes the account's (or pushes its own next time if there are none).
+      const first = !this.sync.lastSyncedAt
+      const settingsChanged = !first && Date.parse(this.settings.updatedAt) > Date.parse(this.sync.lastSyncedAt)
       const body = { cursor: this.sync.cursor, entries: changedSince(this.entries, this.sync.lastSyncedAt), settings: settingsChanged ? this.settings : null }
       const { status, data } = await call('/api/sync', { method: 'POST', body, token: this.token })
       assert.equal(status, 200, `${name} sync: ${JSON.stringify(data)}`)
       this.entries = mergeEntries(this.entries, data.entries)
-      this.settings = mergeSettings(this.settings, data.settings) ?? this.settings
+      this.settings = first
+        ? (data.settings ?? { ...this.settings, updatedAt: new Date().toISOString() })
+        : (mergeSettings(this.settings, data.settings) ?? this.settings)
       this.sync = { cursor: data.cursor, lastSyncedAt: startedAt }
       return { pushed: body.entries.length, pulled: data.entries.length }
     },
@@ -76,12 +80,17 @@ assert.ok(phone.sync.cursor > 0)
 assert.equal((await phone.syncNow()).pushed, 0, 'nothing changed: nothing pushed')
 step('phone pushes 3 entries, next sync pushes nothing')
 
-// Tablet pulls everything (its own default settings are older, so the phone's goal wins).
-tablet.settings = { ...tablet.settings, updatedAt: new Date(now.getTime() - 60_000).toISOString() }
+const phoneSettings = await phone.syncNow().then(() => phone.settings)
+assert.equal(phoneSettings.goalMl, 2400, 'a new account gets the first device settings')
+
+// Tablet pulls everything. Its own settings are newer (a fresh onboarding), but the account's settings still win.
+tablet.settings = { ...tablet.settings, goalMl: 1500, updatedAt: later(0).toISOString() }
 await tablet.syncNow()
 assert.equal(tablet.entries.length, 3)
 assert.equal(tablet.settings.goalMl, 2400)
-step('tablet pulls 3 entries and the settings')
+await phone.syncNow()
+assert.equal(phone.settings.goalMl, 2400)
+step('tablet pulls 3 entries and the account settings, its own fresh settings do not overwrite them')
 
 // Phone deletes one: the tablet gets the tombstone.
 const gone = phone.entries[1]

@@ -17,23 +17,31 @@ const MAX_ENTRIES = 1000
 export const DEBOUNCE_MS = 3000
 const RETRY_MS = [5_000, 15_000, 60_000, 300_000]
 
-/** The request for the current state: changed entries, settings only when they changed, the server cursor. */
+/**
+ * The request for the current state: changed entries, settings only when they changed, the server cursor.
+ * The first sync (after sign in or sign up) sends no settings: it pulls the account's settings instead, so a fresh
+ * device never overwrites them. Only an account without settings gets this device's, on the next sync.
+ */
 export function buildSyncRequest({ entries, settings, sync }: Pick<AppState, 'entries' | 'settings' | 'sync'>): SyncRequest {
-  const settingsChanged = !sync.lastSyncedAt || Date.parse(settings.updatedAt) > Date.parse(sync.lastSyncedAt)
+  const settingsChanged = !!sync.lastSyncedAt && Date.parse(settings.updatedAt) > Date.parse(sync.lastSyncedAt)
   return { cursor: sync.cursor, entries: changedSince(entries, sync.lastSyncedAt), settings: settingsChanged ? settings : null }
 }
 
 /** True while applySync runs, so the store subscription does not treat merged rows as local changes. */
 let applying = false
 
-function apply(response: SyncResponse, syncedAt: string | null) {
+function apply(response: SyncResponse, syncedAt: string | null, firstSync: boolean) {
   applying = true
   try {
-    useApp.getState().applySync(response, syncedAt as string)
+    useApp.getState().applySync(response, syncedAt as string, firstSync)
   } finally {
     applying = false
   }
 }
+
+let running: Promise<boolean> | null = null
+/** Set while a sync runs to run once more right after it. */
+let queued = false
 
 async function syncOnce(): Promise<boolean> {
   if (!useAuth.getState().token) {
@@ -44,6 +52,7 @@ async function syncOnce(): Promise<boolean> {
   // One ms earlier, so a change in the very same millisecond is not lost (re-sending is harmless).
   const startedAt = new Date(Date.now() - 1).toISOString()
   const state = useApp.getState()
+  const firstSync = !state.sync.lastSyncedAt
   const { cursor, entries, settings } = buildSyncRequest(state)
   useSyncStatus.setState({ status: 'syncing', error: null })
   try {
@@ -53,7 +62,9 @@ async function syncOnce(): Promise<boolean> {
       const last = i + MAX_ENTRIES >= entries.length
       const body: SyncRequest = { cursor: next, entries: entries.slice(i, i + MAX_ENTRIES), settings: i === 0 ? settings : null }
       const { data } = await authed<SyncResponse>('/api/sync', { method: 'POST', body })
-      apply(data, last ? startedAt : useApp.getState().sync.lastSyncedAt)
+      apply(data, last ? startedAt : useApp.getState().sync.lastSyncedAt, firstSync && i === 0)
+      // A new account has no settings yet: push this device's right away.
+      if (firstSync && i === 0 && !data.settings) queued = true
       next = data.cursor
     }
     useSyncStatus.setState({ status: 'idle', error: null })
@@ -64,9 +75,6 @@ async function syncOnce(): Promise<boolean> {
     return false
   }
 }
-
-let running: Promise<boolean> | null = null
-let queued = false
 
 /** Syncs now. Calls while a sync runs share it and trigger one follow-up run. Resolves true on success. */
 export function syncNow(): Promise<boolean> {

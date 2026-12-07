@@ -5,7 +5,11 @@ import { Linking, Platform } from 'react-native'
 /**
  * Thin layer over expo-notifications for local reminders (docs/research/02-ui-guidelines.md 4.4):
  * Android channel "Sip reminders" at default importance, iOS interruption level Active, one category with
- * a "Log 250 ml" action that works without opening the app where the OS allows it. Web is a no-op.
+ * a "Log 250 ml" action. Web uses notifications.web.ts (no-op).
+ *
+ * The action on Android logs without opening the app: a background task (features/reminders/background.ts) runs
+ * it when the app is in the background or killed. iOS has no such task for action taps, so there the action opens
+ * the app, which logs it from the launch response (getLastNotificationResponseAsync) or the listener.
  */
 export const supported = Platform.OS !== 'web'
 export const CHANNEL_ID = 'sip-reminders'
@@ -29,7 +33,7 @@ export function setupNotifications(actionTitle: string): Promise<void> {
       importance: AndroidImportance.DEFAULT,
     })
     await Notifications.setNotificationCategoryAsync(CATEGORY_ID, [
-      { identifier: LOG_ACTION, buttonTitle: actionTitle, options: { opensAppToForeground: false } },
+      { identifier: LOG_ACTION, buttonTitle: actionTitle, options: { opensAppToForeground: Platform.OS === 'ios' } },
     ])
   })().catch((e) => {
     setup = null
@@ -88,7 +92,7 @@ export async function confirmInPlace(identifier: string, title: string, body: st
  * Calls `onAction(actionId, notificationId)` for every notification response: while the app runs and the one that
  * launched it. Each response is handled once. Returns a cleanup function.
  */
-export function listenToResponses(onAction: (action: string, notificationId: string) => void): () => void {
+export function listenToResponses(onAction: (action: string, notificationId: string) => unknown): () => void {
   if (!supported) return () => undefined
   const seen = new Set<string>()
   const handle = (response: Notifications.NotificationResponse | null) => {
@@ -97,10 +101,15 @@ export function listenToResponses(onAction: (action: string, notificationId: str
     const key = `${id}|${response.actionIdentifier}|${response.notification.date}`
     if (seen.has(key)) return
     seen.add(key)
-    onAction(response.actionIdentifier, id)
+    void onAction(response.actionIdentifier, id)
     Notifications.clearLastNotificationResponseAsync().catch(() => undefined)
   }
   const sub = Notifications.addNotificationResponseReceivedListener(handle)
   Notifications.getLastNotificationResponseAsync().then(handle, () => undefined)
   return () => sub.remove()
+}
+
+/** Android: runs the task (defined with expo-task-manager) for action taps while the app is in the background or killed. */
+export function registerBackgroundTask(taskName: string) {
+  return Notifications.registerTaskAsync(taskName)
 }

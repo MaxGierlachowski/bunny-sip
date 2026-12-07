@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications'
 import { planReminders } from '@shared/index.ts'
 import { useApp } from '@/store'
 import { handleReminderAction, requestReminders, scheduleReminders, startReminders } from '..'
+import { runReminderTask } from '../background'
 
 jest.mock('expo-sqlite/kv-store', () => ({
   __esModule: true,
@@ -25,8 +26,11 @@ jest.mock('expo-notifications', () => ({
     return { remove: jest.fn() }
   }),
   getLastNotificationResponseAsync: jest.fn(async () => null),
+  registerTaskAsync: jest.fn(async () => null),
   clearLastNotificationResponseAsync: jest.fn(async () => undefined),
 }))
+
+jest.mock('expo-task-manager', () => ({ defineTask: jest.fn() }))
 
 const N = jest.mocked(Notifications)
 // A morning with nothing logged yet: reminders every 90 min from 07:00.
@@ -35,7 +39,7 @@ const initial = useApp.getState()
 
 beforeEach(() => {
   jest.clearAllMocks()
-  useApp.setState({ ...initial, entries: [], settings: { ...initial.settings, reminders: { enabled: true, intervalMin: 90, smart: true } } })
+  useApp.setState({ ...initial, entries: [], handledReminders: [], settings: { ...initial.settings, reminders: { enabled: true, intervalMin: 90, smart: true } } })
 })
 
 test('reschedules exactly the planReminders() times with the Active level, category and channel', async () => {
@@ -51,7 +55,8 @@ test('reschedules exactly the planReminders() times with the Active level, categ
   expect(calls[0].trigger).toMatchObject({ type: 'date', channelId: 'sip-reminders' })
   expect(N.setNotificationChannelAsync).toHaveBeenCalledWith('sip-reminders', expect.objectContaining({ name: 'Sip reminders', importance: 5 }))
   expect(N.setNotificationCategoryAsync).toHaveBeenCalledWith('sip', [
-    expect.objectContaining({ identifier: 'log-250', options: { opensAppToForeground: false } }),
+    // Jest runs as iOS, where action taps cannot run in the background: the action opens the app (Android: false).
+    expect.objectContaining({ identifier: 'log-250', options: { opensAppToForeground: true } }),
   ])
 })
 
@@ -85,14 +90,46 @@ test('denied permission keeps reminders off', async () => {
 })
 
 test('the "Log 250 ml" action logs water, confirms in place and reschedules', async () => {
-  handleReminderAction('log-250', 'reminder-1')
+  expect(await handleReminderAction('log-250', 'reminder-1')).toBe(true)
   const [entry] = useApp.getState().entries
   expect(entry).toMatchObject({ drink: 'water', amountMl: 250 })
-  await new Promise((r) => setTimeout(r, 0))
   expect(N.scheduleNotificationAsync).toHaveBeenCalledWith(expect.objectContaining({ identifier: 'reminder-1', content: expect.objectContaining({ title: 'Logged 250 ml' }) }))
   expect(N.cancelAllScheduledNotificationsAsync).toHaveBeenCalled()
 
-  handleReminderAction('expo.modules.notifications.actions.DEFAULT', 'reminder-2')
+  expect(await handleReminderAction('expo.modules.notifications.actions.DEFAULT', 'reminder-2')).toBe(false)
+  expect(useApp.getState().entries).toHaveLength(1)
+})
+
+test('the same reminder is logged only once (listener, launch response and background task may all see it)', async () => {
+  const results = await Promise.all([handleReminderAction('log-250', 'r1'), handleReminderAction('log-250', 'r1')])
+  expect(results.sort()).toEqual([false, true])
+  expect(await handleReminderAction('log-250', 'r1')).toBe(false)
+  expect(await handleReminderAction('log-250', 'r2')).toBe(true)
+  expect(useApp.getState().entries).toHaveLength(2)
+})
+
+test('the action waits for the persisted store before it logs, so stored drinks are never overwritten', async () => {
+  const stored = { id: 'old', drink: 'tea' as const, amountMl: 300, loggedAt: NOW.toISOString(), updatedAt: NOW.toISOString(), deletedAt: null }
+  useApp.setState({ entries: [stored] })
+  let finish: () => void = () => undefined
+  jest.spyOn(useApp.persist, 'hasHydrated').mockReturnValueOnce(false)
+  jest.spyOn(useApp.persist, 'onFinishHydration').mockImplementationOnce((fn) => {
+    finish = () => fn(useApp.getState())
+    return () => undefined
+  })
+  const done = handleReminderAction('log-250', 'r-cold')
+  await new Promise((r) => setTimeout(r, 0))
+  expect(useApp.getState().entries).toHaveLength(1)
+  finish()
+  expect(await done).toBe(true)
+  expect(useApp.getState().entries.map((e) => e.id)).toEqual(['old', expect.any(String)])
+})
+
+test('Android background task: an action response logs, received notifications and other taps do not', async () => {
+  const response = { actionIdentifier: 'log-250', notification: { date: 1, request: { identifier: 'bg-1', content: {}, trigger: null } } }
+  await runReminderTask({ data: response as never, error: null, executionInfo: { eventId: '1', taskName: 'x', appState: 'background' } })
+  await runReminderTask({ data: { notification: null, data: {} } as never, error: null, executionInfo: { eventId: '2', taskName: 'x' } })
+  await runReminderTask({ data: { ...response, actionIdentifier: 'expo.modules.notifications.actions.DEFAULT' } as never, error: null, executionInfo: { eventId: '3', taskName: 'x' } })
   expect(useApp.getState().entries).toHaveLength(1)
 })
 
@@ -102,7 +139,17 @@ test('startReminders handles action responses once, including the one that launc
   const stop = startReminders()
   await new Promise((r) => setTimeout(r, 0))
   mockResponseListeners.at(-1)!(response)
+  await new Promise((r) => setTimeout(r, 0))
   expect(useApp.getState().entries).toHaveLength(1)
   expect(N.clearLastNotificationResponseAsync).toHaveBeenCalled()
   stop()
+})
+
+test('Android defines and registers the background task when the entry file loads', () => {
+  jest.isolateModules(() => {
+    require('react-native').Platform.OS = 'android'
+    require('../background')
+    expect(jest.requireMock('expo-task-manager').defineTask).toHaveBeenCalledWith('bunny-sip-reminder-action', expect.any(Function))
+    expect(jest.requireMock('expo-notifications').registerTaskAsync).toHaveBeenCalledWith('bunny-sip-reminder-action')
+  })
 })

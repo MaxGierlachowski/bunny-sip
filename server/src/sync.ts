@@ -46,11 +46,21 @@ export type ValidSyncRequest = z.infer<typeof syncRequestSchema>
 
 type EntryRow = { id: string; drink: DrinkEntry['drink']; amount_ml: number; logged_at: string; updated_at: string; deleted_at: string | null }
 
+/** Entries (tombstones included) one account may keep. Years of heavy use fit; it bounds disk use per account. */
+export const MAX_ENTRIES_PER_USER = 100_000
+
+export class EntryLimitError extends Error {}
+
 /** Stores pushed rows that are newer than the server copy, then returns everything of this user changed since the cursor. */
 export function sync(db: Db, userId: string, req: ValidSyncRequest): SyncResponse {
   return transaction(db, () => {
     if (req.entries.length > 0 || req.settings) {
-      const { value: version } = db.prepare('UPDATE sync_version SET value = value + 1 WHERE id = 1 RETURNING value').get() as { value: number }
+      const { value: version } = db
+        .prepare(`
+          INSERT INTO user_version (user_id, value) VALUES (?, (SELECT value FROM sync_version WHERE id = 1) + 1)
+          ON CONFLICT (user_id) DO UPDATE SET value = value + 1
+          RETURNING value`)
+        .get(userId) as { value: number }
       const upsertEntry = db.prepare(`
         INSERT INTO entries (user_id, id, drink, amount_ml, logged_at, updated_at, deleted_at, version)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -61,6 +71,10 @@ export function sync(db: Db, userId: string, req: ValidSyncRequest): SyncRespons
       for (const e of req.entries) {
         upsertEntry.run(userId, e.id, e.drink, e.amountMl, e.loggedAt, e.updatedAt, e.deletedAt ?? null, version)
       }
+      if (req.entries.length > 0) {
+        const { n } = db.prepare('SELECT count(*) AS n FROM entries WHERE user_id = ?').get(userId) as { n: number }
+        if (n > MAX_ENTRIES_PER_USER) throw new EntryLimitError('Entry limit reached') // rolls the whole push back
+      }
       if (req.settings) {
         db.prepare(`
           INSERT INTO settings (user_id, json, updated_at, version) VALUES (?, ?, ?, ?)
@@ -69,7 +83,9 @@ export function sync(db: Db, userId: string, req: ValidSyncRequest): SyncRespons
       }
     }
 
-    const { value: cursor } = db.prepare('SELECT value FROM sync_version WHERE id = 1').get() as { value: number }
+    const { value: cursor } = db
+      .prepare('SELECT coalesce((SELECT value FROM user_version WHERE user_id = ?), (SELECT value FROM sync_version WHERE id = 1)) AS value')
+      .get(userId) as { value: number }
     // A cursor from the future means the server database was replaced: send everything again.
     const since = req.cursor > cursor ? 0 : req.cursor
     const rows = db
@@ -96,4 +112,5 @@ export function sync(db: Db, userId: string, req: ValidSyncRequest): SyncRespons
 export function deleteUserData(db: Db, userId: string) {
   db.prepare('DELETE FROM entries WHERE user_id = ?').run(userId)
   db.prepare('DELETE FROM settings WHERE user_id = ?').run(userId)
+  db.prepare('DELETE FROM user_version WHERE user_id = ?').run(userId)
 }

@@ -48,9 +48,27 @@ const kindOf = (status: number): ApiErrorKind =>
 /** "https://bunny.example.com/" -> "https://bunny.example.com". */
 export const normalizeUrl = (url: string) => url.trim().replace(/\/+$/, '')
 
+/** This device or a private network (a server at home, the Android emulator host 10.0.2.2). */
+function isLocalHost(host: string) {
+  if (host === 'localhost' || host === '[::1]' || host.endsWith('.local')) return true
+  const ip = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(host)
+  if (!ip) return false
+  const [a, b] = [Number(ip[1]), Number(ip[2])]
+  return a === 127 || a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31)
+}
+
+/** Passwords and tokens only travel over https; plain http is fine for local servers only. Other schemes are refused. */
+export function isInsecureUrl(url: string) {
+  const match = /^(https?):\/\/(\[[^\]]*\]|[^/:?#@]*)(?::\d+)?(?:[/?#]|$)/i.exec(normalizeUrl(url))
+  if (!match) return true
+  return match[1].toLowerCase() !== 'https' && !isLocalHost(match[2].toLowerCase())
+}
+
 /** Sends a JSON request and returns the parsed body and the response headers. */
 export async function request<T>(baseUrl: string, path: string, { method = 'GET', body, token, timeoutMs = 15_000 }: RequestOptions = {}) {
   if (!baseUrl) throw new ApiError('config', 0, 'No server address')
+  // Release builds refuse plain http to the internet (Android blocks it too); dev builds may use any address.
+  if (!__DEV__ && isInsecureUrl(baseUrl)) throw new ApiError('config', 0, 'The server address must start with https://', 'INSECURE_URL')
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   let res: Response

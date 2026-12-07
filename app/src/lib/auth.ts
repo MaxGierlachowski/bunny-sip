@@ -52,8 +52,19 @@ export function useSession() {
   return { email, signedIn, serverUrl }
 }
 
+/**
+ * A token belongs to the server that issued it: changing the address signs out first (the old server's session is
+ * revoked in the background), so the token is never sent to another server.
+ */
 export function setServerUrl(url: string) {
-  save({ serverUrl: normalizeUrl(url) || DEFAULT_SERVER_URL })
+  const serverUrl = normalizeUrl(url) || DEFAULT_SERVER_URL
+  const { token, serverUrl: current } = useAuth.getState()
+  if (serverUrl === current) return
+  if (token) {
+    void request(current, '/api/auth/sign-out', { method: 'POST', body: {}, token, timeoutMs: 5000 }).catch(() => undefined)
+    signOutLocally()
+  }
+  save({ serverUrl })
 }
 
 /** Forgets the token on this device and the server cursor; entries and settings stay. */
@@ -77,13 +88,15 @@ export async function authed<T>(path: string, options: Omit<RequestOptions, 'tok
 type AuthAnswer = { token?: string; user?: { email: string; name: string } }
 
 async function startSession(path: string, body: object, email: string) {
-  const { data, headers } = await request<AuthAnswer>(useAuth.getState().serverUrl, path, { method: 'POST', body })
+  const { serverUrl } = useAuth.getState()
+  const { data, headers } = await request<AuthAnswer>(serverUrl, path, { method: 'POST', body })
   // The signed token from the header is preferred, the raw body token works too.
   const token = headers.get('set-auth-token') ?? data?.token
   if (!token) throw new ApiError('server', 200, 'No token in the answer')
   // A fresh cursor: the first sync uploads everything on this device and pulls the whole account.
   useApp.getState().resetSync()
-  save({ token, email: data?.user?.email ?? email })
+  // Stored with the address it was issued by, even if the address field changed meanwhile.
+  save({ token, email: data?.user?.email ?? email, serverUrl })
 }
 
 export function signUp(email: string, password: string, name: string) {

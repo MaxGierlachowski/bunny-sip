@@ -7,15 +7,18 @@ import { OnboardingGate } from '@/features/onboarding/gate'
 import { t } from '@/lib/lang'
 import { cn } from '@/lib/utils'
 
-/** Web has no system tab bar: the same four tabs as a bunny styled bottom bar. */
+/**
+ * Web has no system tab bar: the same four tabs as a bunny styled bottom bar. The slot takes the remaining height
+ * (it grows to its content by default, which pushed the bar off screen) and nothing may be wider than the window.
+ */
 export default function TabsLayout() {
   const insets = useSafeAreaInsets()
   return (
     <OnboardingGate>
-      <Tabs className="flex-1">
-        <TabSlot />
+      <Tabs className="flex-1 overflow-hidden">
+        <TabSlot style={{ flex: 1, minHeight: 0, minWidth: 0 }} />
         <TabList asChild>
-          <View className="flex-row border-t border-border bg-card px-2 pt-1.5" style={{ paddingBottom: insets.bottom + 6 }}>
+          <View className="w-full flex-row border-t border-border bg-card px-2 pt-1.5" style={{ paddingBottom: insets.bottom + 6 }}>
             <TabTrigger name="index" href="/" asChild>
               <TabButton icon={Droplet} label={t('Heute', 'Today')} />
             </TabTrigger>
@@ -44,7 +47,7 @@ function TabButton({ icon, label, isFocused, style, ...props }: Omit<TabTriggerS
       accessibilityLabel={label}
       // TabTrigger passes a row layout; each tab stacks icon and label.
       style={[style as object, { flexDirection: 'column', justifyContent: 'center' }]}
-      className="min-h-14 flex-1 items-center gap-1"
+      className="min-h-14 min-w-0 flex-1 items-center gap-1"
     >
       <View className={cn('h-8 w-16 items-center justify-center rounded-full', isFocused && 'bg-secondary')}>
         <Icon as={icon} size={22} color={isFocused ? 'foreground' : 'mutedForeground'} strokeWidth={isFocused ? 2.5 : 2} />
