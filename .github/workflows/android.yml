@@ -1,19 +1,20 @@
-name: Android APK
+name: Android APKs
 
-# Builds the Expo app into an installable APK without an Expo account.
-# Every change to app/ or shared/ on main produces an APK artifact.
-# Pushing a numeric tag (001, 002, ...) or starting the workflow with a release name also publishes
-# a GitHub release. Installed apps find it and update themselves (app/src/lib/appUpdate.ts).
+# Builds the phone APK (Expo, no Expo account needed) and the Wear OS APK on every change to main.
+# Pushing a numeric tag (001, 002, ...) or starting the workflow with a release number also publishes
+# one GitHub release with both APKs. Installed phone apps find it and update themselves (app/src/lib/appUpdate.ts).
+# Optional secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEY_PASSWORD sign both APKs with an upload key,
+# optional variable API_URL is baked in as the default server.
 
 on:
   push:
     branches: [main]
-    paths: [app/**, shared/**, .github/workflows/android.yml]
+    paths: [app/**, shared/**, wear/**, .github/workflows/android.yml]
     tags: ['[0-9]*']
   workflow_dispatch:
     inputs:
       release:
-        description: Release number and tag, for example 002. Leave empty to only build the APK.
+        description: Release number and tag, for example 002. Leave empty to only build the APKs.
         required: false
         default: ''
 
@@ -26,9 +27,10 @@ concurrency:
 
 env:
   RELEASE: ${{ inputs.release || (github.ref_type == 'tag' && github.ref_name) || '' }}
+  KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
 
 jobs:
-  apk:
+  phone:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults:
@@ -44,7 +46,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v4
 
       - run: npm ci
@@ -53,10 +55,7 @@ jobs:
       - run: npx expo prebuild --platform android --no-install
 
       - name: Signing key
-        # Optional: with the secrets set, releases are signed with a stable upload key.
         if: env.KEYSTORE != ''
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
           echo "BUNNY_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
@@ -66,31 +65,73 @@ jobs:
         working-directory: app/android
         env:
           EXPO_PUBLIC_RELEASE: ${{ env.RELEASE }}
+          EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
         run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon
 
       - name: Name the APK
-        run: |
-          version=${RELEASE:-main-${{ github.run_number }}}
-          cp android/app/build/outputs/apk/release/app-release.apk "../BunnySip-$version.apk"
-          ls -lh ../BunnySip-*.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk "../BunnySip-${RELEASE:-main-${{ github.run_number }}}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: BunnySip-apk
+          name: phone-apk
           path: BunnySip-*.apk
 
-      - name: Publish release
-        if: env.RELEASE != ''
-        uses: softprops/action-gh-release@v2
+  wear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: wear
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Android SDK platform
+        # Current AndroidX needs compileSdk 37.2, which the runner image may not have yet.
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" > /dev/null
+
+      - name: Signing key
+        if: env.KEYSTORE != ''
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "BUNNY_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          echo "BUNNY_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}" >> "$GITHUB_ENV"
+
+      - name: Build and test
+        env:
+          BUNNY_RELEASE: ${{ env.RELEASE }}
+        run: ./gradlew assembleRelease testReleaseUnitTest -PbunnyApiUrl="${{ vars.API_URL }}" --no-daemon
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk "../BunnySip-Wear-${RELEASE:-main-${{ github.run_number }}}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wear-apk
+          path: BunnySip-Wear-*.apk
+
+  release:
+    if: inputs.release != '' || github.ref_type == 'tag'
+    needs: [phone, wear]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE }}
           target_commitish: ${{ github.sha }}
           name: Bunny Sip ${{ env.RELEASE }}
           files: BunnySip-*.apk
           body: |
-            Android App zum direkten Installieren.
+            Android Apps zum direkten Installieren.
 
-            1. `BunnySip-${{ env.RELEASE }}.apk` herunterladen und am Handy öffnen.
-            2. Falls nachgefragt, die Installation aus dieser Quelle erlauben.
+            * `BunnySip-${{ env.RELEASE }}.apk` fürs Handy: herunterladen, öffnen, Installation aus dieser Quelle erlauben.
+            * `BunnySip-Wear-${{ env.RELEASE }}.apk` für die Wear OS Uhr: per `adb install` auf die Uhr.
 
-            Die App sucht beim Start selbst nach neuen Versionen und installiert sie direkt.
+            Die Handy App sucht beim Start selbst nach neuen Versionen und installiert sie direkt.

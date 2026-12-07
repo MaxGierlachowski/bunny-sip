@@ -27,6 +27,13 @@ android {
     }
 
     signingConfigs {
+        // The well known React Native debug key, the same the phone app uses, so updates install over each other.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (uploadStore != null) create("upload") {
             storeFile = file(uploadStore)
             storePassword = System.getenv("BUNNY_KEY_PASSWORD")

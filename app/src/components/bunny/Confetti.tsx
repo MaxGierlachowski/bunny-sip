@@ -55,8 +55,8 @@ function makePiece(i: number): Piece {
   return {
     kind: i % 3 === 0 ? 'heart' : 'carrot',
     x: 0.5 + side * Math.random() * 0.12,
-    vx: side * (0.15 + Math.random() * 0.45),
-    vy: -(0.9 + Math.random() * 0.7),
+    vx: side * (0.2 + Math.random() * 0.7),
+    vy: -(1 + Math.random() * 0.8),
     spin: (Math.random() - 0.5) * 720,
     size: 16 + Math.random() * 10,
     color: HEARTS[i % HEARTS.length],
@@ -68,7 +68,7 @@ function ConfettiPiece({ piece, progress, width, height }: { piece: Piece; progr
     const t = progress.get()
     // Thrown up from 60 % height, then pulled down by gravity.
     const x = (piece.x + piece.vx * t * 0.6) * width
-    const y = (0.6 + piece.vy * t + 1.6 * t * t) * height
+    const y = (0.6 + piece.vy * t + 1.9 * t * t) * height
     return {
       opacity: t < 0.75 ? 1 : (1 - t) * 4,
       transform: [{ translateX: x - piece.size / 2 }, { translateY: y }, { rotate: `${piece.spin * t}deg` }],
