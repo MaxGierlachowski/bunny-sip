@@ -1,5 +1,14 @@
 {
+  "extraKnownMarketplaces": {
+    "swmansion": { "source": { "source": "github", "repo": "software-mansion-labs/skills" } },
+    "callstack-agent-skills": { "source": { "source": "github", "repo": "callstackincubator/agent-skills" } }
+  },
   "enabledPlugins": {
-    "expo@claude-plugins-official": true
+    "expo@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true,
+    "skills@swmansion": true,
+    "react-native-best-practices@callstack-agent-skills": true
   }
 }
