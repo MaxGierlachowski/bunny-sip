@@ -1,5 +1,4 @@
-import type { Ref } from 'react'
-import { Pressable, type GestureResponderEvent, type PressableProps, type View } from 'react-native'
+import { Pressable, type GestureResponderEvent, type PressableProps } from 'react-native'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
 import { withUniwind } from 'uniwind'
 import { haptic, type HapticKind } from '@/lib/haptics'
@@ -14,7 +13,6 @@ export type PressableScaleProps = Omit<PressableProps, 'children'> & {
   haptic?: HapticKind | false
   /** Scale while pressed. Default 0.96. */
   pressScale?: number
-  ref?: Ref<View>
 }
 
 /**

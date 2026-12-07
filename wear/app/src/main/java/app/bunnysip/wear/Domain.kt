@@ -132,9 +132,10 @@ fun merge(local: List<DrinkEntry>, remote: List<DrinkEntry>): List<DrinkEntry> {
  */
 fun applySync(state: WatchState, pushed: List<DrinkEntry>, response: SyncResponse, now: Instant): WatchState {
     val entries = merge(state.entries, response.entries)
-    val pushedVersion = pushed.associate { it.id to it.updatedAt }
+    val pushedVersion = pushed.associate { it.id to Instant.parse(it.updatedAt) }
     val pending = state.pending.filterTo(mutableSetOf()) { id ->
-        entries.find { it.id == id }?.updatedAt != pushedVersion[id]
+        val current = entries.find { it.id == id } ?: return@filterTo false
+        Instant.parse(current.updatedAt) != pushedVersion[id]
     }
     val keepAfter = now.minus(Duration.ofDays(3))
     return state.copy(

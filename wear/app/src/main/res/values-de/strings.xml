@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_amount">+%1$d ml</string>
+    <string name="log_description">%1$d Milliliter Wasser hinzufügen</string>
+    <string name="of_goal">/ %1$d ml</string>
+    <string name="progress_description">%1$d von %2$d Millilitern</string>
+    <string name="undo">%1$d ml zurück</string>
+    <string name="today">Heute</string>
+    <string name="no_drinks">Heute noch nichts getrunken</string>
+    <string name="remove">Entfernen</string>
+    <string name="sign_in">Konto verbinden</string>
+    <string name="sign_out">Abmelden</string>
+    <string name="offline_only">Nur offline. Diese Version hat keine Serveradresse.</string>
+    <string name="not_connected">Auf der Uhr gespeichert. Verbinde dein Konto, um mit dem Handy zu synchronisieren.</string>
+    <string name="not_synced_yet">Noch nicht synchronisiert</string>
+    <string name="synced_at">Synchronisiert %1$s</string>
+    <string name="your_code">Dein Code</string>
+    <string name="connect_instructions">Öffne Bunny Sip auf dem Handy, Einstellungen, Uhr verbinden</string>
+    <string name="code_expired">Der Code ist abgelaufen.</string>
+    <string name="cant_reach">Server nicht erreichbar.</string>
+    <string name="try_again">Nochmal versuchen</string>
+    <string name="connected">Verbunden</string>
+    <string name="tile_label">Wasser heute</string>
+    <string name="complication_label">Wasser-Fortschritt</string>
+    <string name="tile_description">Heutiges Wasser und +250 ml mit einem Tipp</string>
+    <string name="drink_water">Wasser</string>
+    <string name="drink_sparkling">Sprudel</string>
+    <string name="drink_tea">Tee</string>
+    <string name="drink_coffee">Kaffee</string>
+    <string name="drink_milk">Milch</string>
+    <string name="drink_juice">Saft</string>
+    <string name="drink_soda">Limo</string>
+    <string name="drink_smoothie">Smoothie</string>
+    <string name="drink_soup">Suppe</string>
+    <string name="drink_sports">Sportgetränk</string>
+    <string name="drink_other">Anderes</string>
+</resources>

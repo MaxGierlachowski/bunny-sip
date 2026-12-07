@@ -62,7 +62,9 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "export:web": "expo export --platform web"
+    "export:web": "expo export --platform web",
+    "setup-skia-web": "setup-skia-web public",
+    "postinstall": "setup-skia-web public"
   },
   "private": true
 }

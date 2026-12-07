@@ -4,21 +4,25 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Release number from CI (001, 002, ...), the same tag as the phone APK.
-val release = providers.environmentVariable("BUNNY_RELEASE").orNull?.toIntOrNull() ?: 1
+// Release number from CI (001, 002, ...), the same tag as the phone APK. The watch adds 1,000,000 to its
+// versionCode so phone and watch builds of app.bunnysip never collide.
+val releaseNumber = providers.environmentVariable("BUNNY_RELEASE").orNull?.toIntOrNull() ?: 1
 val apiUrl = providers.gradleProperty("bunnyApiUrl").orNull.orEmpty().trimEnd('/')
 val uploadStore = providers.environmentVariable("BUNNY_STORE_FILE").orNull
 
 android {
     namespace = "app.bunnysip.wear"
-    compileSdk = 36
+    // Current AndroidX (Compose 1.13) needs compileSdk 37.1+. targetSdk stays 36.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "app.bunnysip"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1_000_000 + release
-        versionName = "%03d".format(release)
+        versionCode = 1_000_000 + releaseNumber
+        versionName = "%03d".format(releaseNumber)
         buildConfigField("String", "API_URL", "\"$apiUrl\"")
     }
 
@@ -38,6 +42,10 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
+    }
+
+    androidResources {
+        localeFilters += listOf("en", "de")
     }
 
     buildFeatures {

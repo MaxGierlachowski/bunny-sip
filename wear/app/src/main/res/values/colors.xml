@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="night">#17141F</color>
+    <color name="fur">#F6EEF2</color>
+    <color name="pink">#FF9DBB</color>
+    <color name="blush">#B3FF9DBB</color>
+    <color name="ink">#3B2F3A</color>
+    <color name="water">#6EC1FF</color>
+</resources>
