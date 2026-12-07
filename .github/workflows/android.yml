@@ -1,0 +1,96 @@
+name: Android APK
+
+# Builds the Expo app into an installable APK without an Expo account.
+# Every change to app/ or shared/ on main produces an APK artifact.
+# Pushing a numeric tag (001, 002, ...) or starting the workflow with a release name also publishes
+# a GitHub release. Installed apps find it and update themselves (app/src/lib/appUpdate.ts).
+
+on:
+  push:
+    branches: [main]
+    paths: [app/**, shared/**, .github/workflows/android.yml]
+    tags: ['[0-9]*']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release number and tag, for example 002. Leave empty to only build the APK.
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RELEASE: ${{ inputs.release || (github.ref_type == 'tag' && github.ref_name) || '' }}
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test -- --ci
+      - run: npx expo prebuild --platform android --no-install
+
+      - name: Signing key
+        # Optional: with the secrets set, releases are signed with a stable upload key.
+        if: env.KEYSTORE != ''
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "BUNNY_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          echo "BUNNY_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        working-directory: app/android
+        env:
+          EXPO_PUBLIC_RELEASE: ${{ env.RELEASE }}
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon
+
+      - name: Name the APK
+        run: |
+          version=${RELEASE:-main-${{ github.run_number }}}
+          cp android/app/build/outputs/apk/release/app-release.apk "../BunnySip-$version.apk"
+          ls -lh ../BunnySip-*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BunnySip-apk
+          path: BunnySip-*.apk
+
+      - name: Publish release
+        if: env.RELEASE != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE }}
+          target_commitish: ${{ github.sha }}
+          name: Bunny Sip ${{ env.RELEASE }}
+          files: BunnySip-*.apk
+          body: |
+            Android App zum direkten Installieren.
+
+            1. `BunnySip-${{ env.RELEASE }}.apk` herunterladen und am Handy öffnen.
+            2. Falls nachgefragt, die Installation aus dieser Quelle erlauben.
+
+            Die App sucht beim Start selbst nach neuen Versionen und installiert sie direkt.

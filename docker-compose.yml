@@ -1,0 +1,14 @@
+# Used by Dokploy (Compose service) or locally with `docker compose up`.
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8787}
+    volumes:
+      - bunny-data:/data
+    ports:
+      - "${PORT:-8787}:8787"
+
+volumes:
+  bunny-data:

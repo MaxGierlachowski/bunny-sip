@@ -1,0 +1,6 @@
+**/node_modules
+app
+docs
+.git
+.github
+server/data
