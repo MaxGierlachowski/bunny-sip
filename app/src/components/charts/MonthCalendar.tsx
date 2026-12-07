@@ -86,7 +86,7 @@ function Day({ date, goal, today, locale, onPress }: { date: Date; goal: boolean
       <View className={cn('size-9 items-center justify-center rounded-full', isToday && 'border-[2.5px] border-primary', goal && 'bg-secondary')}>
         <Text
           variant="body"
-          className={cn('text-[15px] leading-[18px]', (goal || isToday) && 'font-sans-extrabold', future && 'text-muted-foreground opacity-60')}
+          className={cn('text-[15px] leading-[18px]', (goal || isToday) && 'font-sans-extrabold', future && 'text-muted-foreground')}
           style={{ fontVariant: ['tabular-nums'] }}
         >
           {date.getDate()}

@@ -1,8 +1,12 @@
 import { Droplet } from 'lucide-react-native'
-import { useColorScheme } from 'react-native'
+import { Platform, useColorScheme } from 'react-native'
+import { FadeInDown, FadeOut } from 'react-native-reanimated'
 import { Toaster as SonnerToaster } from 'sonner-native'
 import { useThemeColors } from '@/theme/colors'
 import { Icon } from './icon'
+
+// Reanimated on web only plays its predefined animations; sonner's own (worklet) ones would warn and not play.
+const webAnimation = Platform.OS === 'web' ? { enter: FadeInDown.duration(250), exit: FadeOut.duration(150) } : undefined
 
 /**
  * sonner-native Toaster in bunny style: a card at the bottom, message and Undo button on one row.
@@ -18,6 +22,7 @@ export function Toaster() {
       offset={96}
       gap={8}
       swipeToDismissDirection="left"
+      animation={webAnimation}
       icons={{ info: <Icon as={Droplet} color="waterDeep" size={20} /> }}
       toastOptions={{
         style: { backgroundColor: colors.card, borderRadius: 20, borderWidth: 1, borderColor: colors.border, paddingVertical: 10, paddingLeft: 16, paddingRight: 10 },

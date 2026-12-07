@@ -8,6 +8,7 @@ import { Bunny } from '@/components/bunny/Bunny'
 import { Button, ListRow, Sheet, Stepper, Switch, Text, ToggleGroup } from '@/components/ui'
 import { SyncRow } from '@/features/sync/SyncRow'
 import { canSelfUpdate, currentRelease } from '@/lib/appUpdate'
+import { locale } from '@/features/today/format'
 import { useSession } from '@/lib/auth'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
@@ -54,7 +55,7 @@ function GoalSection() {
           min={toDisplay(MIN_GOAL_ML, units)}
           max={toDisplay(MAX_GOAL_ML, units)}
           onChange={(v) => updateSettings({ goalMl: fromDisplay(v, units) })}
-          format={(v) => `${v} ${units}`}
+          format={(v) => `${v.toLocaleString(locale)} ${units}`}
           accessibilityLabel={t('Tagesziel', 'Daily goal')}
           decrementLabel={t('Ziel verringern', 'Decrease goal')}
           incrementLabel={t('Ziel erhöhen', 'Increase goal')}
@@ -84,7 +85,7 @@ function BodySheet({ onClose }: { onClose: () => void }) {
       open
       onOpenChange={(open) => !open && onClose()}
       title={t('Gewicht und Aktivität', 'Weight and activity')}
-      description={t('Nur für die Empfehlung, bleibt bei dir.', 'Only used for the recommendation.')}
+      description={t('Wird nur für die Empfehlung genutzt.', 'Only used for the recommendation.')}
       closeLabel={t('Schließen', 'Close')}
       footer={<Button onPress={onClose}>{t('Fertig', 'Done')}</Button>}
     >

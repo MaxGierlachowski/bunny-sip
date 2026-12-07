@@ -68,7 +68,7 @@ export function TodayScreen() {
           <Text variant="headline" accessibilityRole="header" className="text-[20px] leading-[26px]">
             {t('Heute getrunken', 'Today’s drinks')}
           </Text>
-          {today.length > 0 && <Text variant="caption">{t(`${today.length} × getrunken`, `${today.length} logged`)}</Text>}
+          {today.length > 0 && <Text variant="caption">{today.length === 1 ? t('1 Getränk', '1 drink') : t(`${today.length} Getränke`, `${today.length} drinks`)}</Text>}
         </View>
         {today.length ? (
           <EntryList entries={today} units={settings.units} />

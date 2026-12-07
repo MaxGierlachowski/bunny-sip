@@ -186,6 +186,8 @@ async function flow(name, pages, fn) {
     mkdirSync(OUT, { recursive: true })
     for (const [i, page] of pages().entries()) {
       await page.screenshot({ path: join(OUT, `${name.replace(/\W+/g, '-')}-${i + 1}.png`) }).catch(() => undefined)
+      // Back to Today, so one failure does not take the next flows down with it.
+      await page.goto(origin).catch(() => undefined)
     }
   }
 }

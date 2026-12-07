@@ -37,6 +37,7 @@ test('claims and approves the typed code, then shows the happy bunny', async () 
   await renderScreen()
   await fireEvent.changeText(screen.getByLabelText('Code from the watch'), 'xq6h-lv8w')
   expect(screen.getByDisplayValue('XQ6H-LV8W')).toBeOnTheScreen()
+  expect(screen.queryByText(/Only approve a code/)).toBeNull()
   await fireEvent.press(screen.getByRole('button', { name: 'Connect watch' }))
 
   expect(await screen.findByText('Connected!')).toBeOnTheScreen()
@@ -52,6 +53,10 @@ test('the deep link fills in the code; a wrong code shows an inline error', asyn
   fetchMock.mockImplementationOnce(() => json(400, { error: 'invalid_request', error_description: 'Invalid user code' }))
   await renderScreen()
   expect(screen.getByDisplayValue('AAAA-BBBB')).toBeOnTheScreen()
+  // A linked code is never approved on its own: a warning, and nothing is sent until the tap.
+  expect(screen.getByText(/Only approve a code that is shown on your own watch right now/)).toBeOnTheScreen()
+  await new Promise((r) => setTimeout(r, 50))
+  expect(fetchMock).not.toHaveBeenCalled()
   await fireEvent.press(screen.getByRole('button', { name: 'Connect watch' }))
   expect(await screen.findByText("This code doesn't match. Check it on the watch.")).toBeOnTheScreen()
   expect(fetchMock).toHaveBeenCalledTimes(1)

@@ -45,13 +45,13 @@ export function daySlots(settings: Settings, key: string): Date[] {
 
 const COPY: Record<Lang, string[]> = {
   de: [
-    '{name} hat Durst auf einen Schluck mit dir 💧',
+    '{name} hätte Lust auf einen Schluck mit dir 💧',
     '{name} hoppelt vorbei: Zeit für ein Glas Wasser?',
     'Ein kleiner Schluck, ein großes Hasenlächeln 🐰',
     '{name} hat dir ein Glas hingestellt 🥛',
     'Kurze Trinkpause? {name} macht mit!',
     '{name} wackelt mit den Ohren: Schlückchen?',
-    'Dein Glas vermisst dich ein bisschen 💙',
+    'Dein Glas steht bereit, wann immer du magst 💙',
     '{name} sagt: Wasser macht das Fell flauschig ✨',
     'Zeit für eine kleine Erfrischung mit {name}',
     '{name} freut sich über jeden Schluck 💧',
@@ -63,7 +63,7 @@ const COPY: Record<Lang, string[]> = {
     '{name} poured you a glass 🥛',
     'Quick sip break? {name} will join you!',
     '{name} wiggles their ears: sip time?',
-    'Your glass misses you a little 💙',
+    'Your glass is ready whenever you are 💙',
     '{name} says: water keeps the fur fluffy ✨',
     'Time for a little refresh with {name}',
     '{name} cheers for every sip 💧',

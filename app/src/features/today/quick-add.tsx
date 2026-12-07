@@ -54,7 +54,7 @@ function CupTile({ cup, units, primary }: { cup: Cup; units: Units; primary: boo
         <Text variant="label" className={cn('text-center text-[15px]', primary && 'text-primary-foreground')}>
           {amountLabel(cup.amountMl, units)}
         </Text>
-        <Text variant="caption" className={cn('text-center', primary && 'text-primary-foreground/80')} numberOfLines={1}>
+        <Text variant="caption" className={cn('text-center', primary && 'text-primary-foreground')} numberOfLines={1}>
           {cup.name}
         </Text>
       </View>

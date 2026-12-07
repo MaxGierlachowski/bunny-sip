@@ -31,7 +31,7 @@ export const achievementDescription = (a: Achievement) => a.description[lang]
 export function requirementLabel(a: Achievement): string {
   switch (a.kind) {
     case 'streak':
-      return t(`${a.target} Tage Serie`, `${a.target} day streak`)
+      return t(`${a.target}-Tage-Serie`, `${a.target} day streak`)
     case 'goals':
       return t(`${a.target}× Ziel erreicht`, `${a.target}× goal reached`)
     case 'variety':

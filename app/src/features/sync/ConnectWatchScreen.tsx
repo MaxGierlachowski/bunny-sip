@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router'
-import { Watch } from 'lucide-react-native'
+import { ShieldAlert, Watch } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { Bunny } from '@/components/bunny/Bunny'
@@ -24,12 +24,14 @@ function watchError(e: unknown) {
 
 /**
  * Connect a Wear OS watch (device authorization, PLAN 2.2): enter the 8 character code shown on the watch.
- * Also opened by bunnysip://connect-watch?user_code=XXXXXXXX, which fills the code in.
+ * Also opened by bunnysip://connect-watch?user_code=XXXXXXXX, which fills the code in. Anyone can send such a link
+ * with the code of *their* watch, so a linked code gets a warning and is only approved by an explicit tap.
  */
 export function ConnectWatchScreen() {
   const { signedIn } = useSession()
   const params = useLocalSearchParams<{ user_code?: string }>()
   const [code, setCode] = useState(() => normalizeUserCode(params.user_code ?? ''))
+  const fromLink = !!params.user_code
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
@@ -110,6 +112,17 @@ export function ConnectWatchScreen() {
         ))}
       </Card>
       <View className="gap-4">
+        {fromLink && (
+          <View accessible accessibilityRole="alert" className="flex-row gap-3 rounded-card border-2 border-carrot/60 bg-carrot/15 p-4">
+            <Icon as={ShieldAlert} color="foreground" size={24} />
+            <Text className="flex-1">
+              {t(
+                'Bestätige nur einen Code, der gerade auf deiner eigenen Uhr steht. Hat dir jemand diesen Link geschickt, verbinde nicht.',
+                'Only approve a code that is shown on your own watch right now. If someone sent you this link, do not connect.',
+              )}
+            </Text>
+          </View>
+        )}
         <Input
           label={t('Code von der Uhr', 'Code from the watch')}
           value={formatCode(code)}
