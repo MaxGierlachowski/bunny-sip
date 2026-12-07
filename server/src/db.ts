@@ -49,15 +49,70 @@ export function openDb(dataDir = process.env.DATA_DIR ?? './data') {
       user_id TEXT PRIMARY KEY,
       value INTEGER NOT NULL
     );
+
+    -- Friends: an open request is one row from the requester, a friendship two rows (one per side).
+    CREATE TABLE IF NOT EXISTS friend_requests (
+      from_id TEXT NOT NULL,
+      to_id TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (from_id, to_id)
+    );
+    CREATE INDEX IF NOT EXISTS friend_requests_to ON friend_requests (to_id);
+    CREATE TABLE IF NOT EXISTS friends (
+      user_id TEXT NOT NULL,
+      friend_id TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, friend_id)
+    );
+    CREATE INDEX IF NOT EXISTS friends_friend ON friends (friend_id);
+
+    -- Today's FriendStatus of each user, as the phone sent it.
+    CREATE TABLE IF NOT EXISTS friend_status (
+      user_id TEXT PRIMARY KEY,
+      json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS gifts (
+      id TEXT PRIMARY KEY,
+      from_id TEXT NOT NULL,
+      to_id TEXT NOT NULL,
+      amount INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS gifts_from ON gifts (from_id, created_at);
+    CREATE INDEX IF NOT EXISTS gifts_to ON gifts (to_id, created_at);
+
+    CREATE TABLE IF NOT EXISTS push_tokens (
+      token TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      platform TEXT NOT NULL,
+      lang TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS push_tokens_user ON push_tokens (user_id);
+
+    -- Friend pushes sent, for throttling (key: the dayKey of goal pushes, '' otherwise).
+    CREATE TABLE IF NOT EXISTS push_log (
+      from_id TEXT NOT NULL,
+      to_id TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      key TEXT NOT NULL,
+      sent_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS push_log_pair ON push_log (from_id, to_id, kind, key, sent_at);
+    CREATE INDEX IF NOT EXISTS push_log_to ON push_log (to_id);
   `)
   return db
 }
 
-/** Deletes expired sessions and device codes (Better Auth only drops them when they are used again). */
+/** Deletes expired sessions and device codes (Better Auth only drops them when they are used again) and old push log rows. */
 export function purgeExpired(db: Db, now = new Date()) {
   const cutoff = now.toISOString()
   db.prepare('DELETE FROM "session" WHERE "expiresAt" < ?').run(cutoff)
   db.prepare('DELETE FROM "deviceCode" WHERE "expiresAt" < ?').run(cutoff)
+  // Throttles look back two hours at most, goal pushes one local day.
+  db.prepare('DELETE FROM push_log WHERE sent_at < ?').run(new Date(now.getTime() - 3 * 24 * 3600_000).toISOString())
 }
 
 export type Db = ReturnType<typeof openDb>

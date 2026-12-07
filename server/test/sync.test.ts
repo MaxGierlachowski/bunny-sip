@@ -21,7 +21,7 @@ test('a second device pulls everything, then only changes after its cursor', asy
   assert.equal(watch.cursor, phone.cursor)
 
   const nothingNew = await syncAs(app, token, { cursor: watch.cursor, entries: [] })
-  assert.deepEqual(nothingNew, { cursor: watch.cursor, entries: [], settings: null })
+  assert.deepEqual(nothingNew, { cursor: watch.cursor, entries: [], settings: null, gifts: { received: 0, sent: 0 } })
 
   await syncAs(app, token, { cursor: phone.cursor, entries: [entry('c')] })
   const later = await syncAs(app, token, { cursor: watch.cursor, entries: [] })

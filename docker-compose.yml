@@ -14,6 +14,8 @@ services:
       TRUST_PROXY: ${TRUST_PROXY:-true}
       # Optional, comma separated extra web origins allowed for CORS and auth (e.g. a hosted web build).
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
+      # Optional: Firebase service account JSON (one line) for push notifications. Push is off without it.
+      FIREBASE_SERVICE_ACCOUNT: ${FIREBASE_SERVICE_ACCOUNT:-}
     volumes:
       - bunny-data:/data
     # The app only writes to /data: no root, no new privileges, no Linux capabilities, read-only image.

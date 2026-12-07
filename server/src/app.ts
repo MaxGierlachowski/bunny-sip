@@ -7,16 +7,20 @@ import { logger } from 'hono/logger'
 import { secureHeaders } from 'hono/secure-headers'
 import { CLIENT_IP_HEADER, WATCH_CLIENT, createAuth, migrateAuth, trustedOrigins, type AuthOptions } from './auth.ts'
 import type { Db } from './db.ts'
-import { Limiter, clientIp } from './security.ts'
+import { announceActivity, friendRoutes } from './friends.ts'
+import { noPush, type PushSender } from './push.ts'
+import { Limiter, clientIp, tooMany } from './security.ts'
 import { EntryLimitError, deleteUserData, sync, syncRequestSchema } from './sync.ts'
 
 export type AppOptions = AuthOptions & {
   /** Behind a reverse proxy (Traefik in Dokploy): take the client address from X-Real-IP / X-Forwarded-For. */
   trustProxy?: boolean
   log?: boolean
+  /** Push notifications to friends (FCM in production, a recorder in tests); off when missing. */
+  push?: PushSender
 }
 
-type Env = { Variables: { userId: string; client: string | null } }
+export type Env = { Variables: { userId: string; client: string | null } }
 
 /** Auth routes a watch token may use. Everything else (approving other devices, profile, sessions) needs the phone. */
 const WATCH_AUTH_PATHS = new Set(['/api/auth/sign-out', '/api/auth/get-session'])
@@ -31,15 +35,11 @@ function peerAddress(c: Context) {
 
 const tooLarge = (c: Context) => c.json({ error: 'Request too large' }, 413)
 
-const tooMany = (c: Context, seconds: number) => {
-  c.header('X-Retry-After', String(seconds))
-  return c.json({ error: 'Too many requests', code: 'TOO_MANY_REQUESTS' }, 429)
-}
-
 export async function createApp(db: Db, options: AppOptions = {}) {
   const auth = createAuth(db, options)
   await migrateAuth(auth)
   const authContext = await auth.$context
+  const push = options.push ?? noPush
   // Per account brake on password guessing from many addresses (Better Auth limits per address only).
   const signInFailures = new Limiter(10, 15 * 60_000)
   // Per account limit for the API routes (Better Auth's limiter only covers /api/auth/*).
@@ -100,17 +100,35 @@ export async function createApp(db: Db, options: AppOptions = {}) {
     await next()
   }
 
+  /** Signed in on the phone: watch tokens may only sync. */
+  const requirePhone = (c: Context<Env>, next: Next) =>
+    requireUser(c, async () => {
+      if (c.get('client') === WATCH_CLIENT) throw new HTTPException(403, { message: 'Not allowed for a watch' })
+      await next()
+    })
+
   app.post('/api/sync', bodyLimit({ maxSize: 1024 * 1024, onError: tooLarge }), requireUser, async (c) => {
     const body = await c.req.json().catch(() => undefined)
     const parsed = syncRequestSchema.safeParse(body)
     if (!parsed.success) return c.json({ error: 'Invalid sync request', issues: parsed.error.issues.slice(0, 10) }, 400)
+    let result
     try {
-      return c.json(sync(db, c.get('userId'), parsed.data))
+      result = sync(db, c.get('userId'), parsed.data)
     } catch (error) {
       if (error instanceof EntryLimitError) return c.json({ error: error.message }, 413)
       throw error
     }
+    try {
+      announceActivity(db, push, c.get('userId'), result.activity)
+    } catch (error) {
+      console.error('friend push failed', error) // never fails the sync
+    }
+    return c.json(result.response)
   })
+
+  app.use('/api/friends/*', bodyLimit({ maxSize: 16 * 1024, onError: tooLarge }))
+  app.use('/api/push/*', bodyLimit({ maxSize: 16 * 1024, onError: tooLarge }))
+  friendRoutes(app, db, push, requirePhone)
 
   app.get('/api/me', requireUser, async (c) => {
     const user = db.prepare('SELECT id, email, name FROM "user" WHERE id = ?').get(c.get('userId'))

@@ -1,6 +1,7 @@
 import { serve } from '@hono/node-server'
 import { createApp } from './app.ts'
 import { openDb, purgeExpired } from './db.ts'
+import { pushSenderFromEnv } from './push.ts'
 
 const env = process.env
 const port = Number(env.PORT ?? 8787)
@@ -15,6 +16,7 @@ const app = await createApp(db, {
   baseURL: publicUrl,
   origins: env.TRUSTED_ORIGINS?.split(',').map((o) => o.trim()).filter(Boolean),
   trustProxy: env.TRUST_PROXY === 'true',
+  push: pushSenderFromEnv(env.FIREBASE_SERVICE_ACCOUNT),
 })
 
 purgeExpired(db)

@@ -1,12 +1,15 @@
 import * as z from 'zod'
-import { DRINK_IDS, type DrinkEntry, type Settings, type SyncResponse } from '../../shared/types.ts'
+import { PATH_DAYS } from '../../shared/rewards.ts'
+import { DRINK_IDS, type DrinkEntry, type FriendStatus, type Settings, type SyncResponse } from '../../shared/types.ts'
 import { transaction, type Db } from './db.ts'
+import { giftTotals } from './friends.ts'
 
 /** ISO 8601 with offset, normalised to UTC "YYYY-MM-DDTHH:mm:ss.sssZ" so stored strings compare correctly. */
 const isoDate = z.iso.datetime({ offset: true }).transform((value) => new Date(value).toISOString())
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
 const drink = z.enum(DRINK_IDS)
 const id = z.string().min(1).max(64)
+const dayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 
 const entrySchema = z.object({
   id,
@@ -38,6 +41,18 @@ const settingsSchema = z.object({
   cups: z.array(z.object({ id, name: z.string().max(40), drink, amountMl: z.number().int().positive().max(5000) })).max(20),
   weightKg: z.number().positive().max(500).nullish(),
   activity: z.enum(['low', 'medium', 'high']).optional(),
+  friendAlerts: z.boolean().optional(),
+  updatedAt: isoDate,
+})
+
+const statusSchema = z.object({
+  dayKey,
+  todayMl: z.number().int().min(0).max(1_000_000),
+  goalMl: z.number().int().positive().max(20000),
+  weekKey: dayKey,
+  weekWalked: z.number().min(0).max(PATH_DAYS),
+  streakDays: z.number().int().min(0).max(100_000),
+  coins: z.number().int().min(-1_000_000).max(1_000_000),
   updatedAt: isoDate,
 })
 
@@ -45,6 +60,7 @@ export const syncRequestSchema = z.object({
   cursor: z.number().int().min(0),
   entries: z.array(entrySchema).max(1000),
   settings: settingsSchema.nullish(),
+  status: statusSchema.nullish(),
 })
 
 export type ValidSyncRequest = z.infer<typeof syncRequestSchema>
@@ -56,9 +72,19 @@ export const MAX_ENTRIES_PER_USER = 100_000
 
 export class EntryLimitError extends Error {}
 
-/** Stores pushed rows that are newer than the server copy, then returns everything of this user changed since the cursor. */
-export function sync(db: Db, userId: string, req: ValidSyncRequest): SyncResponse {
+/** Drinks logged this long ago or less count as "just drank" for friends. */
+const FRESH_DRINK_MS = 3 * 3600_000
+
+/** What a sync did that friends may hear about: the newest fresh drink and the day the goal was just reached. */
+export type SyncActivity = { drinkMl: number | null; goalDay: string | null }
+
+/**
+ * Stores pushed rows that are newer than the server copy, then returns everything of this user changed since the cursor.
+ * Also stores the friend status and reports new activity for friend pushes.
+ */
+export function sync(db: Db, userId: string, req: ValidSyncRequest): { response: SyncResponse; activity: SyncActivity } {
   return transaction(db, () => {
+    const activity: SyncActivity = { drinkMl: null, goalDay: null }
     if (req.entries.length > 0 || req.settings) {
       const { value: version } = db
         .prepare(`
@@ -73,7 +99,12 @@ export function sync(db: Db, userId: string, req: ValidSyncRequest): SyncRespons
           drink = excluded.drink, amount_ml = excluded.amount_ml, logged_at = excluded.logged_at,
           updated_at = excluded.updated_at, deleted_at = excluded.deleted_at, version = excluded.version
         WHERE excluded.updated_at > entries.updated_at`)
+      const exists = db.prepare('SELECT 1 FROM entries WHERE user_id = ? AND id = ?')
+      const freshSince = new Date(Date.now() - FRESH_DRINK_MS).toISOString()
+      let newest: (typeof req.entries)[number] | null = null
       for (const e of req.entries) {
+        const fresh = !e.deletedAt && e.loggedAt >= freshSince && (!newest || e.loggedAt > newest.loggedAt)
+        if (fresh && !exists.get(userId, e.id)) newest = e
         upsertEntry.run(userId, e.id, e.drink, e.amountMl, e.loggedAt, e.updatedAt, e.deletedAt ?? null, version)
       }
       if (req.entries.length > 0) {
@@ -86,7 +117,9 @@ export function sync(db: Db, userId: string, req: ValidSyncRequest): SyncRespons
           ON CONFLICT (user_id) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at, version = excluded.version
           WHERE excluded.updated_at > settings.updated_at`).run(userId, JSON.stringify(req.settings), req.settings.updatedAt, version)
       }
+      activity.drinkMl = newest?.amountMl ?? null
     }
+    if (req.status) activity.goalDay = storeStatus(db, userId, req.status)
 
     const { value: cursor } = db
       .prepare('SELECT coalesce((SELECT value FROM user_version WHERE user_id = ?), (SELECT value FROM sync_version WHERE id = 1)) AS value')
@@ -98,7 +131,7 @@ export function sync(db: Db, userId: string, req: ValidSyncRequest): SyncRespons
       .all(userId, since) as EntryRow[]
     const settingsRow = db.prepare('SELECT json FROM settings WHERE user_id = ? AND version > ?').get(userId, since) as { json: string } | undefined
 
-    return {
+    const response: SyncResponse = {
       cursor,
       entries: rows.map((r) => ({
         id: r.id,
@@ -109,13 +142,35 @@ export function sync(db: Db, userId: string, req: ValidSyncRequest): SyncRespons
         deletedAt: r.deleted_at,
       })),
       settings: settingsRow ? (JSON.parse(settingsRow.json) as Settings) : null,
+      gifts: giftTotals(db, userId),
     }
+    return { response, activity }
   })
 }
 
-/** Removes all sync data of a user (account deletion). */
+/** Keeps the newer status. Returns its dayKey when this status just reached the goal (below it or unknown before that day). */
+function storeStatus(db: Db, userId: string, status: FriendStatus): string | null {
+  const row = db.prepare('SELECT json FROM friend_status WHERE user_id = ?').get(userId) as { json: string } | undefined
+  const { changes } = db
+    .prepare(`
+      INSERT INTO friend_status (user_id, json, updated_at) VALUES (?, ?, ?)
+      ON CONFLICT (user_id) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at
+      WHERE excluded.updated_at > friend_status.updated_at`)
+    .run(userId, JSON.stringify(status), status.updatedAt)
+  if (!changes || status.todayMl < status.goalMl) return null
+  const previous = row && (JSON.parse(row.json) as FriendStatus)
+  return previous?.dayKey === status.dayKey && previous.todayMl >= previous.goalMl ? null : status.dayKey
+}
+
+/** Removes all data of a user (account deletion): sync rows, friends, gifts and push data in both directions. */
 export function deleteUserData(db: Db, userId: string) {
-  db.prepare('DELETE FROM entries WHERE user_id = ?').run(userId)
-  db.prepare('DELETE FROM settings WHERE user_id = ?').run(userId)
-  db.prepare('DELETE FROM user_version WHERE user_id = ?').run(userId)
+  transaction(db, () => {
+    for (const table of ['entries', 'settings', 'user_version', 'friend_status', 'push_tokens']) {
+      db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId)
+    }
+    db.prepare('DELETE FROM friends WHERE user_id = ?1 OR friend_id = ?1').run(userId)
+    for (const table of ['friend_requests', 'gifts', 'push_log']) {
+      db.prepare(`DELETE FROM ${table} WHERE from_id = ?1 OR to_id = ?1`).run(userId)
+    }
+  })
 }

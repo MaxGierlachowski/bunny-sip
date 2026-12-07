@@ -1,4 +1,5 @@
 import { BlockList, isIP } from 'node:net'
+import type { Context } from 'hono'
 
 const PRIVATE = new BlockList()
 for (const [net, prefix] of [['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16], ['127.0.0.0', 8]] as const) PRIVATE.addSubnet(net, prefix, 'ipv4')
@@ -54,4 +55,10 @@ export class Limiter {
   reset(key: string) {
     this.hits.delete(key)
   }
+}
+
+/** 429 with the seconds to wait in X-Retry-After. */
+export function tooMany(c: Context, seconds: number) {
+  c.header('X-Retry-After', String(seconds))
+  return c.json({ error: 'Too many requests', code: 'TOO_MANY_REQUESTS' }, 429)
 }
