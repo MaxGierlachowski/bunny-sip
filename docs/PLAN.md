@@ -67,6 +67,18 @@ it gets sleepy or thirsty at worst. No ads, no paywall in v1.
    - Optional account (email + password). On sign up all local data is uploaded, nothing is lost.
    - Sync is pull/push with a server cursor, last write wins per entry by `updatedAt`, deletions are tombstones.
      Runs on app start, on foreground, after a log (debounced) and on "Sync now".
+8. **Friends** (signed in only)
+   - Find others by their exact e-mail address (no prefix search, rate limited) and connect by request; both sides must agree.
+   - Friends tab: requests, a ranking for today and for the week, friend cards with bunny, name, coins and streak.
+     A friend's sheet: send coins (from the own balance), nudge ("time for a sip", at most once an hour), remove.
+   - Today screen: a small "friends today" row with each friend's bunny and today's progress.
+   - Friends see a status the phone computes and sends with every sync (`FriendStatus`: today's ml and goal, the week's path,
+     streak, coins). Never entries, never e-mail addresses.
+   - Coins stay derived from the history; gifts are a server ledger and the sync answer carries the totals, so
+     balance = earned - spent + received - sent.
+   - Push via Firebase Cloud Messaging (Android channel "friends"): requests, accepted, gifts and nudges right away;
+     a friend's drink at most once per friend every two hours; a friend's daily goal once a day. Drinks and goals can be
+     turned off in Settings (`friendAlerts`).
 
 ### 2.2 Wear OS app (`wear/`, standalone Kotlin + Compose for Wear OS)
 
@@ -80,7 +92,8 @@ it gets sleepy or thirsty at worst. No ads, no paywall in v1.
 ### 2.3 Later (not in v1, the architecture leaves room)
 
 Apple Watch (SwiftUI via `@bacons/apple-targets`, needs a macOS runner), home screen widgets (`expo-widgets`),
-Health Connect / HealthKit write, weather and workout adaptive goals, family burrows, more bunny friends.
+Health Connect / HealthKit write, weather and workout adaptive goals, family burrows, more bunny friends,
+friend challenges and push on iOS (APNs) and the watch.
 
 ## 3. Design system
 
@@ -167,11 +180,13 @@ wear/                    Wear OS app (Gradle, Kotlin, Compose for Wear OS, Tiles
   (a monotonically increasing server version), including tombstones. One round trip, idempotent, safe to retry.
 - Auth via `Authorization: Bearer <token>` (Better Auth bearer plugin). Phone stores the token in `expo-secure-store`.
 - Watch pairing via Better Auth device authorization (RFC 8628): watch requests a code, phone approves it while signed in.
+- The phone adds `status` (FriendStatus) to every sync request; the answer adds `gifts` (coins received and sent).
+  Friends endpoints live under `/api/friends`, push tokens under `/api/push/token` (server/README.md).
 
 ### 4.3 Deployment (Dokploy)
 
 `docker-compose.yml` at the repo root: one service, volume `bunny-data` for SQLite, health check `/api/health`.
-Env: `PUBLIC_URL`, `BETTER_AUTH_SECRET`. The app reads the API URL from `EXPO_PUBLIC_API_URL` (set in CI from the repository variable `API_URL`). The server address can also be changed in the app's account screen, so the APK works with any Dokploy deployment. Without a server the app works fully offline.
+Env: `PUBLIC_URL`, `BETTER_AUTH_SECRET`, `FIREBASE_SERVICE_ACCOUNT` (service account JSON for push; push is off without it). The app reads the API URL from `EXPO_PUBLIC_API_URL` (set in CI from the repository variable `API_URL`). The server address can also be changed in the app's account screen, so the APK works with any Dokploy deployment. Without a server the app works fully offline.
 
 ## 5. Quality gates
 

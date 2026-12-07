@@ -56,6 +56,8 @@ export type Settings = {
   cups: Cup[]
   weightKg?: number | null
   activity?: 'low' | 'medium' | 'high'
+  /** Push notifications when friends drink or reach their goal; on when missing. */
+  friendAlerts?: boolean
   updatedAt: string
 }
 
@@ -65,6 +67,8 @@ export type SyncRequest = {
   cursor: number
   entries: DrinkEntry[]
   settings?: Settings | null
+  /** Today's numbers for friends, sent by the phone on every sync. */
+  status?: FriendStatus | null
 }
 
 /** POST /api/sync answer: everything changed on the server since the request cursor, including the pushed rows. */
@@ -72,7 +76,69 @@ export type SyncResponse = {
   cursor: number
   entries: DrinkEntry[]
   settings: Settings | null
+  /** Coins received from and sent to friends, all time. */
+  gifts?: GiftTotals
 }
+
+/** What friends see of a user. Computed on the phone (it knows the local day) and stored by the server. */
+export type FriendStatus = {
+  /** Local day of todayMl (Settings.dayStart applied). */
+  dayKey: string
+  todayMl: number
+  goalMl: number
+  /** Monday of the current week and the daily goals walked on its path, 0..PATH_DAYS. */
+  weekKey: string
+  weekWalked: number
+  streakDays: number
+  /** Coins earned from the history minus coins spent in the shop, gifts not included. */
+  coins: number
+  updatedAt: string
+}
+
+export type GiftTotals = { received: number; sent: number }
+
+/** A user as other users see them. */
+export type PublicProfile = {
+  id: string
+  /** Account name. */
+  name: string
+  bunnyName: string
+  fur: string | null
+  outfit: string | null
+}
+
+export type Friend = PublicProfile & {
+  /** Null until the friend's phone has synced once with this version. */
+  status: FriendStatus | null
+  /** Coins to spend: status.coins plus gifts received minus gifts sent. */
+  balance: number
+}
+
+export type FriendRequest = PublicProfile & { createdAt: string }
+
+export type Gift = { id: string; fromId: string; toId: string; amount: number; createdAt: string }
+
+/** GET /api/friends */
+export type FriendsResponse = {
+  friends: Friend[]
+  /** Requests to this user, newest first. */
+  incoming: FriendRequest[]
+  /** Requests this user sent that are still open. */
+  outgoing: FriendRequest[]
+  /** The latest 20 gifts this user sent or received, newest first. */
+  gifts: Gift[]
+}
+
+export type FriendRelation = 'none' | 'self' | 'friends' | 'outgoing' | 'incoming'
+
+/** POST /api/friends/search: exact e-mail match only, so addresses cannot be guessed by prefix. */
+export type FriendSearchResponse = { user: PublicProfile | null; relation: FriendRelation }
+
+/** Coins one gift may carry. */
+export const MAX_GIFT = 1000
+
+/** Push notification kinds; the payload carries `kind` and the friend's `friendId`. */
+export type PushKind = 'request' | 'accepted' | 'drink' | 'goal' | 'gift' | 'nudge'
 
 /** UI languages with translated copy in the shared package. */
 export type Lang = 'de' | 'en'

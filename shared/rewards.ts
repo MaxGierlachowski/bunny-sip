@@ -2,9 +2,9 @@
  * The weekly path and its coins. Every week the bunny walks a trail as long as six daily goals; each day adds
  * at most one daily goal, so a missed day can be made up but the week cannot be done in two days.
  * Coins are never stored: they are derived from the history, so phone and watch always agree.
- * Purchases live in Settings.wardrobe and sync with the settings.
+ * Purchases live in Settings.wardrobe and sync with the settings. Gifts between friends are kept by the server.
  */
-import type { DrinkEntry, Settings } from './types.ts'
+import type { DrinkEntry, GiftTotals, Settings } from './types.ts'
 import { addDays, weekday } from './day.ts'
 import { totalsByDay } from './stats.ts'
 
@@ -112,8 +112,8 @@ export function weekPath(entries: DrinkEntry[], settings: Settings, todayKey: st
   }
 }
 
-/** Coins earned over the whole history, coins spent on the wardrobe and the epic outfits won. */
-export function rewards(entries: DrinkEntry[], settings: Settings): Rewards {
+/** Coins earned over the whole history, coins spent on the wardrobe, gifts from and to friends, and the epic outfits won. */
+export function rewards(entries: DrinkEntry[], settings: Settings, gifts: GiftTotals = { received: 0, sent: 0 }): Rewards {
   const weeks = new Map<string, number[]>()
   for (const [key, ml] of totalsByDay(entries, settings.dayStart)) {
     const monday = addDays(key, -weekday(key))
@@ -127,7 +127,8 @@ export function rewards(entries: DrinkEntry[], settings: Settings): Rewards {
     if (walked >= PATH_DAYS) completedWeeks++
   }
   const spent = (settings.wardrobe ?? []).reduce((sum, id) => sum + (shopItem(id)?.price ?? 0), 0)
-  return { earned, spent, balance: Math.max(0, earned - spent), completedWeeks, epics: EPIC_OUTFITS.slice(0, completedWeeks) }
+  const balance = Math.max(0, earned - spent + gifts.received - gifts.sent)
+  return { earned, spent, balance, completedWeeks, epics: EPIC_OUTFITS.slice(0, completedWeeks) }
 }
 
 /** Whether an item can be bought now: not owned yet and affordable. */
