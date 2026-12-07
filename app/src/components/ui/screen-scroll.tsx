@@ -2,6 +2,9 @@ import { ScrollView, View, type ScrollViewProps } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { EdgeFade } from './edge-fade'
 
+/** Gap under the status bar; the fade fills exactly this gap, so it only touches content that was scrolled up. */
+const GAP = 16
+
 type Props = ScrollViewProps & { contentContainerClassName?: string }
 
 /**
@@ -16,9 +19,9 @@ export function ScreenScroll({ contentContainerStyle, ...props }: Props) {
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         {...props}
-        contentContainerStyle={[{ paddingTop: insets.top + 12, paddingBottom: 32 }, contentContainerStyle]}
+        contentContainerStyle={[{ paddingTop: insets.top + GAP, paddingBottom: 32 }, contentContainerStyle]}
       />
-      <EdgeFade solid={insets.top} />
+      <EdgeFade solid={insets.top} fade={GAP} />
     </View>
   )
 }

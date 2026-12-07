@@ -4,7 +4,8 @@
  */
 import { PATH_DAYS } from '@shared/index.ts'
 
-export const PATH_TOP = 56
+// Room above the start for the bunny (about 90 dp tall with its ears), below the header.
+export const PATH_TOP = 104
 export const PATH_LENGTH = 900
 export const PATH_BOTTOM = 230
 export const PATH_HEIGHT = PATH_TOP + PATH_LENGTH + PATH_BOTTOM

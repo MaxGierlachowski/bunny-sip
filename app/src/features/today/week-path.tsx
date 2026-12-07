@@ -86,10 +86,10 @@ export function WeekPathMap({ path, rewards, totalMl, goalMl, units, name, outfi
               ) : null,
             )}
             <Chest width={width} path={path} rewards={rewards} remaining={volumeLabel(remainingMl, units)} />
-            <PathBunny width={width} progress={path.progress} outfit={outfit} fur={fur} />
           </>
         )}
-        <EdgeFade fade={PATH_TOP + 8} />
+        <EdgeFade fade={24} />
+        {width > 0 && <PathBunny width={width} progress={path.progress} outfit={outfit} fur={fur} />}
       </View>
     </View>
   )

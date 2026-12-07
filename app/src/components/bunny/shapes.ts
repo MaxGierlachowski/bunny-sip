@@ -62,8 +62,9 @@ export function moodExtras(mood: Mood): Extra[] {
     return [z(1010, 470, 44), z(1090, 360, 56), z(1170, 230, 68)]
   }
   if (mood === 'thirsty') {
-    const drop = 'M1030 500C1030 500 985 560 985 590C985 615 1005 630 1030 630C1055 630 1075 615 1075 590C1075 560 1030 500 1030 500Z'
-    return [{ x: 1030, y: 570, shapes: [{ d: drop, fill: '#9AD8FF', stroke: INK, width: 10 }, { d: ellipse(1012, 588, 9, 15), fill: '#FFFFFF' }] }]
+    // A small sweat drop on the right temple.
+    const drop = 'M885 592C885 592 853 634 853 654C853 672 867 684 885 684C903 684 917 672 917 654C917 634 885 592 885 592Z'
+    return [{ x: 885, y: 640, shapes: [{ d: drop, fill: '#9AD8FF', stroke: INK, width: 7 }, { d: ellipse(874, 653, 6, 11), fill: '#FFFFFF' }] }]
   }
   if (mood === 'celebrating') return EXTRA_SPARKLES.map(([x, y, s, fill]) => ({ x, y, shapes: [{ d: sparkle(x, y, s), fill }] }))
   return []

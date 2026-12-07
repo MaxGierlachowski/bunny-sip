@@ -103,7 +103,8 @@ export function DrinkForm({ entry, day }: Props) {
         <SheetHeader title={title} description={entry || backfill ? longDate(keyDate(targetDay)) : undefined} />
         <Button variant="ghost" size="icon" icon={X} accessibilityLabel={t('Schließen', 'Close')} onPress={close} className="absolute top-3 right-3" />
       </View>
-      <ScrollView className="flex-1" contentContainerClassName="gap-7 px-5 pb-6" keyboardShouldPersistTaps="handled">
+      {/* nestedScrollEnabled lets the Android sheet scroll its content first and only close from the top. */}
+      <ScrollView className="flex-1" contentContainerClassName="gap-7 px-5 pb-6" keyboardShouldPersistTaps="handled" nestedScrollEnabled>
         <Section title={t('Getränk', 'Drink')}>
           <View accessibilityRole="radiogroup" accessibilityLabel={t('Getränk', 'Drink')} className="-m-1 flex-row flex-wrap">
             {DRINK_LIST.map((d) => (

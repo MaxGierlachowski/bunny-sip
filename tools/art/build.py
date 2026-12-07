@@ -2,7 +2,7 @@
 Run after batch.py and moods.py: python3 build.py"""
 import os
 import sys
-from PIL import Image
+from PIL import Image, ImageChops, ImageOps
 from furs import FURS, recolor
 from moods import EYES, faces, region
 from place import CANVAS, OFFSET, OUTFITS, on_canvas, sticker
@@ -56,17 +56,40 @@ def build():
     for name in SCENES:
         save(Image.open(f'raw/scene-{name}.png').convert('RGB'), f'{ASSETS}/scenes/{SCENE_IDS.get(name, name)}.webp', (768, 1152), 80)
     write_index(furs, moods)
-    wear_icon()
+    icons()
     write_wear_index(furs, moods)
 
 
-def wear_icon():
-    """Launcher foreground: the painted head and ears inside the adaptive icon's safe circle (66 of 108 dp)."""
-    head = Image.open('raw/bunny-master.png').convert('RGBA').crop((40, 0, 984, 965))
-    head = head.resize((round(head.width * 236 / head.height), 236), Image.LANCZOS)
-    icon = Image.new('RGBA', (432, 432))
-    icon.alpha_composite(head, ((432 - head.width) // 2, 104))
-    save(icon, f'{WEAR}/res/drawable-nodpi/ic_launcher_art.webp', quality=90)
+def fit(img: Image.Image, height: int) -> Image.Image:
+    return img.resize((round(img.width * height / img.height), height), Image.LANCZOS)
+
+
+def peeking(size: int, height: int, bottom: int, background=None) -> Image.Image:
+    """The painted head and ears rising from `bottom`, as if the bunny peeks into the icon."""
+    head = fit(Image.open('raw/bunny-master.png').convert('RGBA').crop((40, 0, 984, 965)), height)
+    out = Image.open(background).convert('RGBA').resize((size, size)) if background else Image.new('RGBA', (size, size))
+    out.alpha_composite(head, ((size - head.width) // 2, bottom - height))
+    return out
+
+
+def icons():
+    """Launcher icons for phone and watch plus the splash bunny. Launchers show the middle 72 of the adaptive icon's 108 dp."""
+    images = os.path.join(ROOT, 'assets', 'images')
+    foreground = peeking(432, 270, bottom=372)
+    save(foreground, f'{WEAR}/res/drawable-nodpi/ic_launcher_art.webp', quality=90)
+    foreground.save(f'{images}/android-icon-foreground.png')
+    ink = ImageOps.grayscale(foreground.convert('RGB')).point(lambda v: max(0, min(255, (170 - v) * 4)))
+    monochrome = Image.new('RGBA', foreground.size, 'white')
+    monochrome.putalpha(ImageChops.multiply(ink, foreground.getchannel('A')))
+    monochrome.save(f'{images}/android-icon-monochrome.png')
+    icon = peeking(1024, 860, bottom=1024, background=f'{images}/android-icon-background.png')
+    icon.convert('RGB').save(f'{images}/icon.png', optimize=True)
+    icon.resize((48, 48), Image.LANCZOS).save(f'{images}/favicon.png')
+    bunny = Image.open('raw/bunny-master.png').convert('RGBA')
+    bunny = fit(bunny.crop(bunny.getbbox()), 1000)
+    splash = Image.new('RGBA', (1024, 1024))
+    splash.alpha_composite(bunny, ((1024 - bunny.width) // 2, 12))
+    splash.resize((640, 640), Image.LANCZOS).save(f'{images}/splash-icon.png', optimize=True)
 
 
 def write_wear_index(furs, moods):
@@ -132,7 +155,9 @@ def write_index(furs, moods):
 
 if __name__ == '__main__':
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    if 'index' in sys.argv:
+    if 'icons' in sys.argv:
+        icons()
+    elif 'index' in sys.argv:
         write_index({'snow': None, **FURS}, ['happy', 'sleepy', 'thirsty', 'celebrating'])
     else:
         build()
