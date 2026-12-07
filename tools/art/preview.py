@@ -1,20 +1,19 @@
-"""Contact sheet of the bunny wearing every outfit: python3 preview.py out.png"""
+"""Contact sheet of every dressed outfit, alternating on a caramel thirsty and a snow happy bunny: python3 preview.py out.png"""
+import os
 import sys
 from PIL import Image
-from place import OUTFITS, on_canvas, sticker
+from dress import OUTFITS, overlay
+from furs import FURS, recolor
+from moods import faces
+from place import on_canvas
 
-base = on_canvas(Image.open('raw/bunny-master.png').convert('RGBA'))
-tiles = []
-for name, spec in OUTFITS.items():
-    try:
-        s = sticker(f'raw/outfit-{name}.png', spec)
-    except FileNotFoundError:
-        continue
-    tile = Image.new('RGBA', base.size, (205, 232, 255, 255))
-    for layer in ([s, base] if spec[4] == 'back' else [base, s]):
-        tile.alpha_composite(layer)
-    tiles.append(tile.resize((256, 320)))
-sheet = Image.new('RGBA', (256 * 5, 320 * ((len(tiles) + 4) // 5)), 'white')
-for i, t in enumerate(tiles):
-    sheet.alpha_composite(t, (i % 5 * 256, i // 5 * 320))
+face = faces()
+bunnies = [on_canvas(recolor(face['thirsty'], *FURS['caramel'])), on_canvas(face['happy'])]
+ids = [k for k in OUTFITS if os.path.exists(f'raw/dress-{k}.png')]
+sheet = Image.new('RGB', (256 * 5, 320 * ((len(ids) + 4) // 5)), 'white')
+for i, name in enumerate(ids):
+    tile = Image.new('RGBA', bunnies[0].size, ('#CFE8FF', '#2A2233')[i % 2])
+    tile.alpha_composite(bunnies[i % 2])
+    tile.alpha_composite(overlay(name))
+    sheet.paste(tile.convert('RGB').resize((256, 320)), (i % 5 * 256, i // 5 * 320))
 sheet.save(sys.argv[1])

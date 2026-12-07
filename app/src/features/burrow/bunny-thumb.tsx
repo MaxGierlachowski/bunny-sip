@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
-import { ART_CANVAS, BACK_OUTFITS, bunnyArt, outfitArt } from '@/components/bunny/art'
+import { ART_CANVAS, bunnyArt, outfitArt } from '@/components/bunny/art'
 import { furOf, isOutfit } from '@/components/bunny/shapes'
 
 /** A still, cheap bunny for grids and the path: the painted art without any animation. */
@@ -14,9 +14,8 @@ export function BunnyThumb({ outfit, fur, size = 72 }: { outfit: string | null; 
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
     >
-      {worn && BACK_OUTFITS.includes(worn) && layer(outfitArt[worn])}
       {layer(bunnyArt[furOf(fur)].happy)}
-      {worn && !BACK_OUTFITS.includes(worn) && layer(outfitArt[worn])}
+      {worn && layer(outfitArt[worn])}
     </View>
   )
 }

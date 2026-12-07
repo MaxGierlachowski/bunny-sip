@@ -16,7 +16,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import Svg, { Path } from 'react-native-svg'
 import { spring } from '@/theme/motion'
-import { ART_CANVAS, BACK_OUTFITS, bunnyArt, outfitArt } from './art'
+import { ART_CANVAS, bunnyArt, outfitArt } from './art'
 import { EPIC_OUTFITS, EPIC_SPARKLES, furOf, INK, isOutfit, moodExtras, type Extra, type Mood, type Shape } from './shapes'
 
 export type { Fur, Mood, Outfit } from './shapes'
@@ -103,10 +103,9 @@ export function Bunny({ mood, outfit, fur, size = 160, hopKey = 0, shadow = true
       )}
       <Animated.View style={[StyleSheet.absoluteFill, hopStyle, { transformOrigin: FEET }]}>
         <Animated.View style={[StyleSheet.absoluteFill, breathStyle, { transformOrigin: FEET }]}>
-          {worn && BACK_OUTFITS.includes(worn) && <Picture source={outfitArt[worn]} />}
           <Picture source={art[mood]} transition={220} />
           {(mood === 'happy' || mood === 'thirsty') && <Blink source={art.blink} enabled={!still} />}
-          {worn && !BACK_OUTFITS.includes(worn) && <Picture source={outfitArt[worn]} />}
+          {worn && <Picture source={outfitArt[worn]} />}
           {moodExtras(mood).map((extra, i) => (
             <FloatingExtra key={`${mood}${i}`} extra={extra} index={i} mood={mood} still={still} />
           ))}

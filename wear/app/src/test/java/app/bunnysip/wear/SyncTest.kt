@@ -82,6 +82,5 @@ class PaintedArtTest {
         }
         assertEquals(setOf("snow", "caramel", "cloud", "cocoa"), bunnyArt.keys)
         assertEquals(19, outfitArt.size)
-        assertTrue(backOutfits.all { it in outfitArt })
     }
 }

@@ -3,12 +3,11 @@ import concurrent.futures as cf
 import os
 import sys
 from openai import generate
-from prompts import COMPANIONS, ITEM, ITEMS, SCENE, SCENES, SPRITES, STYLE
+from prompts import COMPANIONS, ITEM, SCENE, SCENES, SPRITES, STYLE
 
 MODEL = 'gpt-image-2.6-sunburst'
 out = sys.argv[1] if len(sys.argv) > 1 else 'raw'
-jobs = [(f'outfit-{k}', v + ITEM, '1024x1024', 'transparent') for k, v in ITEMS.items()]
-jobs += [(f'companion-{k}', v + ITEM.replace(', no character', ''), '1024x1024', 'transparent') for k, v in COMPANIONS.items()]
+jobs = [(f'companion-{k}', v + ITEM.replace(', no character', ''), '1024x1024', 'transparent') for k, v in COMPANIONS.items()]
 jobs += [(f'sprite-{k}', v + ITEM, '1024x1024', 'transparent') for k, v in SPRITES.items()]
 jobs += [(f'scene-{k}', v + SCENE, '1024x1536', 'opaque') for k, v in SCENES.items()]
 

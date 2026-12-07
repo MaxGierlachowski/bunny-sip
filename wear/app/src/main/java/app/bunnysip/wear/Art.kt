@@ -76,10 +76,9 @@ fun PaintedBunny(mood: Mood, outfit: String?, fur: String?, modifier: Modifier =
         }
     }
     Box(modifier) {
-        if (worn != null && outfit in backOutfits) Layer(worn)
         Layer(art.getValue(mood))
         if (blinking && canBlink) Layer(blinkArt[fur] ?: blinkArt.getValue("snow"))
-        if (worn != null && outfit !in backOutfits) Layer(worn)
+        if (worn != null) Layer(worn)
     }
 }
 
