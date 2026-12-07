@@ -34,9 +34,6 @@ export const outfitArt: Record<string, number> = {
   wings: require('../../../assets/art/outfits/wings.webp'),
 }
 
-/** Outfits drawn behind the bunny. */
-export const BACK_OUTFITS = ['cape', 'wings']
-
 export const companionArt: Record<string, number> = {
   bird: require('../../../assets/art/companions/bird.webp'),
   butterfly: require('../../../assets/art/companions/butterfly.webp'),

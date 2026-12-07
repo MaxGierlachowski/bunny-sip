@@ -37,6 +37,3 @@ val outfitArt: Map<String, Int> = mapOf(
     "astronaut" to R.drawable.outfit_astronaut,
     "wings" to R.drawable.outfit_wings,
 )
-
-/** Outfits drawn behind the bunny. */
-val backOutfits = setOf("cape", "wings")
