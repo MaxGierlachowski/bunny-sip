@@ -3,6 +3,7 @@ import { Pressable, View, type LayoutChangeEvent } from 'react-native'
 import Svg, { G, Line, Path, Rect } from 'react-native-svg'
 import { Text } from '@/components/ui/text'
 import { haptic } from '@/lib/haptics'
+import { t } from '@/lib/lang'
 import { cn } from '@/lib/utils'
 import { useThemeColors } from '@/theme/colors'
 
@@ -35,7 +36,7 @@ type Props = {
  * today is highlighted in pink with a bold label. Axis text is hidden from screen readers; the chart is
  * summarised in one label and every bar is its own button when `onPressDay` is set.
  */
-export function WeekBars({ days, goal, format = String, height = 160, onPressDay, accessibilityLabel = 'This week', className }: Props) {
+export function WeekBars({ days, goal, format = String, height = 160, onPressDay, accessibilityLabel = t('Diese Woche', 'This week'), className }: Props) {
   const colors = useThemeColors()
   const [width, setWidth] = useState(0)
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width))
@@ -47,7 +48,8 @@ export function WeekBars({ days, goal, format = String, height = 160, onPressDay
   const barW = Math.min(30, slot * 0.56)
   const goalY = height - scale(goal)
   const hits = days.filter((d) => d.value >= goal).length
-  const summary = `${accessibilityLabel}: goal reached on ${hits} of ${days.length} days. ${days
+  const reached = t(', Ziel erreicht', ', goal reached')
+  const summary = `${accessibilityLabel}: ${t(`Ziel an ${hits} von ${days.length} Tagen erreicht`, `goal reached on ${hits} of ${days.length} days`)}. ${days
     .map((d) => `${d.spokenLabel ?? d.label} ${format(d.value)}`)
     .join(', ')}`
 
@@ -76,7 +78,7 @@ export function WeekBars({ days, goal, format = String, height = 160, onPressDay
                 <Pressable
                   key={i}
                   accessibilityRole="button"
-                  accessibilityLabel={`${d.spokenLabel ?? d.label}, ${format(d.value)}${d.value >= goal ? ', goal reached' : ''}`}
+                  accessibilityLabel={`${d.spokenLabel ?? d.label}, ${format(d.value)}${d.value >= goal ? reached : ''}`}
                   onPress={() => {
                     haptic.select()
                     onPressDay(i)

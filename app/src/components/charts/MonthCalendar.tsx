@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { Text } from '@/components/ui/text'
 import { haptic } from '@/lib/haptics'
+import { t } from '@/lib/lang'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -70,7 +71,7 @@ function Day({ date, goal, today, locale, onPress }: { date: Date; goal: boolean
   const key = dayKey(date)
   const isToday = key === today
   const future = !!today && key > today
-  const spoken = `${date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}${goal ? ', goal reached' : ''}${isToday ? ', today' : ''}`
+  const spoken = `${date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}${goal ? t(', Ziel erreicht', ', goal reached') : ''}${isToday ? t(', heute', ', today') : ''}`
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : 'text'}

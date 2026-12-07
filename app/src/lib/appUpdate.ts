@@ -26,7 +26,8 @@ export async function findUpdate(): Promise<AppRelease | null> {
   const res = await fetch(`${RELEASES}/latest`, { method: 'HEAD' })
   if (!res.ok) throw new Error(`GitHub answered ${res.status}`)
   const tag = res.url.split('/tag/')[1]
-  if (!tag || !isNewer(tag)) return null
+  // Releases are numbered (001, 002, ...); anything else never ends up in a download URL.
+  if (!tag || !/^\d+$/.test(tag) || !isNewer(tag)) return null
   return { tag, apkUrl: `${RELEASES}/download/${tag}/BunnySip-${tag}.apk` }
 }
 

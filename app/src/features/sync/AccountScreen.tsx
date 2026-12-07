@@ -26,6 +26,11 @@ type Errors = Partial<Record<'name' | 'email' | 'password' | 'form', string>>
 /** Friendly text for a failed request. */
 export function errorText(e: unknown): string {
   if (!(e instanceof ApiError)) return t('Etwas ist schiefgelaufen. Versuch es nochmal.', 'Something went wrong. Please try again.')
+  if (e.code === 'INSECURE_URL')
+    return t(
+      'Die Server-Adresse muss mit https:// beginnen. Prüfe sie unter „Erweitert“.',
+      'The server address has to start with https://. Check it under Advanced.',
+    )
   switch (e.kind) {
     case 'offline':
       return t('Keine Verbindung zum Server. Prüfe die Adresse unter „Erweitert“ oder versuch es später.', "Can't reach the server. Check the address under Advanced or try again later.")

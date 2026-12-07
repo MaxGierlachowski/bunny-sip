@@ -67,7 +67,10 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
+    "e2e": "node e2e/flows.mjs",
+    "e2e:build": "EXPO_PUBLIC_API_URL=${API_URL:-http://127.0.0.1:8787} expo export --platform web",
     "e2e:sync": "node e2e/sync.mjs",
+    "e2e:screens": "node e2e/screens.mjs",
     "export:web": "expo export --platform web",
     "setup-skia-web": "setup-skia-web public",
     "postinstall": "setup-skia-web public"

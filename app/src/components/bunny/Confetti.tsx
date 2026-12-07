@@ -75,7 +75,7 @@ function ConfettiPiece({ piece, progress, width, height }: { piece: Piece; progr
     }
   })
   return (
-    <Animated.View style={[styles.piece, { width: piece.size, height: piece.size }, style]}>
+    <Animated.View testID="confetti-piece" style={[styles.piece, { width: piece.size, height: piece.size }, style]}>
       <Svg width="100%" height="100%" viewBox="0 0 24 24">
         {piece.kind === 'heart' ? (
           <Path d="M12 21C12 21 3 15.2 3 9.2C3 6.3 5.2 4 8 4C9.8 4 11.2 5 12 6.4C12.8 5 14.2 4 16 4C18.8 4 21 6.3 21 9.2C21 15.2 12 21 12 21Z" fill={piece.color} stroke={INK} strokeWidth={1.6} strokeLinejoin="round" />
