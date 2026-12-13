@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datenschutz · Privacy – Bunny Sip</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <style>
+    :root { --bg:#fff8f1; --fg:#3b2f3a; --muted:#75646f; --line:#f1e4da; --card:#fff; --accent:#f06e97; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#17141f; --fg:#f5eef2; --muted:#b9aab4; --line:#2e2838; --card:#211c2b; --accent:#ff8fb1; } }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width:46rem; margin:0 auto; padding:2rem 1.25rem 4rem; }
+    h1 { font-size:1.9rem; line-height:1.2; margin:.5rem 0; }
+    h2 { font-size:1.2rem; margin:2rem 0 .4rem; padding-top:.6rem; border-top:1px solid var(--line); }
+    a { color:var(--accent); }
+    .muted { color:var(--muted); }
+    .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem 1.25rem; margin:1rem 0; }
+    nav { display:flex; gap:1rem; font-size:.95rem; }
+    hr { border:0; border-top:2px solid var(--line); margin:3rem 0; }
+  </style>
+</head>
+<body>
+<main>
+  <nav><a href="./">Bunny Sip</a><a href="delete-account.html">Konto löschen · Delete account</a><a href="#en">English</a></nav>
+
+  <h1>Datenschutzerklärung</h1>
+  <p class="muted">Bunny Sip für Android, Wear OS und Web. Stand: 13. Dezember 2026.</p>
+
+  <div class="box">
+    <strong>Kurz gesagt</strong>
+    <ul>
+      <li>Bunny Sip funktioniert ohne Konto. Deine Getränke und Einstellungen bleiben dann nur auf deinem Gerät.</li>
+      <li>Ein Konto ist optional und nur für Sync zwischen Geräten, die Uhr und Freunde nötig.</li>
+      <li>Keine Werbung, keine Analyse, kein Tracking, kein Verkauf von Daten.</li>
+    </ul>
+  </div>
+
+  <h2>1. Verantwortlicher</h2>
+  <p>Maximilian Gierlachowski (Privatperson, Open Source Projekt)<br>E-Mail: <a href="mailto:play-store@alias.mxgi.io">play-store@alias.mxgi.io</a></p>
+
+  <h2>2. Daten auf deinem Gerät</h2>
+  <p>Getränke (Art, Menge, Uhrzeit), dein Tagesziel, Erinnerungen, das Outfit deines Hasen und deine Einstellungen speichert die App in ihrem privaten Speicher auf deinem Gerät. Im Onboarding kannst du freiwillig Gewicht und Aktivität angeben, um ein Tagesziel vorzuschlagen; auch diese Angaben bleiben ohne Konto auf dem Gerät. Wenn du die App deinstallierst oder ihre Daten löschst, ist alles weg. Die App erstellt keine Android Sicherung dieser Daten.</p>
+
+  <h2>3. Optionales Konto und Sync</h2>
+  <p>Wenn du ein Konto anlegst, überträgt die App an den Bunny Sip Server, dessen Adresse du in der App einträgst:</p>
+  <ul>
+    <li>E-Mail-Adresse, Name und Passwort (das Passwort wird nur als Hash gespeichert),</li>
+    <li>deine Getränke (Art, Menge, Uhrzeit) und deine Einstellungen, einschließlich freiwilliger Angaben zu Gewicht und Aktivität,</li>
+    <li>bei Nutzung der Freunde-Funktion: Freundschaftsanfragen, deinen Tagesfortschritt und Streak, Münzen und Geschenke, die deine Freunde sehen sollen.</li>
+  </ul>
+  <p>Zweck ist allein, dir Sync, die Uhr und die Freunde-Funktion bereitzustellen (Art. 6 Abs. 1 lit. b DSGVO). Die Übertragung ist mit HTTPS verschlüsselt; Release-Versionen der App verbinden sich nur über HTTPS. Der Server ist Open Source und kann selbst betrieben werden. Die Daten werden gespeichert, bis du dein Konto löschst.</p>
+
+  <h2>4. Push-Benachrichtigungen</h2>
+  <p>Erinnerungen sind lokale Benachrichtigungen und verlassen dein Gerät nicht. Für Benachrichtigungen von Freunden (zum Beispiel ein Geschenk) registriert sich die App, wenn du angemeldet bist und Benachrichtigungen erlaubst, bei Firebase Cloud Messaging von Google und sendet das dabei erzeugte Gerätetoken an den Server. Google verarbeitet dabei Daten nach seiner eigenen <a href="https://policies.google.com/privacy">Datenschutzerklärung</a>. Analyse, Crashlytics oder Werbung von Firebase werden nicht verwendet.</p>
+
+  <h2>5. Keine Weitergabe</h2>
+  <p>Daten werden nicht verkauft und nicht für Werbung genutzt. Außer an den Server, den du einträgst, und an Google für Push (siehe oben) werden keine Daten übermittelt. Beim Download aus Google Play verarbeitet Google Daten nach eigenen Regeln; der Entwickler erhält davon nur anonyme Statistiken.</p>
+
+  <h2>6. Löschen</h2>
+  <p>Du kannst dein Konto in der App unter <em>Einstellungen → Konto → Konto löschen</em> löschen. Dabei werden Konto, Getränke, Einstellungen, Freundschaften, Geschenke und Push-Token sofort vom Server entfernt; die Daten auf deinem Gerät bleiben, bis du die App deinstallierst. Ohne App geht es über <a href="delete-account.html">diese Seite</a>.</p>
+
+  <h2>7. Deine Rechte</h2>
+  <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Beschwerde bei einer Datenschutzaufsichtsbehörde. Schreib dazu an die oben genannte E-Mail-Adresse.</p>
+
+  <h2>8. Kinder</h2>
+  <p>Bunny Sip richtet sich nicht an Kinder unter 13 Jahren.</p>
+
+  <h2>9. Änderungen</h2>
+  <p>Wenn sich die App ändert, passe ich diese Erklärung an. Es gilt die hier veröffentlichte Fassung.</p>
+
+  <hr>
+
+  <h1 id="en">Privacy policy</h1>
+  <p class="muted">Bunny Sip for Android, Wear OS and web. Last updated: 13 December 2026.</p>
+
+  <div class="box">
+    <strong>In short</strong>
+    <ul>
+      <li>Bunny Sip works without an account. Your drinks and settings then stay on your device only.</li>
+      <li>An account is optional and only needed for sync between devices, the watch and friends.</li>
+      <li>No ads, no analytics, no tracking, no selling of data.</li>
+    </ul>
+  </div>
+
+  <h2>1. Controller</h2>
+  <p>Maximilian Gierlachowski (private individual, open source project)<br>E-mail: <a href="mailto:play-store@alias.mxgi.io">play-store@alias.mxgi.io</a></p>
+
+  <h2>2. Data on your device</h2>
+  <p>Drinks (type, amount, time), your daily goal, reminders, your bunny's outfit and your settings are stored in the app's private storage on your device. During onboarding you may enter your weight and activity level to get a suggested daily goal; without an account these stay on the device too. Uninstalling the app or clearing its data removes everything. The app does not create Android backups of this data.</p>
+
+  <h2>3. Optional account and sync</h2>
+  <p>If you create an account, the app sends the following to the Bunny Sip server whose address you enter in the app:</p>
+  <ul>
+    <li>e-mail address, name and password (the password is stored only as a hash),</li>
+    <li>your drinks (type, amount, time) and your settings, including optional weight and activity,</li>
+    <li>if you use friends: friend requests, your daily progress and streak, coins and gifts meant for your friends.</li>
+  </ul>
+  <p>This is used only to provide sync, the watch and friends (Art. 6(1)(b) GDPR). Transfers are encrypted with HTTPS; release builds of the app only connect over HTTPS. The server is open source and can be self-hosted. Data is kept until you delete your account.</p>
+
+  <h2>4. Push notifications</h2>
+  <p>Reminders are local notifications and never leave your device. For notifications from friends (for example a gift), the app registers with Google's Firebase Cloud Messaging when you are signed in and allow notifications, and sends the resulting device token to the server. Google processes data under its own <a href="https://policies.google.com/privacy">privacy policy</a>. Firebase Analytics, Crashlytics and advertising are not used.</p>
+
+  <h2>5. No sharing</h2>
+  <p>Data is not sold and not used for advertising. Apart from the server you enter and Google for push (see above), no data is transferred. When you download from Google Play, Google processes data under its own terms; the developer only receives anonymous statistics.</p>
+
+  <h2>6. Deletion</h2>
+  <p>Delete your account in the app under <em>Settings → Account → Delete account</em>. This immediately removes your account, drinks, settings, friendships, gifts and push tokens from the server; data on your device stays until you uninstall the app. Without the app, use <a href="delete-account.html">this page</a>.</p>
+
+  <h2>7. Your rights</h2>
+  <p>You have the right to access, rectification, erasure, restriction, data portability and objection, and to lodge a complaint with a data protection authority. Write to the e-mail address above.</p>
+
+  <h2>8. Children</h2>
+  <p>Bunny Sip is not directed at children under 13.</p>
+
+  <h2>9. Changes</h2>
+  <p>When the app changes, this policy is updated. The version published here applies.</p>
+</main>
+</body>
+</html>
