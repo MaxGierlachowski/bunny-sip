@@ -3,6 +3,7 @@ import { PATH_DAYS } from '../../shared/rewards.ts'
 import { COLOR_THEMES, DRINK_IDS, type DrinkEntry, type FriendStatus, type Settings, type SyncResponse } from '../../shared/types.ts'
 import { transaction, type Db } from './db.ts'
 import { giftTotals } from './friends.ts'
+import { storeState } from './store.ts'
 
 /** ISO 8601 with offset, normalised to UTC "YYYY-MM-DDTHH:mm:ss.sssZ" so stored strings compare correctly. */
 const isoDate = z.iso.datetime({ offset: true }).transform((value) => new Date(value).toISOString())
@@ -148,6 +149,7 @@ export function sync(db: Db, userId: string, req: ValidSyncRequest): { response:
       })),
       settings: settingsRow ? (JSON.parse(settingsRow.json) as Settings) : null,
       gifts: giftTotals(db, userId),
+      store: storeState(db, userId),
     }
     return { response, activity }
   })
@@ -167,10 +169,10 @@ function storeStatus(db: Db, userId: string, status: FriendStatus): string | nul
   return previous?.dayKey === status.dayKey && previous.todayMl >= previous.goalMl ? null : status.dayKey
 }
 
-/** Removes all data of a user (account deletion): sync rows, friends, gifts and push data in both directions. */
+/** Removes all data of a user (account deletion): sync rows, store rows, friends, gifts and push data in both directions. */
 export function deleteUserData(db: Db, userId: string) {
   transaction(db, () => {
-    for (const table of ['entries', 'settings', 'user_version', 'friend_status', 'push_tokens']) {
+    for (const table of ['entries', 'settings', 'user_version', 'friend_status', 'push_tokens', 'store_events', 'plus_status', 'store_purchases', 'plus_coins', 'box_opens']) {
       db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId)
     }
     db.prepare('DELETE FROM friends WHERE user_id = ?1 OR friend_id = ?1').run(userId)

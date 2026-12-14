@@ -17,6 +17,7 @@ const app = await createApp(db, {
   origins: env.TRUSTED_ORIGINS?.split(',').map((o) => o.trim()).filter(Boolean),
   trustProxy: env.TRUST_PROXY === 'true',
   push: pushSenderFromEnv(env.FIREBASE_SERVICE_ACCOUNT),
+  store: { webhookSecret: env.REVENUECAT_WEBHOOK_SECRET || undefined, apiKey: env.REVENUECAT_API_KEY || undefined },
 })
 
 purgeExpired(db)

@@ -102,6 +102,52 @@ export function openDb(dataDir = process.env.DATA_DIR ?? './data') {
     );
     CREATE INDEX IF NOT EXISTS push_log_pair ON push_log (from_id, to_id, kind, key, sent_at);
     CREATE INDEX IF NOT EXISTS push_log_to ON push_log (to_id);
+
+    -- Store (server/src/store.ts). Every RevenueCat webhook event once; user_id is null for unknown (anonymous) app user ids.
+    CREATE TABLE IF NOT EXISTS store_events (
+      id TEXT PRIMARY KEY,
+      type TEXT NOT NULL,
+      user_id TEXT,
+      json TEXT NOT NULL,
+      received_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS store_events_user ON store_events (user_id);
+    -- updated: event time in ms, older events do not overwrite newer ones.
+    CREATE TABLE IF NOT EXISTS plus_status (
+      user_id TEXT PRIMARY KEY,
+      active INTEGER NOT NULL,
+      until TEXT,
+      plan TEXT,
+      trial INTEGER NOT NULL,
+      updated INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS store_purchases (
+      transaction_id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      product TEXT NOT NULL,
+      coins INTEGER NOT NULL,
+      boxes INTEGER NOT NULL,
+      sandbox INTEGER NOT NULL,
+      refunded INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS store_purchases_user ON store_purchases (user_id);
+    -- Monthly Plus coins, one row per calendar month (UTC "YYYY-MM").
+    CREATE TABLE IF NOT EXISTS plus_coins (
+      user_id TEXT NOT NULL,
+      month TEXT NOT NULL,
+      coins INTEGER NOT NULL,
+      PRIMARY KEY (user_id, month)
+    );
+    CREATE TABLE IF NOT EXISTS box_opens (
+      user_id TEXT NOT NULL,
+      source TEXT NOT NULL,
+      item TEXT,
+      rarity TEXT NOT NULL,
+      coins INTEGER NOT NULL,
+      opened_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, source)
+    );
   `)
   return db
 }
