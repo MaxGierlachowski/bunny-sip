@@ -31,4 +31,14 @@ SCENES = {
     'forest': 'A cozy enchanted forest clearing: soft green trees and ferns at the sides, mushrooms, dappled warm light, mossy ground.',
     'snow': 'A gentle snowy winter landscape: pale sky, snow covered hills and small pine trees at the sides, smooth snow ground.',
     'night': 'A dreamy night sky over a quiet hill: deep blue and violet sky with many little stars, a big soft crescent moon, dark blue grass.',
+    'christmas': 'A cozy Christmas winter evening: soft snowy hills, a small decorated fir tree with warm fairy lights and red baubles at one side, '
+    'little snow covered pines and a tiny glowing cottage far away, gentle falling snow, pastel blue and lilac dusk sky.',
+}
+
+# Shop items.
+ITEMS = {
+    'mystery-box': 'A cute pastel lilac gift box with a big glossy golden ribbon bow, a soft white question mark on the front and a few golden sparkles around it.',
+    'coins-small': 'A small neat stack of five shiny golden coins, each with a tiny carrot embossed on it.',
+    'coins-medium': 'A soft pink drawstring pouch overflowing with shiny golden coins, each with a tiny carrot embossed on it.',
+    'coins-large': 'A small open wooden treasure chest full to the brim with shiny golden coins, each with a tiny carrot embossed on it, golden sparkles.',
 }

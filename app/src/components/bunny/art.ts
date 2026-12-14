@@ -32,6 +32,12 @@ export const outfitArt: Record<string, number> = {
   wizard: require('../../../assets/art/outfits/wizard.webp'),
   astronaut: require('../../../assets/art/outfits/astronaut.webp'),
   wings: require('../../../assets/art/outfits/wings.webp'),
+  'santa-hat': require('../../../assets/art/outfits/santa-hat.webp'),
+  antlers: require('../../../assets/art/outfits/antlers.webp'),
+  'star-crown': require('../../../assets/art/outfits/star-crown.webp'),
+  dragon: require('../../../assets/art/outfits/dragon.webp'),
+  'rainbow-wings': require('../../../assets/art/outfits/rainbow-wings.webp'),
+  'moon-cape': require('../../../assets/art/outfits/moon-cape.webp'),
 }
 
 export const companionArt: Record<string, number> = {
@@ -55,4 +61,27 @@ export const sceneArt: Record<string, number> = {
   forest: require('../../../assets/art/scenes/forest.webp'),
   winter: require('../../../assets/art/scenes/winter.webp'),
   night: require('../../../assets/art/scenes/night.webp'),
+  christmas: require('../../../assets/art/scenes/christmas.webp'),
+}
+
+/** Drink buddies: the whole animal on the bunny canvas, shown instead of the bunny. */
+export const buddyArt: Record<'cat' | 'llama' | 'shiba', number> = {
+  cat: require('../../../assets/art/buddies/cat.webp'),
+  llama: require('../../../assets/art/buddies/llama.webp'),
+  shiba: require('../../../assets/art/buddies/shiba.webp'),
+}
+
+/** Emote poses per fur, whole bunny images on the bunny canvas. */
+export const emoteArt = {
+  snow: { wink: require('../../../assets/art/bunny/snow-wink.webp'), love: require('../../../assets/art/bunny/snow-love.webp'), wave: require('../../../assets/art/bunny/snow-wave.webp') },
+  caramel: { wink: require('../../../assets/art/bunny/caramel-wink.webp'), love: require('../../../assets/art/bunny/caramel-love.webp'), wave: require('../../../assets/art/bunny/caramel-wave.webp') },
+  cloud: { wink: require('../../../assets/art/bunny/cloud-wink.webp'), love: require('../../../assets/art/bunny/cloud-love.webp'), wave: require('../../../assets/art/bunny/cloud-wave.webp') },
+  cocoa: { wink: require('../../../assets/art/bunny/cocoa-wink.webp'), love: require('../../../assets/art/bunny/cocoa-love.webp'), wave: require('../../../assets/art/bunny/cocoa-wave.webp') },
+}
+
+export const itemArt: Record<string, number> = {
+  'mystery-box': require('../../../assets/art/items/mystery-box.webp'),
+  'coins-small': require('../../../assets/art/items/coins-small.webp'),
+  'coins-medium': require('../../../assets/art/items/coins-medium.webp'),
+  'coins-large': require('../../../assets/art/items/coins-large.webp'),
 }

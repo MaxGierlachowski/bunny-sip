@@ -36,4 +36,10 @@ val outfitArt: Map<String, Int> = mapOf(
     "wizard" to R.drawable.outfit_wizard,
     "astronaut" to R.drawable.outfit_astronaut,
     "wings" to R.drawable.outfit_wings,
+    "santa-hat" to R.drawable.outfit_santa_hat,
+    "antlers" to R.drawable.outfit_antlers,
+    "star-crown" to R.drawable.outfit_star_crown,
+    "dragon" to R.drawable.outfit_dragon,
+    "rainbow-wings" to R.drawable.outfit_rainbow_wings,
+    "moon-cape" to R.drawable.outfit_moon_cape,
 )

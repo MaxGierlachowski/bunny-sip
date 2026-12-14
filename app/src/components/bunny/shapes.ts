@@ -28,11 +28,29 @@ export const OUTFITS = [
   'wizard',
   'astronaut',
   'wings',
+  'santa-hat',
+  'antlers',
+  'star-crown',
+  'dragon',
+  'rainbow-wings',
+  'moon-cape',
 ] as const
 export type Outfit = (typeof OUTFITS)[number]
 
 /** Outfits unlocked by a weekly goal; they bring their own twinkling sparkles. */
 export const EPIC_OUTFITS = ['unicorn', 'wizard', 'astronaut', 'wings'] as const satisfies readonly Outfit[]
+/** Bunny Sip Plus outfits, a rarity above epic. */
+export const LEGENDARY_OUTFITS = ['star-crown', 'dragon', 'rainbow-wings', 'moon-cape'] as const satisfies readonly Outfit[]
+/** Seasonal outfits for the Christmas event. */
+export const CHRISTMAS_OUTFITS = ['santa-hat', 'antlers'] as const satisfies readonly Outfit[]
+
+/** Drink buddies: an animal shown instead of the bunny. */
+export const BUDDIES = ['cat', 'llama', 'shiba'] as const
+export type Buddy = (typeof BUDDIES)[number]
+
+/** Emote poses the bunny can strike for a moment. */
+export const EMOTES = ['wink', 'love', 'wave'] as const
+export type Emote = (typeof EMOTES)[number]
 
 export const FURS = ['snow', 'caramel', 'cloud', 'cocoa'] as const
 export type Fur = (typeof FURS)[number]
