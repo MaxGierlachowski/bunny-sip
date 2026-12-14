@@ -1,9 +1,10 @@
 """Turns the raw paintings into the app's WebP assets and writes app/src/components/bunny/art.ts.
 Run after batch.py, moods.py and dress.py: python3 build.py
-python3 build.py index only rewrites art.ts and PaintedArt.kt, python3 build.py icons only the launcher and splash icons."""
+python3 build.py index only rewrites art.ts and PaintedArt.kt, python3 build.py icons only the launcher and splash icons,
+python3 build.py widgets only the home screen widget bunny and the widget picker previews."""
 import os
 import sys
-from PIL import Image, ImageChops, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 from furs import FURS, recolor
 from moods import EYES, faces, region
 from dress import BUDDIES, EMOTES, OUTFITS, overlay, to_canvas
@@ -67,6 +68,7 @@ def build():
         save(fit(Image.open(f'raw/item-{name}.png').convert('RGBA'), 512), f'{ASSETS}/items/{name}.webp')
     write_index(furs, moods)
     icons()
+    widgets()
     write_wear_index(furs, moods)
 
 
@@ -95,6 +97,47 @@ def icons():
     splash = Image.new('RGBA', (1024, 1024))
     splash.alpha_composite(bunny, ((1024 - bunny.width) // 2, 12))
     splash.resize((640, 640), Image.LANCZOS).save(f'{images}/splash-icon.png', optimize=True)
+
+
+def widget_head() -> Image.Image:
+    """The head and ears of the built snow bunny, cut along the chin with an outline, for the Android widgets."""
+    bunny = Image.open(f'{ASSETS}/bunny/snow-happy.webp').convert('RGBA')
+    chin = (132, 262, 488, 512)
+    mask = Image.new('L', bunny.size)
+    ImageDraw.Draw(mask).rectangle((0, 0, bunny.width, 395), fill=255)
+    ImageDraw.Draw(mask).ellipse(chin, fill=255)
+    head = Image.new('RGBA', bunny.size)
+    head.paste(bunny, mask=mask)
+    ImageDraw.Draw(head).arc(chin, 8, 172, fill=(110, 80, 88, 255), width=5)
+    return fit(head, 192)
+
+
+def widgets():
+    """Bunny head for the home screen widgets and the widget picker previews (2x the Doop HomeWidget, no text to translate)."""
+    out = os.path.join(ROOT, 'assets', 'widgets')
+    os.makedirs(out, exist_ok=True)
+    head = widget_head()
+    head.save(f'{out}/bunny-head.png', optimize=True)
+    fonts = os.path.join(ROOT, 'node_modules', '@expo-google-fonts')
+    display = ImageFont.truetype(f'{fonts}/fredoka/600SemiBold/Fredoka_600SemiBold.ttf', 48)
+    label = ImageFont.truetype(f'{fonts}/nunito/800ExtraBold/Nunito_800ExtraBold.ttf', 26)
+    for name, width in (('small', 340), ('quick', 728)):
+        card = Image.new('RGBA', (width, 340))
+        draw = ImageDraw.Draw(card)
+        draw.rounded_rectangle((0, 0, width - 1, 339), 56, fill='#FFFFFF')
+        draw.rounded_rectangle((0, 0, 339, 339), 56, fill='#FFE4EC', corners=(True, name == 'small', name == 'small', True))
+        draw.text((32, 40), '1050 ml', font=display, fill='#2E86DE')
+        draw.text((32, 100), '/ 2000 ml', font=label, fill='#75646F')
+        draw.rounded_rectangle((32, 292, 200, 307), 8, fill='#F8EDE6')
+        draw.rounded_rectangle((32, 292, 120, 307), 8, fill='#5AB4F5')
+        card.alpha_composite(head.resize((132, 129), Image.LANCZOS), (196, 196))
+        if name == 'quick':
+            for i, (ml, tint) in enumerate((('250', '#D6EEFB'), ('300', '#F0E4CE'), ('500', '#D6EEFB'))):
+                x = 340 + 388 * (2 * i + 1) // 6
+                draw.ellipse((x - 44, 110, x + 44, 198), fill=tint)
+                draw.polygon(((x - 18, 132), (x + 18, 132), (x + 13, 178), (x - 13, 178)), outline='#3B2F3A', width=4)
+                draw.text((x, 236), ml, font=label, fill='#3B2F3A', anchor='mm')
+        card.save(f'{out}/{name}-preview.png', optimize=True)
 
 
 def write_wear_index(furs, moods):
@@ -162,6 +205,8 @@ if __name__ == '__main__':
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     if 'icons' in sys.argv:
         icons()
+    elif 'widgets' in sys.argv:
+        widgets()
     elif 'index' in sys.argv:
         furs, moods = {'snow': None, **FURS}, ['happy', 'sleepy', 'thirsty', 'celebrating']
         write_index(furs, moods)
