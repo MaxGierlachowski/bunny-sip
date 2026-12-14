@@ -18,6 +18,7 @@ import { PlayNote } from './paywall'
 import { PlusButton } from './plus-button'
 import { RarityPill } from './rarity'
 import type { PlusPlacement } from './state'
+import { awaitPlus } from './store-api'
 
 const ICONS: Partial<Record<PlusPlacement, LucideIcon>> = { widget: GlassWater, bonus: MapIcon, challenges: Trophy }
 
@@ -72,6 +73,7 @@ export function PlusSheet({ placement, item, onClose, onAllPlans }: { placement:
       if (await purchases.buy(yearly)) {
         haptic.success()
         toast(t('Willkommen bei Plus!', 'Welcome to Plus!'), { id: `plus-${placement}` })
+        void awaitPlus()
         close()
       }
     } catch {
@@ -82,7 +84,7 @@ export function PlusSheet({ placement, item, onClose, onAllPlans }: { placement:
   }
 
   return (
-    <Sheet open onOpenChange={(open) => !open && onClose()} title={title(placement, item)} closeLabel={t('Schließen', 'Close')}
+    <Sheet open onOpenChange={(open) => !open && onClose()} title={title(placement, item)} closeLabel={t('Schließen', 'Close')} closeButton
       footer={(close) => (
         <View className="items-center gap-1.5">
           {canBuy ? (

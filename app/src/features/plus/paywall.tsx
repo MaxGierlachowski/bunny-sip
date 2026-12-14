@@ -19,7 +19,7 @@ import { PlanOption } from './plan-picker'
 import { PlusBadge } from './plus-badge'
 import { PlusButton } from './plus-button'
 import type { PlusPlacement } from './state'
-import { hasOfficialAccount, refreshStore } from './store-api'
+import { awaitPlus, hasOfficialAccount, refreshStore } from './store-api'
 import { TrialTimeline } from './trial-timeline'
 
 type Props = { placement: PlusPlacement; step?: 1 | 2; onClose: () => void }
@@ -112,6 +112,7 @@ function Plans({ placement, onClose }: { placement: PlusPlacement; onClose: () =
       if (await purchases.buy(selected)) {
         haptic.success()
         toast(t('Willkommen bei Plus!', 'Welcome to Plus!'), { id: `plus-${placement}` })
+        void awaitPlus()
         onClose()
       }
     } catch {

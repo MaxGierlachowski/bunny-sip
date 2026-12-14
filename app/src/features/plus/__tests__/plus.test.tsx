@@ -5,10 +5,15 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { PlusSection } from '@/features/settings/PlusSection'
 import { useAuth } from '@/lib/auth'
 import { useApp } from '@/store'
+import { ApiError } from '@/lib/api'
+import { toast } from '@/lib/toast'
+import { router } from 'expo-router'
+import { BoxScreen } from '../box-screen'
 import { Paywall } from '../paywall'
 import { startPurchases } from '../service'
 import { ShopScreen } from '../shop-screen'
 import { isPlusActive, openPlus, usePlusStore } from '../state'
+import { openBox } from '../store-api'
 import { WeeklyUpsell } from '../upsell-card'
 
 let mockAvailable = true
@@ -21,6 +26,7 @@ jest.mock('expo-sqlite/kv-store', () => ({
 }))
 jest.mock('expo-secure-store', () => ({ getItem: () => null, setItem: () => undefined }))
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), navigate: jest.fn(), canGoBack: () => true }, useLocalSearchParams: () => ({}) }))
+jest.mock('../store-api', () => ({ ...jest.requireActual('../store-api'), openBox: jest.fn() }))
 jest.mock('../state', () => ({ ...jest.requireActual('../state'), openPlus: jest.fn() }))
 jest.mock('@/lib/toast', () => ({ toast: Object.assign(jest.fn(), { error: jest.fn(), dismiss: jest.fn() }) }))
 
@@ -169,4 +175,19 @@ test('the weekly upsell shows after a success once a week, stays for the day and
   usePlusStore.setState({ upsell: null, device: { active: true, until: null, plan: 'monthly', trial: false } })
   await card('2026-12-28', true, '2027-W01')
   expect(screen.queryByText(/wants to wink at you/)).toBeNull()
+})
+
+test('boxes the server refuses get a friendly message; Plus boxes lead to Plus', async () => {
+  useApp.setState({ store: { plus: NO_PLUS, coins: 0, boxesBought: 1, opened: [], items: [] } })
+  jest.mocked(openBox).mockRejectedValueOnce(new ApiError('validation', 409, 'No closed box with this source', 'NO_BOX'))
+  let view = await withInsets(<BoxScreen />)
+  await waitFor(() => expect(toast.error).toHaveBeenCalledWith('This box is already open or has expired.'))
+  await view.unmount()
+
+  useApp.setState({ store: null, settings: { ...useApp.getState().settings, bonus: { '2026-12-14': 1 } } })
+  jest.mocked(openBox).mockRejectedValueOnce(new ApiError('validation', 403, 'Plus is needed for this box', 'PLUS_REQUIRED'))
+  view = await withInsets(<BoxScreen />)
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith({ pathname: '/plus', params: { placement: 'bonus' } }))
+  expect(toast).toHaveBeenCalledWith('This box opens with Plus.')
+  await view.unmount()
 })

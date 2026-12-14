@@ -18,18 +18,22 @@ export async function refreshStore(): Promise<StoreState> {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/**
- * After a pack purchase: RevenueCat tells the server by webhook, usually within seconds. Polls the store until the
- * coins or bought boxes change; null when nothing arrived yet (the next sync brings it).
- */
-export async function awaitCredit(before: StoreState | null, tries = 6, every = 1500): Promise<StoreState | null> {
+/** Refreshes the store until `done` holds; null when it did not within `tries` (the next sync brings it). */
+async function awaitStore(done: (store: StoreState) => boolean, tries = 6, every = 1500): Promise<StoreState | null> {
   for (let i = 0; i < tries; i++) {
     await sleep(every)
     const next = await refreshStore().catch(() => null)
-    if (next && (next.coins !== (before?.coins ?? 0) || next.boxesBought !== (before?.boxesBought ?? 0))) return next
+    if (next && done(next)) return next
   }
   return null
 }
+
+/** After a pack purchase: RevenueCat tells the server by webhook, usually within seconds. Waits for new coins or boxes. */
+export const awaitCredit = (before: StoreState | null) =>
+  awaitStore((next) => next.coins !== (before?.coins ?? 0) || next.boxesBought !== (before?.boxesBought ?? 0))
+
+/** After a Plus purchase: waits until the server knows too (bonus boxes, Plus coins, other devices). */
+export const awaitPlus = () => (hasOfficialAccount() ? awaitStore((next) => next.plus.active) : Promise.resolve(null))
 
 /** Opens a closed box on the server (it rolls), then keeps the new store state. */
 export async function openBox(source: string): Promise<BoxResult> {

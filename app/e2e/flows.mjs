@@ -1,8 +1,9 @@
 // End to end flows of the web build against the real API (Node 24 + Playwright, no test runner).
-// 1. Server:  cd server && DATA_DIR=/tmp/bunny-qa PORT=8787 node src/index.ts
+// 1. Server:  cd server && DATA_DIR=/tmp/bunny-qa PORT=8787 REVENUECAT_WEBHOOK_SECRET=test node src/index.ts
 // 2. Build:   EXPO_PUBLIC_API_URL=http://127.0.0.1:8787 npx expo export -p web       (from app/)
 // 3. Run:     NODE_PATH=$(npm root -g) node e2e/flows.mjs                             (or: npm run e2e)
-// Env: API_URL (default http://127.0.0.1:8787, must match the build), DIST (default dist/), OUT (failure screenshots).
+// Env: API_URL (default http://127.0.0.1:8787, must match the build), DIST (default dist/), OUT (failure screenshots),
+// WEBHOOK_SECRET (default test, the server's REVENUECAT_WEBHOOK_SECRET; flow 19 credits store purchases through it).
 // The page is served from an origin the server allows (http://127.0.0.1:4173, else http://localhost:8081).
 // Every flow fails on console errors or warnings and on uncaught page errors.
 import assert from 'node:assert/strict'
@@ -22,6 +23,7 @@ const DIST = resolve(process.env.DIST ?? join(here, '../dist'))
 const API = (process.env.API_URL ?? 'http://127.0.0.1:8787').replace(/\/$/, '')
 const OUT = resolve(process.env.OUT ?? join(tmpdir(), 'bunny-sip-e2e'))
 const PASSWORD = 'carrots-123'
+const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET ?? 'test'
 const EMAIL = `flows-${Date.now()}@example.com`
 // Chromium's GPU driver chatter from the Skia (WebGL) glass in headless mode, not from the app.
 const IGNORED = [/GL Driver Message/, /GPU stall due to ReadPixels/]
@@ -74,6 +76,24 @@ async function call(path, { method = 'GET', body, token } = {}) {
   })
   const text = await res.text()
   return { status: res.status, data: text ? JSON.parse(text) : null }
+}
+
+/** A store purchase as RevenueCat reports it to the server (NON_RENEWING_PURCHASE of a coin or box pack). */
+async function credit(userId, product) {
+  const id = `e2e-${product}-${Date.now()}`
+  const res = await fetch(`${API}/api/store/revenuecat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: WEBHOOK_SECRET },
+    body: JSON.stringify({ api_version: '1.0', event: { id, type: 'NON_RENEWING_PURCHASE', app_user_id: userId, product_id: product, transaction_id: id, event_timestamp_ms: Date.now() } }),
+  })
+  assert.equal(res.status, 200, `webhook ${res.status}: start the server with REVENUECAT_WEBHOOK_SECRET=${WEBHOOK_SECRET}`)
+}
+
+/** Monday of this week (UTC), the bonus box key. */
+function weekKey() {
+  const d = new Date()
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7))
+  return d.toISOString().slice(0, 10)
 }
 
 /** Everything the account holds on the server. */
@@ -613,6 +633,59 @@ try {
     await plus.getByRole('button', { name: /^Manage subscription/ }).waitFor()
     assert.equal(await button(plus, 'See Plus').count(), 0)
     await plus.context().close()
+  })
+
+  await flow('19 shop: sign up loads the store, bought boxes open, the prize goes on, refused boxes explain why', () => [], async () => {
+    const shop = await newDevice(browser, 'shop')
+    await onboard(shop, origin, 'Juniper', 0)
+    await openSettingsRow(shop, /^Account, /)
+    await shop.getByLabel('Email').fill(`shop-${EMAIL}`)
+    await shop.getByLabel('Password').fill(PASSWORD)
+    const storeRead = shop.waitForRequest((r) => r.url() === `${API}/api/store` && r.method() === 'GET')
+    await button(shop, 'Create account').click()
+    await shop.getByText('Signed in as').waitFor()
+    await storeRead
+    const { token } = await session(shop)
+    const me = await call('/api/me', { token })
+    assert.equal(me.status, 200)
+
+    await credit(me.data.id, 'box_2')
+    await credit(me.data.id, 'coins_700')
+    await shop.goto(`${origin}/shop`)
+    await shop.getByText('2 boxes are waiting for you').waitFor()
+    await shop.getByLabel(/^7\d\d coins$/).waitFor()
+    await button(shop, 'Open').click()
+    await shop.getByText('Box 1 of 2').waitFor()
+    // Either an item (Wear it now) or coins when every item of the rarity is owned (Great).
+    await shop.getByRole('button', { name: /^(Wear it now|Open next box · 1 left)$/ }).first().waitFor()
+    const won = (await store(shop)).store
+    assert.equal(won.opened.length, 1)
+    await button(shop, 'Open next box · 1 left').click()
+    await shop.getByText('Box 2 of 2').waitFor()
+    await until(async () => (await store(shop)).store.opened.length === 2, 'second box opened')
+    const { store: after } = await store(shop)
+    const item = after.items.at(-1)
+    if (item) {
+      await button(shop, 'Wear it now').click()
+      await shop.getByRole('heading', { name: 'Wardrobe' }).waitFor()
+      const s = (await store(shop)).settings
+      assert.ok(Object.values(s).includes(item), `${item} worn: ${JSON.stringify(s)}`)
+    }
+    const server = await call('/api/store', { token })
+    assert.deepEqual(server.data.opened, ['bought:1', 'bought:2'])
+
+    // Refused: an opened box (409 NO_BOX) and a bonus box without Plus (403 PLUS_REQUIRED).
+    allowedNow = [/status of 409/, /status of 403/]
+    await shop.goto(`${origin}/box?source=bought:1`)
+    await shop.getByText('This box is already open or has expired.').waitFor()
+    const synced = await serverState(token)
+    const bonus = { ...synced.settings.bonus, [weekKey()]: 1 }
+    await call('/api/sync', { method: 'POST', body: { cursor: synced.cursor, entries: [], settings: { ...synced.settings, bonus, updatedAt: new Date().toISOString() } }, token })
+    assert.equal((await serverState(token)).settings.bonus[weekKey()], 1)
+    await shop.goto(`${origin}/box?source=bonus:${weekKey()}`)
+    await shop.getByText('This box opens with Plus.').waitFor()
+    await shop.getByText('Juniper has more to show').waitFor()
+    await shop.context().close()
   })
 
   await flow('14 large data set: 3 years of drinks render fast', () => [], async () => {

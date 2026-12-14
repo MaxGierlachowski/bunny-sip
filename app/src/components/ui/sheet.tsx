@@ -1,9 +1,11 @@
+import { X } from 'lucide-react-native'
 import { useEffect, useState, type ReactNode } from 'react'
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native'
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler'
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
+import { Icon } from './icon'
 import { Text } from './text'
 
 /** Closes the sheet with its slide out; `after` runs once it is gone. */
@@ -19,8 +21,10 @@ type Props = {
   children: Slot
   /** Sticky area under the content, e.g. the Save button. Same function form as children. */
   footer?: Slot
-  /** Spoken label of the backdrop that closes the sheet. */
+  /** Spoken label of the backdrop (and the X) that closes the sheet. */
   closeLabel?: string
+  /** Shows an X in the top right corner too. */
+  closeButton?: boolean
 }
 
 // The iOS sheet curve: quick start, long soft landing, no bounce.
@@ -33,7 +37,7 @@ const CLOSE = { duration: 240, easing: Easing.bezier(0.32, 0.72, 0, 1) }
  * native libraries. Sheets rendered only while open (`{open && <MySheet/>}`) should close through `close`
  * (function children or footer) so the slide out can play before the parent removes them.
  */
-export function Sheet({ open, onOpenChange, title, description, children, footer, closeLabel = 'Close' }: Props) {
+export function Sheet({ open, onOpenChange, title, description, children, footer, closeLabel = 'Close', closeButton }: Props) {
   const insets = useSafeAreaInsets()
   const reduceMotion = useReducedMotion()
   const window = useWindowDimensions()
@@ -118,6 +122,11 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
                 <SheetHeader title={title} description={description} />
               </View>
             </GestureDetector>
+            {closeButton && (
+              <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={() => close()} className="absolute top-3 right-2 size-12 items-center justify-center">
+                <Icon as={X} size={22} />
+              </Pressable>
+            )}
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4 px-5 pb-2" bounces={false}>
               {render(children)}
             </ScrollView>

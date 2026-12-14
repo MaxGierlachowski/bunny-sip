@@ -10,6 +10,7 @@ import { closedBoxes, shopItem, type BoxResult, type Rarity } from '@shared/inde
 import { itemArt } from '@/components/bunny/art'
 import { Button, Icon, Text } from '@/components/ui'
 import { locale } from '@/features/today/format'
+import { ApiError } from '@/lib/api'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
@@ -25,6 +26,13 @@ import { openBox } from './store-api'
 const RING: Record<Rarity, ColorName> = { normal: 'primary', epic: 'epic', legendary: 'carrot' }
 const RAY: Record<Rarity, ColorName> = { normal: 'primary', epic: 'epic', legendary: 'legendarySoft' }
 const GROUND: Record<Rarity, ColorName> = { normal: 'muted', epic: 'epicGround', legendary: 'legendaryGround' }
+
+/** A friendly line for a box the server would not open. */
+function boxError(error: unknown) {
+  if (error instanceof ApiError && error.code === 'NO_BOX') return t('Diese Box ist schon offen oder abgelaufen.', 'This box is already open or has expired.')
+  if (error instanceof ApiError && error.kind === 'rateLimited') return t('So viele Boxen! Versuch es in einer Weile noch einmal.', 'So many boxes! Please try again in a little while.')
+  return t('Die Box ließ sich gerade nicht öffnen. Versuch es gleich noch einmal.', "The box couldn't be opened right now. Please try again in a moment.")
+}
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/'))
 const nextSource = () => closedBoxes(useApp.getState().settings, useApp.getState().store)[0]
@@ -75,8 +83,13 @@ export function BoxScreen() {
       setOpened((n) => n + 1)
       setResult(next)
       haptic.success()
-    } catch {
-      toast.error(t('Die Box ließ sich gerade nicht öffnen. Versuch es gleich noch einmal.', "The box couldn't be opened right now. Please try again in a moment."))
+    } catch (error) {
+      const code = error instanceof ApiError ? error.code : undefined
+      if (code === 'PLUS_REQUIRED') {
+        toast(t('Diese Box öffnet sich mit Plus.', 'This box opens with Plus.'))
+        return router.replace({ pathname: '/plus', params: { placement: box.startsWith('challenge:') ? 'challenges' : 'bonus' } })
+      }
+      toast.error(boxError(error))
       close()
     }
   }
