@@ -2,7 +2,8 @@ import { router } from 'expo-router'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import { BUDDY_IDS, EMOTE_IDS, SHOP, type Settings } from '@shared/index.ts'
-import { PlusBadge, plusText, RarityPill } from '@/components/plus-ui'
+import { PlusBadge } from '@/features/plus/plus-badge'
+import { RarityPill } from '@/features/plus/rarity'
 import { Text } from '@/components/ui'
 import { ChallengeCard } from '@/features/challenges/challenge-card'
 import { challengeTitle, daysLeftInMonth, monthName, nextMonthKey, useChallenges } from '@/features/challenges/challenges'
@@ -50,7 +51,7 @@ export function PlusSections({ name, fur, plus, todayKey, statusOf, onBuy, onWea
     <>
       <Section
         title={t('Trinkbuddy', 'Drink buddy')}
-        badge={<PlusBadge tone={plus ? 'solid' : 'soft'} />}
+        badge={<PlusBadge className="self-center" tone={plus ? 'solid' : 'soft'} />}
         caption={plus ? t('Wer trinkt heute mit dir? Outfits passen nur dem Hasen.', 'Who drinks with you today? Outfits only fit the bunny.') : t(`${name} bleibt immer dein Hase. Mit Plus trinken auch Katze, Lama und Shiba mit.`, `${name} always stays your bunny. With Plus, cat, llama and Shiba drink along too.`)}
       >
         <OutfitGrid items={BUDDY_TILES} kind="buddy" columns={4} selected={(plus && buddy) || 'bunny'} fur={fur} statusOf={plusOnly} onSelect={(id) => onWear({ buddy: id === 'bunny' ? null : id })} />
@@ -58,23 +59,23 @@ export function PlusSections({ name, fur, plus, todayKey, statusOf, onBuy, onWea
 
       <Section
         title={t('Legendär', 'Legendary')}
-        badge={<RarityPill />}
+        badge={<RarityPill rarity="legendary" className="self-center" />}
         caption={plus ? t(`Jeden Monat ein neues Stück. Nächstes am 1. ${monthName(nextMonthKey(todayKey))}.`, `A new piece every month. Next one on ${monthName(nextMonthKey(todayKey))} 1.`) : t('Die seltenste Stufe. Mit Plus kaufst du sie mit Münzen oder gewinnst sie in Challenges.', 'The rarest tier. With Plus you buy them with coins or win them in challenges.')}
       >
         <OutfitGrid items={LEGENDARY_ITEMS} kind="outfit" selected={outfit} fur={fur} statusOf={legendaryStatus} onSelect={(id) => onWear({ outfit: id })} onBuy={onBuy} />
       </Section>
 
-      <Section title={t('Emotes', 'Emotes')} badge={<PlusBadge tone={plus ? 'solid' : 'soft'} />} caption={t(`Tippe ${name} auf Heute an.`, `Tap ${name} on Today.`)}>
+      <Section title={t('Emotes', 'Emotes')} badge={<PlusBadge className="self-center" tone={plus ? 'solid' : 'soft'} />} caption={t(`Tippe ${name} auf Heute an.`, `Tap ${name} on Today.`)}>
         <OutfitGrid items={EMOTE_TILES} kind="emote" columns={4} selected={emote} fur={fur} statusOf={plusOnly} onSelect={(id) => onEmote(id as EmoteChoice)} />
       </Section>
 
       {challenge && (
         <Section
           title="Challenges"
-          badge={<PlusBadge tone={plus ? 'solid' : 'soft'} />}
+          badge={<PlusBadge className="self-center" tone={plus ? 'solid' : 'soft'} />}
           action={
             plus && (
-              <Text accessibilityRole="link" onPress={() => router.push('/challenges')} className={`font-sans-bold text-[15px] ${plusText}`}>
+              <Text accessibilityRole="link" onPress={() => router.push('/challenges')} className={`font-sans-bold text-[15px] text-plus`}>
                 {t('Alle 3', 'All 3')}
               </Text>
             )

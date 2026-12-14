@@ -6,7 +6,8 @@ import { Pressable, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { BONUS_STATIONS, closedBoxes, PATH_DAYS, type Settings, type Units, type WeekPath } from '@shared/index.ts'
 import { itemArt } from '@/components/bunny/art'
-import { PlusBadge, plusGround, UpsellCard, usePlusColors } from '@/components/plus-ui'
+import { PlusBadge } from '@/features/plus/plus-badge'
+import { UpsellCard } from '@/features/plus/upsell-card'
 import { Icon, PressableScale, Text } from '@/components/ui'
 import { BunnyThumb } from '@/features/burrow/bunny-thumb'
 import { openPlus } from '@/features/plus/state'
@@ -67,7 +68,7 @@ export function BonusPath({ path, plus, balance, totalMl, goalMl, units, name, o
           <Text variant="headline" accessibilityRole="header" className="text-[20px] leading-[26px]">
             {t('Bonuspfad', 'Bonus trail')}
           </Text>
-          <PlusBadge />
+          <PlusBadge className="self-center" />
         </View>
         <CoinChip balance={balance} />
       </View>
@@ -113,6 +114,7 @@ export function BonusPath({ path, plus, balance, totalMl, goalMl, units, name, o
                 <UpsellCard
                   title={t('Dein Bonuspfad wartet', 'Your bonus trail is waiting')}
                   text={t('60 Münzen, ein Fun Fact und eine Mystery Box für deinen 7. Tag.', '60 coins, a fun fact and a mystery box for your 7th day.')}
+                  art={<Image source={itemArt['mystery-box']} style={{ width: 96, height: 96 }} contentFit="contain" />}
                   cta={t('7 Tage gratis testen', 'Try 7 days free')}
                   onPress={() => openPlus('bonus')}
                   onClose={() => setGate(false)}
@@ -139,7 +141,7 @@ function Walker({ width, walked, ...thumb }: { width: number; walked: number; ou
 /** The bonus trail in Plus colours, filled up to the walked share. */
 function BonusTrail({ width, walked, plus }: { width: number; walked: number; plus: boolean }) {
   const colors = useThemeColors()
-  const { ground } = usePlusColors()
+  const { plusGround: ground } = useThemeColors()
   const { d } = trail(width, 80, bonusPointAt)
   return (
     <Svg width={width} height={BONUS_HEIGHT} style={{ position: 'absolute' }} aria-hidden>
@@ -167,7 +169,7 @@ function BoxStation({ y, state, toGo, onOpen }: { y: number; state: BoxState; to
         disabled={state !== 'open'}
         onPress={onOpen}
         accessibilityLabel={`Mystery Box, ${caption}`}
-        className={cn('size-20 items-center justify-center rounded-full border-4', state === 'locked' ? 'border-input bg-card' : state === 'done' ? 'border-mint bg-card' : cn('border-[#FF8FB1]', plusGround))}
+        className={cn('size-20 items-center justify-center rounded-full border-4', state === 'locked' ? 'border-input bg-card' : state === 'done' ? 'border-mint bg-card' : 'border-plus-soft bg-plus-ground')}
       >
         <Image source={itemArt['mystery-box']} style={{ width: 56, height: 56, opacity: state === 'locked' ? 0.5 : 1 }} contentFit="contain" />
         <View className={cn('absolute -right-1 -bottom-1 size-7 items-center justify-center rounded-full', state === 'locked' ? 'bg-muted' : state === 'done' ? 'bg-mint' : 'bg-card')}>
@@ -176,7 +178,7 @@ function BoxStation({ y, state, toGo, onOpen }: { y: number; state: BoxState; to
       </PressableScale>
       <View className="items-center gap-0.5">
         <View className="flex-row items-center gap-2">
-          <PlusBadge />
+          <PlusBadge className="self-center" />
           <Text variant="headline">Mystery Box</Text>
         </View>
         <Text variant="caption" className="text-center text-[14px] leading-[19px]">

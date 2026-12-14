@@ -1,7 +1,7 @@
 import { Check, Lock, Sparkles } from 'lucide-react-native'
 import { View } from 'react-native'
 import { Coin } from '@/components/bunny/Coin'
-import { legendaryGround, legendaryText, PLUS_GRADIENT, plusGround, plusText } from '@/components/plus-ui'
+import { PlusBadge } from '@/features/plus/plus-badge'
 import { Icon, PressableScale, Text } from '@/components/ui'
 import { openPlus, type PlusPlacement } from '@/features/plus/state'
 import { t } from '@/lib/lang'
@@ -107,8 +107,8 @@ function Tile({ kind, id, status, selected, columns, onPress, children }: TilePr
           selected ? 'border-primary bg-secondary' : 'border-transparent bg-card',
           !selected && 'shadow-soft dark:border-border dark:shadow-none',
           status.kind === 'epic' && 'border-[#B98CFF]/60',
-          legendary && cn('border-[#FFB347]', legendaryGround),
-          plus && cn('border-[#FF8FB1]/70', plusGround),
+          legendary && 'border-legendary-soft bg-legendary-ground',
+          plus && 'border-plus-soft/70 bg-plus-ground',
         )}
       >
         <View style={{ opacity: locked ? 0.35 : plus ? 0.45 : 1 }}>{children}</View>
@@ -117,13 +117,11 @@ function Tile({ kind, id, status, selected, columns, onPress, children }: TilePr
         </Text>
         <Footer kind={kind} status={status} selected={selected} />
         {plus ? (
-          <View className="absolute top-2 right-2 rounded-full px-1.5 py-0.5" style={{ backgroundImage: PLUS_GRADIENT, backgroundColor: '#C93A74' }}>
-            <Text className="font-sans-bold text-[10px] uppercase leading-[13px] tracking-wider text-white">Plus</Text>
-          </View>
+          <PlusBadge size="sm" className="absolute top-2 right-2" />
         ) : (
           (locked || selected || legendary) && (
             <View
-              className={cn('absolute top-2 right-2 size-6 items-center justify-center rounded-full', selected ? 'bg-primary' : status.kind === 'epic' ? 'bg-[#9B6BFF]' : legendary ? 'bg-[#FFB347]' : 'bg-muted')}
+              className={cn('absolute top-2 right-2 size-6 items-center justify-center rounded-full', selected ? 'bg-primary' : status.kind === 'epic' ? 'bg-epic' : legendary ? 'bg-legendary-soft' : 'bg-muted')}
             >
               <Icon
                 as={selected ? Check : locked && status.kind !== 'epic' ? Lock : Sparkles}
@@ -143,7 +141,7 @@ function Footer({ kind, status, selected }: { kind: GridKind; status: ItemStatus
   if (status.kind === 'shop' || status.kind === 'legendary')
     return (
       <>
-        {status.kind === 'legendary' && <Text className={cn('font-sans-bold text-center text-[11px] leading-[14px]', legendaryText)}>{status.hint ?? t('Legendär', 'Legendary')}</Text>}
+        {status.kind === 'legendary' && <Text className={'font-sans-bold text-center text-[11px] leading-[14px] text-legendary'}>{status.hint ?? t('Legendär', 'Legendary')}</Text>}
         <View className={cn('flex-row items-center gap-1 rounded-full px-2 py-0.5', status.kind === 'legendary' ? 'bg-card/80 dark:bg-card' : 'bg-[#FFF1C9] dark:bg-[#4A3B1F]')}>
           <Coin size={14} />
           <Text className="font-sans-bold text-[12px] leading-[15px]">{status.price}</Text>
@@ -151,10 +149,10 @@ function Footer({ kind, status, selected }: { kind: GridKind; status: ItemStatus
       </>
     )
   if (status.kind === 'plus')
-    return <Text className={cn('font-sans-bold text-center text-[11px] leading-[14px]', plusText)}>{kind === 'outfit' ? t('Nur mit Plus', 'Plus only') : t('Mit Plus', 'With Plus')}</Text>
+    return <Text className={'font-sans-bold text-center text-[11px] leading-[14px] text-plus'}>{kind === 'outfit' ? t('Nur mit Plus', 'Plus only') : t('Mit Plus', 'With Plus')}</Text>
   const hint = status.kind === 'milestone' ? requirementLabel(status.achievement) : status.kind === 'epic' ? t('Epic · Wochenziel', 'Epic · weekly goal') : selected ? t('Angezogen', 'Wearing') : ' '
   return (
-    <Text variant="caption" numberOfLines={2} className={cn('text-center text-[11px] leading-[14px]', status.kind === 'epic' && 'font-sans-bold text-[#9B6BFF]')}>
+    <Text variant="caption" numberOfLines={2} className={cn('text-center text-[11px] leading-[14px]', status.kind === 'epic' && 'font-sans-bold text-epic')}>
       {hint}
     </Text>
   )

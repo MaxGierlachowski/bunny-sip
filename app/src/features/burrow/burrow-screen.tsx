@@ -5,7 +5,7 @@ import { View } from 'react-native'
 import { COMPANION_IDS, FUR_IDS, SCENE_IDS, WEATHER_IDS, dayKey, evaluateAchievements, shopItem, unlockedOutfits, type PerkKind, type Settings } from '@shared/index.ts'
 import { Bunny } from '@/components/bunny/Bunny'
 import { Coin } from '@/components/bunny/Coin'
-import { legendaryGround, PlusBadge } from '@/components/plus-ui'
+import { PlusBadge } from '@/features/plus/plus-badge'
 import { Button, Icon, Input, ScreenScroll, Sheet, Text } from '@/components/ui'
 import { ChristmasCollection, FairyLights, ScreenSnow, Snowfall, useChristmas, ownedChristmasOnly } from '@/features/christmas'
 import { haptic } from '@/lib/haptics'
@@ -70,7 +70,7 @@ export function BurrowScreen() {
 
       <View className="items-center gap-3">
         <View className="items-center justify-end">
-          <View className={`absolute bottom-2 size-56 overflow-hidden rounded-full ${!buddy && LEGENDARY_ITEMS.includes(settings.outfit ?? '') ? legendaryGround : 'bg-secondary'}`}>
+          <View className={`absolute bottom-2 size-56 overflow-hidden rounded-full ${!buddy && LEGENDARY_ITEMS.includes(settings.outfit ?? '') ? 'bg-legendary-ground' : 'bg-secondary'}`}>
             {christmas.look && <Snowfall paused={!focused} />}
           </View>
           <Bunny
@@ -88,7 +88,7 @@ export function BurrowScreen() {
         <Button variant="ghost" size="sm" onPress={() => setRenaming(true)} accessibilityLabel={t(`${name} umbenennen`, `Rename ${name}`)} haptic="select">
           <View className="flex-row items-center gap-2">
             <Text variant="title">{name}</Text>
-            {plus && <PlusBadge tone="soft" />}
+            {plus && <PlusBadge className="self-center" tone="soft" />}
             <View className="size-8 items-center justify-center rounded-full bg-secondary">
               <Icon as={Pencil} size={15} strokeWidth={2.5} />
             </View>

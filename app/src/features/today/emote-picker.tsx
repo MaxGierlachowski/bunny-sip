@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { EMOTE_IDS, type EmoteId } from '@shared/index.ts'
-import { PlusBadge, plusText } from '@/components/plus-ui'
+import { PlusBadge } from '@/features/plus/plus-badge'
 import { PressableScale, Text } from '@/components/ui'
 import { BunnyThumb } from '@/features/burrow/bunny-thumb'
 import { outfitName } from '@/features/burrow/outfits'
@@ -82,12 +82,12 @@ export function EmotePicker({ fur, current, onPick, onClose }: { fur?: string | 
             const selected = (current ?? 'hop') === choice
             return (
               <PressableScale key={choice} haptic="select" accessibilityRole="menuitem" accessibilityLabel={outfitName(choice)} onPress={() => onPick(choice)} className="w-[68px] items-center gap-1">
-                <View className={cn('size-[52px] items-center justify-center overflow-hidden rounded-full border-2 bg-secondary', selected ? 'border-[#C93A74]' : 'border-transparent')}>
+                <View className={cn('size-[52px] items-center justify-center overflow-hidden rounded-full border-2 bg-secondary', selected ? 'border-plus' : 'border-transparent')}>
                   <View style={{ marginTop: 18 }}>
                     <BunnyThumb outfit={null} fur={fur} emote={choice === 'hop' ? null : choice} size={56} />
                   </View>
                 </View>
-                <Text className={cn('font-sans-bold text-[12px] leading-[15px]', selected && plusText)}>{outfitName(choice)}</Text>
+                <Text className={cn('font-sans-bold text-[12px] leading-[15px]', selected && 'text-plus')}>{outfitName(choice)}</Text>
               </PressableScale>
             )
           })}
@@ -108,7 +108,7 @@ export function EmotePlusHint() {
         onPress={() => openPlus('emote')}
         className="flex-row items-center gap-2 rounded-full bg-card py-1.5 pr-3 pl-1.5 shadow-soft dark:border dark:border-border"
       >
-        <PlusBadge />
+        <PlusBadge className="self-center" />
         <Text className="font-sans-bold text-[13px] leading-[17px]">{t('Zwinkern, Küsschen und Winken', 'Wink, kiss and wave')}</Text>
       </PressableScale>
     </View>

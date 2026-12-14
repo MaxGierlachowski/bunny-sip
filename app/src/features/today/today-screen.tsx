@@ -3,7 +3,7 @@ import { router, useIsFocused } from 'expo-router'
 import { useState } from 'react'
 import { activeEntries, dayKey, drinkInfo, effectiveMl, entriesForDay, todayStats, weekPath, type BunnyStatus, type DrinkEntry } from '@shared/index.ts'
 import { BunnyScene } from '@/components/bunny/BunnyScene'
-import { PlusBadge } from '@/components/plus-ui'
+import { PlusBadge } from '@/features/plus/plus-badge'
 import { Confetti } from '@/components/bunny/Confetti'
 import { Button, ScreenScroll, Text } from '@/components/ui'
 import { useBuddy } from '@/features/burrow/buddy'
@@ -63,7 +63,7 @@ export function TodayScreen() {
       title={isChristmasLook ? christmasGreeting(now) : greeting(now)}
       titleVariant="title"
       subtitle={emotes.emote ? emoteLine(emotes.emote, name) : (isChristmasLook && christmasMood(stats.status, name)) || moodLine(stats.status, name)}
-      action={plus ? <PlusBadge tone="soft" /> : undefined}
+      action={plus ? <PlusBadge className="self-center" tone="soft" /> : undefined}
       above={isChristmasLook && <FairyLights paused={!focused} />}
       scrollEventThrottle={16}
       onScroll={(e) => setHeroInView(e.nativeEvent.contentOffset.y < HERO_HEIGHT)}

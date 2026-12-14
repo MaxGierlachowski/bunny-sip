@@ -2,7 +2,10 @@ import { Check, Gift } from 'lucide-react-native'
 import { View } from 'react-native'
 import type { ChallengeProgress, ChallengeReward } from '@shared/index.ts'
 import { Coin } from '@/components/bunny/Coin'
-import { PlusBadge, PlusButton, plusGround, plusText, RarityPill, usePlusColors } from '@/components/plus-ui'
+import { PlusBadge } from '@/features/plus/plus-badge'
+import { PlusButton } from '@/features/plus/plus-button'
+import { RarityPill } from '@/features/plus/rarity'
+import { useThemeColors } from '@/theme/colors'
 import { Icon, PressableScale, ProgressBar, Text } from '@/components/ui'
 import { outfitName } from '@/features/burrow/outfits'
 import { t } from '@/lib/lang'
@@ -19,13 +22,13 @@ type Props = {
 
 /** One monthly challenge: progress, its reward and the claim button once it is done (Doop ChallengeCard). */
 export function ChallengeCard({ challenge: c, daysLeft, locked, onPress }: Props) {
-  const { plus } = usePlusColors()
+  const { plus } = useThemeColors()
   const title = challengeTitle(c.id)
   const label = locked ? t(`${title}, nur mit Plus`, `${title}, Plus only`) : `${title}, ${c.count} / ${c.target}${c.claimed ? `, ${t('abgeholt', 'claimed')}` : ''}`
   const status = locked ? (
     monthName(c.monthKey)
   ) : c.claimed && c.boxClosed ? (
-    <Text onPress={() => openChallengeBox(c.key)} accessibilityRole="button" className={cn('font-sans-bold text-[13px]', plusText)}>
+    <Text onPress={() => openChallengeBox(c.key)} accessibilityRole="button" className={'font-sans-bold text-[13px] text-plus'}>
       {t('Box öffnen', 'Open box')}
     </Text>
   ) : c.claimed ? (
@@ -37,7 +40,7 @@ export function ChallengeCard({ challenge: c, daysLeft, locked, onPress }: Props
   const body = (
     <>
       <View className="flex-row items-center gap-3" style={{ opacity: locked ? 0.5 : 1 }}>
-        <View className={cn('size-11 items-center justify-center rounded-2xl', c.done && !locked ? 'bg-mint/20' : plusGround)}>
+        <View className={cn('size-11 items-center justify-center rounded-2xl', c.done && !locked ? 'bg-mint/20' : 'bg-plus-ground')}>
           <Icon as={CHALLENGE_ICON[c.id]} size={22} color={c.done && !locked ? 'mint' : plus} />
         </View>
         <View className="flex-1 gap-0.5">
@@ -58,11 +61,11 @@ export function ChallengeCard({ challenge: c, daysLeft, locked, onPress }: Props
       </View>
       {locked && (
         <View className="absolute top-4 right-4">
-          <PlusBadge />
+          <PlusBadge className="self-center" />
         </View>
       )}
       {locked ? <View className="h-2 rounded-full bg-muted" /> : <ProgressBar value={c.count / c.target} color="mint" className="h-2" />}
-      {!locked && !onPress && c.done && !c.claimed && <PlusButton onPress={() => claimChallenge(c.key)}>{t('Belohnung abholen', 'Claim reward')}</PlusButton>}
+      {!locked && !onPress && c.done && !c.claimed && <PlusButton size="md" label={t('Belohnung abholen', 'Claim reward')} onPress={() => claimChallenge(c.key)} />}
       <View className="flex-row items-center gap-2 border-t border-dashed border-border pt-3">
         <Text variant="caption" className="font-sans-bold text-[12px]">
           {t('Belohnung', 'Reward')}
@@ -93,13 +96,13 @@ export function ChallengeCard({ challenge: c, daysLeft, locked, onPress }: Props
 }
 
 export function RewardPill({ reward }: { reward: ChallengeReward }) {
-  const { plus } = usePlusColors()
-  if (reward.kind === 'item') return <RarityPill label={outfitName(reward.id)} />
+  const { plus } = useThemeColors()
+  if (reward.kind === 'item') return <RarityPill rarity="legendary" label={outfitName(reward.id)} />
   if (reward.kind === 'box')
     return (
-      <View className={cn('flex-row items-center gap-1 rounded-full px-2.5 py-0.5', plusGround)}>
+      <View className={'flex-row items-center gap-1 rounded-full px-2.5 py-0.5 bg-plus-ground'}>
         <Icon as={Gift} size={12} strokeWidth={2.75} color={plus} />
-        <Text className={cn('font-sans-bold text-[11px] uppercase leading-[16px] tracking-wider', plusText)}>{t('1 Mystery Box', '1 mystery box')}</Text>
+        <Text className={'font-sans-bold text-[11px] uppercase leading-[16px] tracking-wider text-plus'}>{t('1 Mystery Box', '1 mystery box')}</Text>
       </View>
     )
   return (

@@ -3,7 +3,9 @@ import { ChevronLeft, Gift } from 'lucide-react-native'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { dayKey } from '@shared/index.ts'
-import { legendaryGround, PlusBadge, PlusButton, usePlusColors } from '@/components/plus-ui'
+import { PlusBadge } from '@/features/plus/plus-badge'
+import { PlusButton } from '@/features/plus/plus-button'
+import { useThemeColors } from '@/theme/colors'
 import { Button, Icon, Text } from '@/components/ui'
 import { openPlus, usePlus } from '@/features/plus/state'
 import { useNow } from '@/features/today/use-now'
@@ -17,7 +19,7 @@ export function ChallengesScreen() {
   const insets = useSafeAreaInsets()
   const now = useNow()
   const plus = usePlus()
-  const { legendary } = usePlusColors()
+  const { legendary } = useThemeColors()
   const dayStart = useApp((s) => s.settings.dayStart)
   const todayKey = dayKey(now, dayStart)
   const challenges = useChallenges(todayKey)
@@ -53,17 +55,17 @@ export function ChallengesScreen() {
                 : t(`Mit Plus · noch ${daysLeft} Tage`, `With Plus · ${daysLeft} days left`)}
             </Text>
           </View>
-          <PlusBadge tone="soft" />
+          <PlusBadge className="self-center" tone="soft" />
         </View>
 
         {challenges.map((c) => (
           <ChallengeCard key={c.key} challenge={c} daysLeft={daysLeft} locked={!plus} onPress={plus ? undefined : () => openPlus('challenges')} />
         ))}
 
-        {!plus && <PlusButton onPress={() => openPlus('challenges')}>{t('Mit Plus mitmachen', 'Join with Plus')}</PlusButton>}
+        {!plus && <PlusButton size="md" label={t('Mit Plus mitmachen', 'Join with Plus')} onPress={() => openPlus('challenges')} />}
 
         <View className="mt-2 flex-row items-center gap-3 rounded-card border-2 border-dashed border-border p-4">
-          <View className={`size-11 items-center justify-center rounded-2xl ${legendaryGround}`}>
+          <View className={`size-11 items-center justify-center rounded-2xl bg-legendary-ground`}>
             <Icon as={Gift} size={22} color={legendary} />
           </View>
           <View className="flex-1 gap-0.5">

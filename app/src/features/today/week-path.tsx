@@ -243,14 +243,14 @@ function Chest({ width, path, rewards, remaining }: { width: number; path: WeekP
         ) : (
           <Coin size={44} />
         )}
-        <View className={cn('absolute -right-1 -bottom-1 size-7 items-center justify-center rounded-full', path.complete ? 'bg-[#9B6BFF]' : 'bg-muted')}>
+        <View className={cn('absolute -right-1 -bottom-1 size-7 items-center justify-center rounded-full', path.complete ? 'bg-epic' : 'bg-muted')}>
           <Icon as={path.complete ? Sparkles : Lock} size={14} strokeWidth={2.75} color={path.complete ? 'card' : 'mutedForeground'} />
         </View>
       </View>
       <View className="items-center gap-0.5">
         <View className="flex-row items-center gap-2">
           {epic && (
-            <View className="rounded-full bg-[#9B6BFF] px-2 py-0.5">
+            <View className="rounded-full bg-epic px-2 py-0.5">
               <Text className="font-sans-bold text-[11px] uppercase leading-[14px] tracking-wider text-white">Epic</Text>
             </View>
           )}
