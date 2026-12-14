@@ -1,6 +1,7 @@
 import { Platform } from 'react-native'
 import { requestWidgetUpdate, type WidgetTaskHandlerProps } from 'react-native-android-widget'
-// The library's own JSX walker, which the native side receives (not exported from the package index).
+// The library's own JSX walker, whose output the native side draws. The package index does not export it (only the
+// native WidgetPreview uses it publicly), so the test imports the source file.
 import { buildWidgetTree } from 'react-native-android-widget/src/api/build-widget-tree'
 import { newEntry, type Cup } from '@shared/index.ts'
 import { usePlusStore } from '@/features/plus/state'
@@ -8,7 +9,7 @@ import { syncNow } from '@/lib/sync'
 import { useApp } from '@/store'
 import { widgetData } from '../data'
 import { widgetTaskHandler } from '../task'
-import { ADD_CUP, PLUS_URI, QUICK, QuickWidget, renderBunnySip, SMALL } from '../widgets'
+import { ADD_CUP, PLUS_URI, QUICK, renderBunnySip, SMALL } from '../widgets'
 
 jest.mock('expo-sqlite/kv-store', () => ({
   __esModule: true,
@@ -94,17 +95,40 @@ test('an unknown cup or a deleted widget logs nothing', async () => {
   expect(useApp.getState().entries).toHaveLength(1)
 })
 
-test('the locked widget opens the paywall, the unlocked one has quick add cups', () => {
-  const tree = (locked: boolean) => QuickWidget({ data: widgetData(useApp.getState(), !locked, NOW), c: {} as never })
-  const locked = tree(true)
-  expect(locked.props).toMatchObject({ clickAction: 'OPEN_URI', clickActionData: { uri: PLUS_URI } })
+type Node = { type: string; props: { clickAction?: string; clickActionData?: unknown }; children?: Node[] }
+const nodes = (node: Node): Node[] => [node, ...(node.children ?? []).flatMap(nodes)]
+const built = (plus: boolean) => nodes(buildWidgetTree(renderBunnySip(QUICK, widgetData(useApp.getState(), plus, NOW)).light) as never)
+const clicks = (list: Node[]) => list.filter((n) => n.props.clickAction).map((n) => [n.props.clickAction, n.props.clickActionData])
+
+test('every tap on the locked widget opens the paywall', () => {
+  const list = clicks(built(false))
+  expect(list.length).toBeGreaterThan(0)
+  expect(list.every(([action, data]) => action === 'OPEN_URI' && (data as { uri: string }).uri === PLUS_URI)).toBe(true)
   expect(PLUS_URI).toBe('bunnysip://plus?placement=widget')
-  const cups = tree(false).props.children[1].props.children
-  expect(cups.map((c: { props: { clickAction: string; clickActionData: unknown } }) => [c.props.clickAction, c.props.clickActionData])).toEqual([
+})
+
+test('the unlocked widget opens the app and has three quick add cups', () => {
+  expect(clicks(built(true))).toEqual([
+    ['OPEN_APP', {}],
     [ADD_CUP, { cupId: 'a' }],
     [ADD_CUP, { cupId: 'b' }],
     [ADD_CUP, { cupId: 'c' }],
   ])
+})
+
+test('widget data in oz', () => {
+  useApp.setState({ settings: { ...useApp.getState().settings, units: 'oz', goalMl: 2366 } })
+  const data = widgetData(useApp.getState(), true, NOW)
+  expect(data.amount).toBe('36 oz')
+  expect(data.goal).toMatch(/80 oz$/)
+  expect(data.cups.map((c) => c.label)).toEqual(['8', '10', '17'])
+})
+
+test('the day start decides which day a late drink counts for', () => {
+  useApp.setState({ entries: [newEntry({ drink: 'water', amountMl: 400, loggedAt: new Date(2026, 11, 15, 2, 30) }, NOW)] })
+  // 03:00 is still the 14th (day start 04:00), 05:00 is a new day.
+  expect(widgetData(useApp.getState(), true, new Date(2026, 11, 15, 3, 0)).amount).toBe('400 ml')
+  expect(widgetData(useApp.getState(), true, new Date(2026, 11, 15, 5, 0))).toMatchObject({ amount: '0 ml', percent: 0 })
 })
 
 test('both widgets build into a native widget tree, light and dark, locked and unlocked', () => {

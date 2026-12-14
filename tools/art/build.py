@@ -99,45 +99,50 @@ def icons():
     splash.resize((640, 640), Image.LANCZOS).save(f'{images}/splash-icon.png', optimize=True)
 
 
-def widget_head() -> Image.Image:
-    """The head and ears of the built snow bunny, cut along the chin with an outline, for the Android widgets."""
-    bunny = Image.open(f'{ASSETS}/bunny/snow-happy.webp').convert('RGBA')
-    chin = (132, 262, 488, 512)
-    mask = Image.new('L', bunny.size)
-    ImageDraw.Draw(mask).rectangle((0, 0, bunny.width, 395), fill=255)
-    ImageDraw.Draw(mask).ellipse(chin, fill=255)
-    head = Image.new('RGBA', bunny.size)
-    head.paste(bunny, mask=mask)
-    ImageDraw.Draw(head).arc(chin, 8, 172, fill=(110, 80, 88, 255), width=5)
-    return fit(head, 192)
+# Lucide glass-water and leaf as polylines in their 24 unit box, for the widget picker previews.
+GLASS = [[(5.1, 4.1), (6.1, 3), (17.9, 3), (18.9, 4.1), (17.2, 20.2), (15.2, 22), (8.8, 22), (6.8, 20.2), (5.1, 4.1)],
+         [(6, 12), (7.9, 11.1), (10.1, 11.1), (12, 12), (13.9, 12.9), (16.1, 12.9), (18, 12)]]
+LEAF = [[(11, 20), (7.4, 19.4), (4.7, 17.1), (3.4, 13.7), (4.1, 10.1), (6.4, 7.3), (9.8, 6.1), (14.3, 5.1), (17, 3.9), (19, 2),
+         (20, 4.1), (20.7, 6.7), (21, 10), (20.2, 13.9), (18, 17.1), (14.8, 19.2), (11, 20)],
+        [(2, 21), (2.6, 18.3), (4.3, 16.2), (7.1, 15), (9.5, 14.2), (11.6, 13.1), (13, 12)]]
 
 
 def widgets():
-    """Bunny head for the home screen widgets and the widget picker previews (2x the Doop HomeWidget, no text to translate)."""
+    """The sitting bunny for the Android widgets (its 64x80 dp canvas at 3x) and the widget picker previews:
+    the Doop HomeWidget at 2x with German sample texts, the small one free, the medium one with three cups (Plus)."""
     out = os.path.join(ROOT, 'assets', 'widgets')
     os.makedirs(out, exist_ok=True)
-    head = widget_head()
-    head.save(f'{out}/bunny-head.png', optimize=True)
+    bunny = Image.open(f'{ASSETS}/bunny/snow-happy.webp').convert('RGBA').resize((192, 240), Image.LANCZOS)
+    bunny.save(f'{out}/bunny.png', optimize=True)
     fonts = os.path.join(ROOT, 'node_modules', '@expo-google-fonts')
-    display = ImageFont.truetype(f'{fonts}/fredoka/600SemiBold/Fredoka_600SemiBold.ttf', 48)
-    label = ImageFont.truetype(f'{fonts}/nunito/800ExtraBold/Nunito_800ExtraBold.ttf', 26)
+    font = lambda path, size: ImageFont.truetype(f'{fonts}/{path}.ttf', size)
+    eyebrow, amount = font('nunito/800ExtraBold/Nunito_800ExtraBold', 22), font('fredoka/600SemiBold/Fredoka_600SemiBold', 48)
+    goal, cup = font('nunito/700Bold/Nunito_700Bold', 24), font('nunito/800ExtraBold/Nunito_800ExtraBold', 26)
+    panel = Image.linear_gradient('L').resize((340, 340)).point(lambda v: min(255, v * 4 // 3))  # secondary to card at 75 %
+    panel = Image.composite(Image.new('RGBA', (340, 340), '#FFFFFF'), Image.new('RGBA', (340, 340), '#FFE4EC'), panel)
     for name, width in (('small', 340), ('quick', 728)):
-        card = Image.new('RGBA', (width, 340))
+        mask = Image.new('L', (width, 340))
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, width - 1, 339), 56, fill=255)
+        card = Image.new('RGBA', (width, 340), '#FFFFFF')
+        card.paste(panel, (0, 0))
         draw = ImageDraw.Draw(card)
-        draw.rounded_rectangle((0, 0, width - 1, 339), 56, fill='#FFFFFF')
-        draw.rounded_rectangle((0, 0, 339, 339), 56, fill='#FFE4EC', corners=(True, name == 'small', name == 'small', True))
-        draw.text((32, 40), '1050 ml', font=display, fill='#2E86DE')
-        draw.text((32, 100), '/ 2000 ml', font=label, fill='#75646F')
+        draw.text((32, 32), 'HEUTE', font=eyebrow, fill='#75646F')
+        draw.text((32, 58), '1.050 ml', font=amount, fill='#2E86DE')
+        draw.text((32, 118), 'von 2.000 ml', font=goal, fill='#75646F')
         draw.rounded_rectangle((32, 292, 200, 307), 8, fill='#F8EDE6')
         draw.rounded_rectangle((32, 292, 120, 307), 8, fill='#5AB4F5')
-        card.alpha_composite(head.resize((132, 129), Image.LANCZOS), (196, 196))
+        card.alpha_composite(bunny.resize((128, 160), Image.LANCZOS), (340 - 12 - 128, 340 - 8 - 160))
         if name == 'quick':
-            for i, (ml, tint) in enumerate((('250', '#D6EEFB'), ('300', '#F0E4CE'), ('500', '#D6EEFB'))):
-                x = 340 + 388 * (2 * i + 1) // 6
-                draw.ellipse((x - 44, 110, x + 44, 198), fill=tint)
-                draw.polygon(((x - 18, 132), (x + 18, 132), (x + 13, 178), (x - 13, 178)), outline='#3B2F3A', width=4)
-                draw.text((x, 236), ml, font=label, fill='#3B2F3A', anchor='mm')
-        card.save(f'{out}/{name}-preview.png', optimize=True)
+            draw.line((340, 0, 340, 339), fill='#F1E4DA', width=2)
+            for i, (ml, tint, icon) in enumerate((('250', '#E0F1FC', GLASS), ('300', '#F2E8D6', LEAF), ('500', '#E0F1FC', GLASS))):
+                x = 342 + 386 * (2 * i + 1) // 6
+                draw.ellipse((x - 44, 112, x + 44, 200), fill=tint)
+                for line in icon:
+                    draw.line([(x - 22 + px * 44 / 24, 134 + py * 44 / 24) for px, py in line], fill='#3B2F3A', width=4, joint='curve')
+                draw.text((x, 236), ml, font=cup, fill='#3B2F3A', anchor='mm')
+        preview = Image.new('RGBA', (width, 340))
+        preview.paste(card, mask=mask)
+        preview.save(f'{out}/{name}-preview.png', optimize=True)
 
 
 def write_wear_index(furs, moods):
