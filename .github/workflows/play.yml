@@ -8,6 +8,10 @@ name: Google Play
 #   ANDROID_KEY_PASSWORD        its password
 #   PLAY_SERVICE_ACCOUNT_JSON   optional: JSON key of a service account with release rights in the Play Console.
 #                               Without it the bundle is only kept as an artifact, for the first upload by hand.
+#
+# Variables:
+#   API_URL                     the server address
+#   RC_ANDROID_KEY              RevenueCat's public Google Play SDK key (goog_...). Without it the build sells nothing.
 
 on:
   workflow_dispatch:
@@ -39,6 +43,7 @@ jobs:
       EXPO_PUBLIC_STORE: play
       EXPO_PUBLIC_RELEASE: ${{ inputs.release }}
       EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+      EXPO_PUBLIC_RC_ANDROID_KEY: ${{ vars.RC_ANDROID_KEY }}
       HAS_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - uses: actions/checkout@v4

@@ -170,3 +170,22 @@ The `TabSlot` container did not shrink and grew to its content's height. It now 
 - ⚠️ Needs a native rebuild to try the Android background action and the iOS launch path on real devices. The handler is unit-tested; the OS delivery path cannot run in CI.
 - ⚠️ Edge case: if the Android headless task and the foreground app write the store at the same moment, last write wins. The dedupe list prevents double logging, but not a lost write.
 - ⚠️ Check font scaling at 200 % on a real device (see above).
+- ⚠️ v0.2: the Android widgets (pinning, quick add from the home screen, theme colours) and real store purchases (Play
+  license testers, App Store sandbox) need a device and the RevenueCat setup from `docs/plan-plus-christmas.md` section 7.
+- ⚠️ v0.2: the watch still draws the bunny when a drink buddy is chosen (no buddy art on Wear OS yet).
+
+## 7. v0.2 pass (Plus, themes, Christmas, widgets), 14 December 2026
+
+- Gates: app lint, typecheck and 148 jest tests; server typecheck and 202 tests; `npm run e2e` 19 of 19 flows (17 to 19 cover
+  onboarding without the paywall, a fake yearly purchase and bought boxes credited through the real webhook);
+  `npm run e2e:sync` and `npm run e2e:screens` green.
+- Manual tour of the web build at 393×852 (light and dark, German): free and Plus Today with the weekly upsell and the
+  bonus trail, Burrow with the Christmas collection, buddies, emotes, legendary items and challenges, the challenges
+  screen, the shop signed out and signed in, five mystery boxes opened one by one, the paywall both steps, the Plus
+  sheet, Settings free and Plus, all four colour themes with the Christmas look off. No page errors.
+- Found and fixed in this pass: two Plus asks at once on a finished week, the Christmas palette missing in sheets,
+  snow on the collection with the look off, the Christmas greeting wrapping next to the Plus badge, the bonus fact
+  repeating the week path, the widget colours ignoring the theme, the trial reminder firing at the purchase hour and
+  after a cancel, a race in e2e flow 11.
+- New screenshots in `docs/screenshots/` (plus-plans, paywall, shop, challenges, box-reveal, burrow-plus,
+  burrow-christmas-buy, today-bonus-trail, theme-lavendel, theme-salbei-dark, settings-plus).

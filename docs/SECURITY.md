@@ -20,9 +20,11 @@ Review of 2026-12-07 against OWASP ASVS 5.0 (L1, parts of L2), OWASP MASVS 2 and
 | Lost or stolen watch | Use the stored token | Token encrypted with a Keystore key, watch scope (no account deletion, no pairing), sign out from the phone |
 | Other app on the phone or watch | Start exported components | Only the launcher activity and the Wear tile fallback are exported |
 | Server operator | Everything on the host | Out of scope; keep the volume and backups private |
+| Cheating user | Fake purchases, open boxes twice, unlock Plus items without paying | Coins, boxes and Plus only from signed RevenueCat webhooks or its REST API; the server rolls every box and records each source once |
 
 **Trust boundaries.** App ⇄ API over https; Traefik ⇄ container on the Docker network (the only place proxy headers are
-trusted); phone ⇄ watch only through the server (device authorization, RFC 8628); app ⇄ GitHub releases for updates.
+trusted); phone ⇄ watch only through the server (device authorization, RFC 8628); app ⇄ GitHub releases for updates;
+app ⇄ RevenueCat ⇄ Play and App Store for purchases, RevenueCat ⇄ server webhook (shared secret).
 
 ## Findings
 
@@ -70,6 +72,12 @@ Severity: High, Medium, Low, Info. Status: **fixed** (with a test), **accepted**
   `/api/health` reveals only `{ ok, db }`, image runs as `node`. `npm audit --omit=dev`: 0 vulnerabilities.
 - **App**: token in `expo-secure-store` (Keychain / Keystore), `localStorage` only in the browser build; `EXPO_PUBLIC_*` hold only the default
   API URL and the release number; a 401 signs out locally; deep link codes are normalised to `[A-Z0-9]{0,8}` and never approved without a tap.
+- **Purchases (v0.2)**: `POST /api/store/revenuecat` answers 503 without `REVENUECAT_WEBHOOK_SECRET` and 401 for a wrong
+  Authorization value (constant time compare); events are stored once by id, so a replayed webhook changes nothing.
+  `POST /api/shop/box` takes only box sources the account really holds (bought, bonus weeks up to 8 back, challenges of this or
+  last month), answers 409 for an opened box and 403 for Plus boxes without Plus, and is limited to 60 opens an hour. Odds are
+  server side (`shared/shop.ts`) and published in the app. The app's RevenueCat keys are public SDK keys; the secret
+  `REVENUECAT_API_KEY` lives only on the server. `DELETE /api/me` also removes purchases, boxes and Plus status.
 - **Wear**: token AES-GCM encrypted with a non exportable Android Keystore key, `allowBackup="false"`, targetSdk 36 (no cleartext, no user CAs),
   server address fixed at build time, no logging of tokens or responses.
 
@@ -84,5 +92,7 @@ Severity: High, Medium, Low, Info. Status: **fixed** (with a test), **accepted**
 7. **Backups**: Dokploy → Volume Backups for `bunny-data` (or `sqlite3 /data/bunny-sip.db ".backup /backup/bunny.db"`). Backups hold password hashes
    and live session tokens: encrypt them and restrict access. Test a restore.
 8. **Updates**: redeploy for new images regularly (Node and dependency fixes); run `npm audit --omit=dev` in `server/`.
-9. **Releases**: set `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEY_PASSWORD` before tagging a release (S-01).
-10. **Check**: `curl -sI https://bunny.example.com/api/health` shows `strict-transport-security`; `curl http://<server-ip>:8787/api/health` from outside must fail.
+9. **Purchases**: a long random value (`openssl rand -hex 32`) as `REVENUECAT_WEBHOOK_SECRET`, the same value as the webhook's
+   Authorization header in RevenueCat; optionally the secret API key as `REVENUECAT_API_KEY`. Both only in Dokploy's environment.
+10. **Releases**: set `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEY_PASSWORD` before tagging a release (S-01).
+11. **Check**: `curl -sI https://bunny.example.com/api/health` shows `strict-transport-security`; `curl http://<server-ip>:8787/api/health` from outside must fail.

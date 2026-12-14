@@ -1,6 +1,6 @@
 # Bunny Sip: Product and Implementation Plan
 
-Source of truth for v1. Built from `docs/research/01-competitor-analysis.md` (what users love and hate),
+Source of truth for v1 and the v0.2 additions (section 2.4, details in `docs/plan-plus-christmas.md`). Built from `docs/research/01-competitor-analysis.md` (what users love and hate),
 `02-ui-guidelines.md` (HIG, Material 3, Wear OS rules) and `03-tooling-and-stack.md` (stack picks).
 
 ## 1. Positioning
@@ -8,7 +8,8 @@ Source of truth for v1. Built from `docs/research/01-competitor-analysis.md` (wh
 **"The cute hydration buddy that is fair, kind and everywhere."**
 Logging a drink takes one tap on every surface. Everything users complained about being paywalled elsewhere is free:
 all drink types, custom cups, editing and backfilling, reminders, dark mode, cloud sync. The bunny is never angry or dying,
-it gets sleepy or thirsty at worst. No ads, no paywall in v1.
+it gets sleepy or thirsty at worst. No ads. Tracking stays free forever; Bunny Sip Plus (since v0.2, section 2.4) only adds
+cosmetics, comfort and extra rewards on top.
 
 ## 2. v1 scope
 
@@ -39,7 +40,7 @@ it gets sleepy or thirsty at worst. No ads, no paywall in v1.
 4. **Burrow** (tab 3, the collection and motivation layer)
    - Bunny with selectable outfits (scarf, bow, sun hat, headphones, crown, etc.) and a background colour, unlocked by
      milestones (first log, 3/7/14/30/100 day streak, 10/50/100 goals reached). All free.
-   - Achievement list with progress. No loot boxes, no real money.
+   - Achievement list with progress. Milestones never cost real money (mystery boxes came with Plus in v0.2, section 2.4).
    - **Weekly trail** (on Today, under the day view, fading in): a winding path six daily goals long. Each day adds at most
      one daily goal, so one missed day can be made up. Coins every half goal (5, 10 at whole goals), fun fact signs about
      the total drunk, and a chest at the end with an epic outfit (unicorn horn, wizard hat, space helmet, fairy wings, in
@@ -91,9 +92,25 @@ it gets sleepy or thirsty at worst. No ads, no paywall in v1.
 
 ### 2.3 Later (not in v1, the architecture leaves room)
 
-Apple Watch (SwiftUI via `@bacons/apple-targets`, needs a macOS runner), home screen widgets (`expo-widgets`),
+Apple Watch (SwiftUI via `@bacons/apple-targets`, needs a macOS runner), iOS home screen widgets (Android has them since v0.2),
 Health Connect / HealthKit write, weather and workout adaptive goals, family burrows, more bunny friends,
 friend challenges and push on iOS (APNs) and the watch.
+
+### 2.4 v0.2: Plus, colour themes, Christmas and widgets
+
+Plan, success criteria and the store setup: `docs/plan-plus-christmas.md`. Research: `docs/research/04` to `07`.
+
+- **Bunny Sip Plus** (yearly with a 7 day trial, monthly) through RevenueCat with our own paywall. Legendary outfits
+  (buyable with coins only for subscribers), drink buddies (cat, llama, Shiba Inu) instead of the bunny, emotes, the
+  bonus trail (the 7th daily goal with five stations and a free mystery box), monthly challenges with a legendary prize,
+  150 coins a month and 20 % more coins in packs, the quick add widget. Cancelling keeps everything already owned.
+- **Coin packs and mystery boxes** (1, 2 or 5) for real money. The server rolls every box, published odds, no doubles,
+  no paid boxes in Belgium. Purchases are linked to the account (RevenueCat app user id = account id) and restored on
+  sign in; the GitHub APK shows a note instead, buying needs the Play or App Store build.
+- **Colour themes** for everyone: Erdbeere, Lavendel, Salbei, Pfirsich, each light and dark.
+- **Christmas look** from 1 December to 6 January on Today and the Burrow (carrot fairy lights, snow, berry red, advent
+  card), switchable in Settings, plus a Christmas collection (Santa hat, antlers, Heiligabend scene).
+- **Android home screen widgets**: a free small widget with today's progress and the Plus quick add widget.
 
 ## 3. Design system
 
@@ -186,7 +203,7 @@ wear/                    Wear OS app (Gradle, Kotlin, Compose for Wear OS, Tiles
 ### 4.3 Deployment (Dokploy)
 
 `docker-compose.yml` at the repo root: one service, volume `bunny-data` for SQLite, health check `/api/health`.
-Env: `PUBLIC_URL`, `BETTER_AUTH_SECRET`, `FIREBASE_SERVICE_ACCOUNT` (service account JSON for push; push is off without it). The app reads the API URL from `EXPO_PUBLIC_API_URL` (set in CI from the repository variable `API_URL`). The server address can also be changed in the app's account screen, so the APK works with any Dokploy deployment. Without a server the app works fully offline.
+Env: `PUBLIC_URL`, `BETTER_AUTH_SECRET`, `FIREBASE_SERVICE_ACCOUNT` (service account JSON for push; push is off without it), `REVENUECAT_WEBHOOK_SECRET` (purchases are off without it) and optionally `REVENUECAT_API_KEY` (refreshes Plus from RevenueCat when a webhook was missed). Store builds also need the public RevenueCat keys `EXPO_PUBLIC_RC_ANDROID_KEY` and `EXPO_PUBLIC_RC_IOS_KEY`. The app reads the API URL from `EXPO_PUBLIC_API_URL` (set in CI from the repository variable `API_URL`). The server address can also be changed in the app's account screen, so the APK works with any Dokploy deployment. Without a server the app works fully offline.
 
 ## 5. Quality gates
 
