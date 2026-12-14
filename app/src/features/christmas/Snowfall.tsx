@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
+import { StyleSheet, useColorScheme, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
 import { KINDS, Particles, type Kind } from '@/components/bunny/Weather'
 
@@ -13,14 +13,15 @@ export function Snowfall({ density = 'hero', paused, style }: Props) {
   const reduceMotion = useReducedMotion()
   const [size, setSize] = useState({ width: 0, height: 0 })
   return (
-    <View pointerEvents="none" aria-hidden onLayout={(e) => setSize(e.nativeEvent.layout)} style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, style]}>
+    <View testID="snowfall" pointerEvents="none" aria-hidden onLayout={(e) => setSize(e.nativeEvent.layout)} style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, style]}>
       {size.width > 0 && <Particles kind={DENSITY[density]} width={size.width} height={size.height} still={!!paused || reduceMotion} />}
     </View>
   )
 }
 
-/** Snow over the first screen height of a scrolling screen (inside content with 20 dp side padding). */
+/** Snow over the first screen height of a scrolling screen (inside content with 20 dp side padding), soft enough to read cards through. */
 export function ScreenSnow({ paused }: { paused?: boolean }) {
   const { height } = useWindowDimensions()
-  return <Snowfall density="screen" paused={paused} style={{ left: -20, right: -20, bottom: undefined, height, zIndex: 3 }} />
+  const opacity = useColorScheme() === 'dark' ? 0.4 : 0.65
+  return <Snowfall density="screen" paused={paused} style={{ left: -20, right: -20, bottom: undefined, height, zIndex: 3, opacity }} />
 }

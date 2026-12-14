@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native'
+import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
 import { Text } from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
@@ -90,6 +90,23 @@ test('Hasenbau has no Christmas collection after the season', async () => {
   await withInsets(<BurrowScreen />)
   expect(screen.queryByText('Christmas collection')).toBeNull()
   expect(screen.queryByText('Santa hat')).toBeNull()
+  expect(screen.queryByText('Christmas Eve')).toBeNull()
+})
+
+test('the Heiligabend scene sits in the collection and joins the scenes once owned', async () => {
+  at('2026-12-14T15:00:00')
+  await withInsets(<BurrowScreen />)
+  expect(screen.getByLabelText('Christmas Eve, 350 coins')).toBeOnTheScreen()
+  expect(screen.getAllByText('Christmas Eve')).toHaveLength(1)
+  await act(() => useApp.getState().updateSettings({ wardrobe: ['christmas'] }))
+  expect(screen.getAllByText('Christmas Eve')).toHaveLength(2)
+})
+
+test('an owned Christmas item stays in the scenes after the season', async () => {
+  at('2027-02-01T15:00:00')
+  useApp.getState().updateSettings({ wardrobe: ['christmas'] })
+  await withInsets(<BurrowScreen />)
+  expect(screen.getAllByText('Christmas Eve')).toHaveLength(1)
 })
 
 test('Reduce Motion starts no animation loop for snow and lights', async () => {
@@ -100,6 +117,9 @@ test('Reduce Motion starts no animation loop for snow and lights', async () => {
       <Snowfall density="screen" />
     </>,
   )
+  // The flakes only mount once the snow knows its size.
+  await act(() => fireEvent(screen.getByTestId('snowfall', { includeHiddenElements: true }), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 393, height: 852 } } }))
+  expect(jest.mocked(useClock).mock.calls.length).toBeGreaterThan(0)
   expect(jest.mocked(useLoop).mock.calls.length).toBeGreaterThan(0)
   expect(jest.mocked(useLoop).mock.calls.every(([enabled]) => !enabled)).toBe(true)
   expect(jest.mocked(useClock).mock.calls.every(([enabled]) => !enabled)).toBe(true)

@@ -6,7 +6,7 @@ import { COMPANION_IDS, FUR_IDS, SCENE_IDS, WEATHER_IDS, dayKey, evaluateAchieve
 import { Bunny } from '@/components/bunny/Bunny'
 import { Coin } from '@/components/bunny/Coin'
 import { Button, Icon, Input, ScreenScroll, Sheet, Text } from '@/components/ui'
-import { ChristmasCollection, FairyLights, ScreenSnow, Snowfall, useChristmas, wardrobeOutfits } from '@/features/christmas'
+import { ChristmasCollection, FairyLights, ScreenSnow, Snowfall, useChristmas, ownedChristmasOnly } from '@/features/christmas'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
@@ -83,7 +83,7 @@ export function BurrowScreen() {
         </Text>
       </View>
 
-      {christmas.season && <ChristmasCollection selected={settings.outfit} fur={settings.fur} statusOf={statusOf} onSelect={(outfit) => wear({ outfit })} onBuy={setBuying} />}
+      {christmas.season && <ChristmasCollection outfit={settings.outfit} scene={settings.scene} fur={settings.fur} statusOf={statusOf} onWear={wear} onBuy={setBuying} />}
 
       <View className="gap-3">
         <Text variant="headline" accessibilityRole="header" className="text-[20px] leading-[26px]">
@@ -93,7 +93,7 @@ export function BurrowScreen() {
           {t('Münzen sammelst du auf dem Wochenpfad, Epics gibt es für jedes Wochenziel.', 'Collect coins on the weekly trail, epics come with every weekly goal.')}
         </Text>
         <OutfitGrid
-          items={[null, ...wardrobeOutfits(ALL_OUTFITS, christmas.season, statusOf)]}
+          items={[null, ...ownedChristmasOnly(ALL_OUTFITS, statusOf)]}
           kind="outfit"
           selected={settings.outfit}
           fur={settings.fur}
@@ -114,7 +114,7 @@ export function BurrowScreen() {
             </Text>
           )}
           <OutfitGrid
-            items={items}
+            items={ownedChristmasOnly(items, statusOf)}
             kind={kind}
             selected={settings[kind] ?? (kind === 'fur' ? 'snow' : kind === 'scene' ? 'meadow' : null)}
             fur={settings.fur}

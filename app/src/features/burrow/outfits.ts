@@ -40,6 +40,7 @@ const NAMES: Record<string, [de: string, en: string]> = {
   forest: ['Zauberwald', 'Enchanted forest'],
   winter: ['Winterland', 'Winterland'],
   night: ['Sternennacht', 'Starry night'],
+  christmas: ['Heiligabend', 'Christmas Eve'],
 }
 
 /** Free from the start: the white fur and the meadow. */

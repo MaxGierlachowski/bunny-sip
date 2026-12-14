@@ -40,9 +40,9 @@ export function Particles({ kind, width, height, still }: { kind: Kind; width: n
 }
 
 function Particle({ index, kind, clock, width, height }: { index: number; kind: Kind; clock: SharedValue<number>; width: number; height: number }) {
-  // Golden ratio spreads start points and phases evenly without looking like a grid.
+  // Golden ratio steps spread phases, the plastic ratio spreads columns; unrelated steps keep flakes off one diagonal.
   const phase = (index * 0.618) % 1
-  const x = ((index * 0.382 + 0.05) % 1) * width
+  const x = ((index * 0.7549 + 0.05) % 1) * width
   const size = kind.size * (0.75 + 0.5 * ((index * 0.73) % 1))
   const top = kind.sprite === weatherArt.raindrop ? height * 0.12 : -size
   const style = useAnimatedStyle(() => {

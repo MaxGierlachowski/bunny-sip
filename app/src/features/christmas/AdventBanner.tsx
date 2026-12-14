@@ -32,14 +32,16 @@ export function AdventBanner({ dayKey, paused }: { dayKey: string; paused?: bool
 
   return (
     <View accessible accessibilityLabel={`${t('Advent', 'Advent')}. ${title}. ${text}`} className="min-h-[120px] flex-row items-center gap-1 overflow-hidden rounded-card py-4 pl-5">
-      <Svg style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
         <Defs>
+          {/* Light from the bottom right corner over berry, darker towards the top left. */}
           <RadialGradient id={id} cx="100%" cy="100%" rx="120%" ry="140%" fx="100%" fy="100%">
-            <Stop offset={0} stopColor="#E8606C" />
-            <Stop offset={0.55} stopColor={berry} />
-            <Stop offset={1} stopColor="#B42F3E" />
+            <Stop offset={0} stopColor="#FFFFFF" stopOpacity={0.18} />
+            <Stop offset={0.55} stopColor="#FFFFFF" stopOpacity={0} />
+            <Stop offset={1} stopColor="#000000" stopOpacity={0.15} />
           </RadialGradient>
         </Defs>
+        <Rect width="100%" height="100%" fill={berry} />
         <Rect width="100%" height="100%" fill={`url(#${id})`} />
       </Svg>
       <Snowfall paused={paused} style={{ opacity: 0.45 }} />

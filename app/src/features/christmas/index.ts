@@ -1,5 +1,5 @@
 export { AdventBanner } from './AdventBanner'
-export { ChristmasCollection, wardrobeOutfits } from './ChristmasCollection'
+export { ChristmasCollection, ownedChristmasOnly } from './ChristmasCollection'
 export { ChristmasScope } from './ChristmasScope'
 export { FairyLights } from './FairyLights'
 export { christmasGreeting, christmasMood, christmasScene, useChristmas } from './look'

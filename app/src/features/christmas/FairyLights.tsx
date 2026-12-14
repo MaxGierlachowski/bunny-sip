@@ -29,7 +29,7 @@ export function FairyLights({ paused }: { paused?: boolean }) {
       {[0, 1, 2].map((group) => (
         <Twinkle key={group} group={group} still={still}>
           <Svg width={width} height={HEIGHT}>
-            {xs.map((x, i) => i % 3 === group && <Bulb key={x} x={x} color={palette[i % palette.length]} ink={colors.ink} />)}
+            {xs.map((x, i) => i % 3 === group && <Bulb key={x} x={x} color={palette[i % palette.length]} leaf={colors.pine} ink={colors.ink} />)}
           </Svg>
         </Twinkle>
       ))}
@@ -44,11 +44,11 @@ function Twinkle({ group, still, children }: { group: number; still: boolean; ch
 }
 
 /** A carrot: halo, two leaves, socket, tapered body with ridges and a shine. */
-function Bulb({ x, color, ink }: { x: number; color: string; ink: string }) {
+function Bulb({ x, color, leaf, ink }: { x: number; color: string; leaf: string; ink: string }) {
   return (
     <G>
       <Circle cx={x} cy={21} r={10} fill={color} opacity={0.22} />
-      <Path d={`M${x - 1} 14 Q${x - 6} 13 ${x - 7} 9 Q${x - 3} 10 ${x - 1} 14Z M${x + 1} 14 Q${x + 6} 13 ${x + 7} 9 Q${x + 3} 10 ${x + 1} 14Z`} fill={color} />
+      <Path d={`M${x - 1} 14 Q${x - 6} 13 ${x - 7} 9 Q${x - 3} 10 ${x - 1} 14Z M${x + 1} 14 Q${x + 6} 13 ${x + 7} 9 Q${x + 3} 10 ${x + 1} 14Z`} fill={leaf} />
       <Rect x={x - 2.5} y={10} width={5} height={4} rx={1} fill={ink} opacity={0.55} />
       <Path d={`M${x - 5} 16 Q${x - 5} 13.5 ${x} 13.5 Q${x + 5} 13.5 ${x + 5} 16 Q${x + 3} 24 ${x} 31 Q${x - 3} 24 ${x - 5} 16Z`} fill={color} />
       <Path d={`M${x - 3.5} 19 h2.5 M${x + 0.5} 23 h2.5 M${x - 2} 27 h2`} stroke="#000" strokeWidth={1.1} strokeLinecap="round" opacity={0.15} />
