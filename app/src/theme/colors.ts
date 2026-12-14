@@ -84,6 +84,8 @@ const resolve = (palette: Palette, extra: Record<Scheme, object> = { light: {}, 
 })
 // Resolved once, so every hook call returns the same objects.
 const resolved = Object.fromEntries(Object.entries(themes).map(([name, palette]) => [name, resolve(palette)])) as Record<ColorTheme, Record<Scheme, ThemeColors>>
+/** Light and dark colours of a colour theme, for code outside React (the home screen widgets). */
+export const themeColors = (theme: ColorTheme) => resolved[theme]
 /** Colours of the Christmas look for useThemeColors inside ChristmasScope. */
 export const christmasColors = resolve(christmas, christmasSemantic)
 /** The same as scoped CSS variables. */

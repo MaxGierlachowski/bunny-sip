@@ -3,6 +3,8 @@
 // so every GitHub release installs over the previous one.
 // EXPO_PUBLIC_STORE=play builds the Google Play version: Play updates the app itself, so the own updater and the
 // permission to install APKs are left out (Play does not allow apps to update themselves).
+// Home screen widgets: the react-native-android-widget plugin writes each widget's picker description as one
+// untranslatable string, so the descriptions in app.json carry German and English ("Deutsch · English").
 const INSTALL_PACKAGES = 'android.permission.REQUEST_INSTALL_PACKAGES'
 
 module.exports = ({ config }) => {
