@@ -120,6 +120,8 @@ export type PlusStatus = {
   until: string | null
   plan: 'yearly' | 'monthly' | null
   trial: boolean
+  /** False once the subscription was cancelled and runs out; only the store SDK on the device knows. */
+  willRenew?: boolean
 }
 
 /** What the server keeps for purchases. Coins and items here come on top of what the history earns. */

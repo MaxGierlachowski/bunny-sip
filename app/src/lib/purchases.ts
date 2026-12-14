@@ -31,7 +31,7 @@ export function plusFrom(info: CustomerInfo): PlusStatus {
   const plus = info.entitlements.active[PLUS_ENTITLEMENT]
   if (!plus) return NO_PLUS
   const id = plus.productPlanIdentifier ?? plus.productIdentifier
-  return { active: true, until: plus.expirationDate, plan: /month/.test(id) ? 'monthly' : 'yearly', trial: plus.periodType === 'TRIAL' }
+  return { active: true, until: plus.expirationDate, plan: /month/.test(id) ? 'monthly' : 'yearly', trial: plus.periodType === 'TRIAL', willRenew: plus.willRenew }
 }
 
 let configured = false

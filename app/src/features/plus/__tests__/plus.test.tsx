@@ -131,8 +131,10 @@ test('a fake yearly purchase turns Plus on, closes the paywall and schedules the
   const [id, reminder] = jest.mocked(notify.scheduleOnce).mock.calls[0]
   expect(id).toBe('plus-trial-end')
   expect(reminder.title).toBe('Your Plus trial ends in 2 days')
-  expect(reminder.date.getTime() - before).toBeGreaterThanOrEqual(5 * 86_400_000)
-  expect(reminder.date.getTime() - Date.now()).toBeLessThanOrEqual(5 * 86_400_000)
+  // Day 5 at 10:00 local time.
+  const day5 = new Date(before + 5 * 86_400_000)
+  expect(reminder.date.toDateString()).toBe(day5.toDateString())
+  expect([reminder.date.getHours(), reminder.date.getMinutes()]).toEqual([10, 0])
   expect(notify.cancelOnce).not.toHaveBeenCalled()
   stop()
 })
@@ -150,6 +152,14 @@ test('trial reminder: skipped quietly when notifications are denied, cancelled o
   await fireEvent.press(screen.getByRole('button', { name: /^Start Plus/ }))
   await waitFor(() => expect(notify.cancelOnce).toHaveBeenCalledWith('plus-trial-end'))
   stop()
+})
+
+test('a cancelled trial drops the reminder, a running one keeps it', () => {
+  const { cancelTrialReminderUnlessTrial } = jest.requireActual<typeof import('../trial-reminder')>('../trial-reminder')
+  cancelTrialReminderUnlessTrial({ active: true, until: null, plan: 'yearly', trial: true, willRenew: true })
+  expect(notify.cancelOnce).not.toHaveBeenCalled()
+  cancelTrialReminderUnlessTrial({ active: true, until: null, plan: 'yearly', trial: true, willRenew: false })
+  expect(notify.cancelOnce).toHaveBeenCalledWith('plus-trial-end')
 })
 
 test('no trial reminder on web', async () => {

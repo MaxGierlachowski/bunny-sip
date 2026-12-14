@@ -12,7 +12,7 @@ import { useThemeColors } from '@/theme/colors'
 import { BenefitRow, TileArt } from './benefits'
 import { Gradient, mix } from './gradient'
 import { ItemArt } from './item-art'
-import { itemName } from './names'
+import { outfitName } from '@/features/burrow/outfits'
 import { PlayNote } from './paywall'
 import { PlusButton } from './plus-button'
 import { RarityPill } from './rarity'
@@ -32,7 +32,7 @@ function copy(placement: PlusPlacement, item: string | undefined, bunny: string)
     )
   switch (placement) {
     case 'buddy':
-      return t(`Mit Plus trinkt ${item ? itemName(item) : 'dein Buddy'} mit dir. Zurück zu ${bunny} geht jederzeit.`, `With Plus, ${item ? itemName(item) : 'your buddy'} drinks with you. Switch back to ${bunny} any time.`)
+      return t(`Mit Plus trinkt ${item ? outfitName(item) : 'dein Buddy'} mit dir. Zurück zu ${bunny} geht jederzeit.`, `With Plus, ${item ? outfitName(item) : 'your buddy'} drinks with you. Switch back to ${bunny} any time.`)
     case 'emote':
       return t(`Mit Plus reagiert ${bunny} auf dich: Zwinkern, Küsschen und Winken.`, `With Plus, ${bunny} reacts to you: winks, kisses and waves.`)
     case 'widget':
@@ -47,7 +47,7 @@ function copy(placement: PlusPlacement, item: string | undefined, bunny: string)
 }
 
 function title(placement: PlusPlacement, item: string | undefined) {
-  if (item) return itemName(item)
+  if (item) return outfitName(item)
   return { widget: t('Schnell eintragen', 'Quick add'), bonus: t('Bonuspfad', 'Bonus path'), challenges: t('Plus Challenges', 'Plus challenges') }[placement as string] ?? 'Bunny Sip Plus'
 }
 

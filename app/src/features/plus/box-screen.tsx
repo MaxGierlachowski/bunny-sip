@@ -19,7 +19,7 @@ import { useThemeColors, type ColorName } from '@/theme/colors'
 import { BoxArt } from './box-offer'
 import { Gradient } from './gradient'
 import { ItemArt } from './item-art'
-import { itemName } from './names'
+import { outfitName } from '@/features/burrow/outfits'
 import { RarityPill } from './rarity'
 import { openBox } from './store-api'
 
@@ -154,7 +154,7 @@ export function BoxScreen() {
             <>
               <RarityPill rarity={result.rarity} className="self-center" />
               <Text variant="display" className="text-center text-[32px] leading-[38px]">
-                {result.item ? itemName(result.item) : t(`+${result.coins.toLocaleString(locale)} Münzen`, `+${result.coins.toLocaleString(locale)} coins`)}
+                {result.item ? outfitName(result.item) : t(`+${result.coins.toLocaleString(locale)} Münzen`, `+${result.coins.toLocaleString(locale)} coins`)}
               </Text>
               <Text className="text-center font-sans-semibold text-[15px] leading-[21px] text-muted-foreground">
                 {result.item
