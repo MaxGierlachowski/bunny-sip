@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { entry, post, settings, signUp, syncAs, testApp } from './helpers.ts'
+import { emptyStore, entry, post, settings, signUp, syncAs, testApp } from './helpers.ts'
 
 test('first push returns the pushed rows and a cursor', async () => {
   const { app } = await testApp()
@@ -21,7 +21,7 @@ test('a second device pulls everything, then only changes after its cursor', asy
   assert.equal(watch.cursor, phone.cursor)
 
   const nothingNew = await syncAs(app, token, { cursor: watch.cursor, entries: [] })
-  assert.deepEqual(nothingNew, { cursor: watch.cursor, entries: [], settings: null, gifts: { received: 0, sent: 0 } })
+  assert.deepEqual(nothingNew, { cursor: watch.cursor, entries: [], settings: null, gifts: { received: 0, sent: 0 }, store: emptyStore })
 
   await syncAs(app, token, { cursor: phone.cursor, entries: [entry('c')] })
   const later = await syncAs(app, token, { cursor: watch.cursor, entries: [] })

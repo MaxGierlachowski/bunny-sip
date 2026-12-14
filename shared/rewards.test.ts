@@ -98,6 +98,8 @@ test('the seventh goal walks the bonus section', () => {
   assert.equal(BONUS_STATIONS.at(-1)?.kind, 'box')
   assert.equal(bonusCoinsFor(1), 60)
   assert.equal(bonusCoinsFor(0.5), 35)
+  const partial = [...goalDays(2026, 12, [7, 8, 9, 10, 11, 12]), entry(local(2026, 12, 13), 1200)]
+  assert.equal(weekPath(partial, s, MONDAY).bonus, 0.6)
 })
 
 test('bonus walks, challenges and the server add to the balance', () => {

@@ -17,6 +17,7 @@ import type { Env } from './app.ts'
 import { transaction, type Db } from './db.ts'
 import { background, pushBody, type PushSender } from './push.ts'
 import { Limiter, tooMany } from './security.ts'
+import { storeState } from './store.ts'
 import type { SyncActivity } from './sync.ts'
 
 /** Friends plus open requests (both directions) one account may have. */
@@ -38,10 +39,10 @@ function friendStatus(db: Db, userId: string): FriendStatus | null {
   return row ? (JSON.parse(row.json) as FriendStatus) : null
 }
 
-/** Coins a user can give: own coins (from the phone) plus gifts received minus gifts sent. */
+/** Coins a user can give: own coins (from the phone), coins kept by the store, plus gifts received minus gifts sent. */
 function balance(db: Db, userId: string, status = friendStatus(db, userId)) {
   const { received, sent } = giftTotals(db, userId)
-  return (status?.coins ?? 0) + received - sent
+  return (status?.coins ?? 0) + storeState(db, userId).coins + received - sent
 }
 
 /** Account name and bunny of a user, never the e-mail address. */

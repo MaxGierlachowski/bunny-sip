@@ -8,7 +8,7 @@ import { DEV_ORIGINS, resolveSecret, trustedOrigins } from '../src/auth.ts'
 import { openDb, purgeExpired } from '../src/db.ts'
 import { clientIp, isPrivateAddress, Limiter } from '../src/security.ts'
 import { MAX_ENTRIES_PER_USER } from '../src/sync.ts'
-import { entry, get, pairWatch, post, signUp, syncAs, testApp, type App } from './helpers.ts'
+import { emptyStore, entry, get, pairWatch, post, signUp, syncAs, testApp, type App } from './helpers.ts'
 
 const SECRET = 'test-secret-that-is-long-enough-1234567890'
 const headers = (h: Record<string, string>) => new Headers(h)
@@ -119,7 +119,7 @@ test('cursors are per user: other accounts writing does not move them', async ()
   const first = await syncAs(app, a.token, { cursor: 0, entries: [entry('a1')] })
   for (let i = 0; i < 3; i++) await syncAs(app, b.token, { cursor: 0, entries: [entry(`b${i}`, { updatedAt: `2026-12-07T09:0${i}:00.000Z` })] })
   const again = await syncAs(app, a.token, { cursor: first.cursor, entries: [] })
-  assert.deepEqual(again, { cursor: first.cursor, entries: [], settings: null, gifts: { received: 0, sent: 0 } })
+  assert.deepEqual(again, { cursor: first.cursor, entries: [], settings: null, gifts: { received: 0, sent: 0 }, store: emptyStore })
 })
 
 test('per user cursors start above the old server wide counter, so old cursors never skip rows', async () => {
