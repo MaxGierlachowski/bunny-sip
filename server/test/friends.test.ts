@@ -56,7 +56,7 @@ test('search finds exact e-mail addresses only, ignoring case and spaces, and ne
   const res = await search(app, me, '  HOP.bunny@example.COM ')
   assert.equal(res.status, 200)
   assert.deepEqual(await res.json(), {
-    user: { id: hop.id, name: 'Hop', bunnyName: 'Hoppel', fur: 'cocoa', outfit: 'party-hat' },
+    user: { id: hop.id, name: 'Hop', bunnyName: 'Hoppel', fur: 'cocoa', outfit: 'party-hat', buddy: null },
     relation: 'none',
   } satisfies FriendSearchResponse)
 
@@ -65,8 +65,19 @@ test('search finds exact e-mail addresses only, ignoring case and spaces, and ne
   }
   const self = (await (await search(app, me, me.email)).json()) as FriendSearchResponse
   assert.equal(self.relation, 'self')
-  assert.deepEqual(self.user, { id: me.id, name: 'Me', bunnyName: '', fur: null, outfit: null })
+  assert.deepEqual(self.user, { id: me.id, name: 'Me', bunnyName: '', fur: null, outfit: null, buddy: null })
   assert.equal((await search(app, me, '')).status, 400)
+})
+
+test('friends see the drink buddy only while its owner has Plus', async () => {
+  const { app, db, user } = await setup()
+  const me = await user('Me')
+  const hop = await user('Hop')
+  await syncAs(app, hop.token, { cursor: 0, entries: [], settings: settings({ buddy: 'llama' }) })
+  const buddy = async () => ((await (await search(app, me, hop.email)).json()) as FriendSearchResponse).user?.buddy
+  assert.equal(await buddy(), null)
+  db.prepare('INSERT INTO plus_status (user_id, active, until, plan, trial, updated) VALUES (?, 1, NULL, ?, 0, ?)').run(hop.id, 'yearly', new Date().toISOString())
+  assert.equal(await buddy(), 'llama')
 })
 
 test('search is limited to 20 per hour per account', async () => {
@@ -188,7 +199,7 @@ test('the friends list shows profiles, status and balance, but no e-mail address
   assert.ok(!text.includes('@'), 'no e-mail addresses')
   const view = JSON.parse(text) as FriendsResponse
   assert.deepEqual(view.friends, [
-    { id: ben.id, name: 'Ben', bunnyName: 'Benny', fur: 'caramel', outfit: 'sunglasses', status: benStatus, balance: 120 + 5 - 20 },
+    { id: ben.id, name: 'Ben', bunnyName: 'Benny', fur: 'caramel', outfit: 'sunglasses', buddy: null, status: benStatus, balance: 120 + 5 - 20 },
   ])
   assert.deepEqual(
     view.gifts.map((g) => [g.fromId, g.toId, g.amount]),

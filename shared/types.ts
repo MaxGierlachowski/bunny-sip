@@ -148,6 +148,8 @@ export type PublicProfile = {
   bunnyName: string
   fur: string | null
   outfit: string | null
+  /** The drink buddy drawn instead of the bunny, only while the user has Plus. */
+  buddy: string | null
 }
 
 export type Friend = PublicProfile & {

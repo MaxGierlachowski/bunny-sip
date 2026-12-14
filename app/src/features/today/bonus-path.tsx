@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils'
 import { useApp } from '@/store'
 import { useThemeColors } from '@/theme/colors'
 import { volumeLabel } from './format'
-import { funFact } from './fun-facts'
+import { bonusFact } from './fun-facts'
 import { BONUS_HEIGHT, bonusFreeSide, bonusPointAt, trail } from './path-geometry'
 import { CoinChip, CoinStation, FactSign } from './week-path'
 
@@ -31,7 +31,6 @@ type Props = {
   path: WeekPath
   plus: boolean
   balance: number
-  totalMl: number
   goalMl: number
   units: Units
   name: string
@@ -44,7 +43,7 @@ type Props = {
  * The Plus bonus path under the chest: the week's 7th daily goal with five more stations and a free mystery box.
  * Walking it is recorded in Settings.bonus while Plus is active. Free users see the real rewards behind a Plus gate.
  */
-export function BonusPath({ path, plus, balance, totalMl, goalMl, units, name, outfit, fur, buddy }: Props) {
+export function BonusPath({ path, plus, balance, goalMl, units, name, outfit, fur, buddy }: Props) {
   const settings = useApp((s) => s.settings)
   const store = useApp((s) => s.store)
   const [width, setWidth] = useState(0)
@@ -94,7 +93,7 @@ export function BonusPath({ path, plus, balance, totalMl, goalMl, units, name, o
                       left={bonusFreeSide(station.at) === 'left'}
                       width={width}
                       reached={walked >= station.at}
-                      text={funFact(3, totalMl, path.weekMl, name, units)}
+                      text={bonusFact(path.weekMl, name)}
                       hint={t(`Fun Fact in ${toGo(station.at)}`, `Fun fact in ${toGo(station.at)}`)}
                     />
                   )

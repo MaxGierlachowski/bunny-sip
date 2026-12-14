@@ -8,9 +8,20 @@ const GLASS_HEIGHT_M = 0.12
 const BATHTUB_ML = 150_000
 /** A rabbit of about two kilos drinks roughly this much a day. */
 const RABBIT_DAY_ML = 200
+/** A big watering can. */
+const CAN_ML = 10_000
 
 const count = (n: number) => Math.round(n).toLocaleString(locale)
 const decimal = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 })
+
+/** The fact on the Plus bonus trail, a topic of its own so it never repeats a sign of the week path. */
+export function bonusFact(weekMl: number, name: string) {
+  const cans = weekMl / CAN_ML
+  return t(
+    `Mit dieser Woche könnte ${name} ${decimal(cans)} Gießkannen für das Karottenbeet füllen.`,
+    `This week alone could fill ${decimal(cans)} watering cans for ${name}'s carrot patch.`,
+  )
+}
 
 /**
  * The fun fact at sign `index` along the path, about everything drunk so far (`totalMl`, all time) or this week.

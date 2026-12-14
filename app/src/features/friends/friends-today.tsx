@@ -30,7 +30,7 @@ export function FriendsToday({ todayKey }: { todayKey: string }) {
               onPress={() => router.navigate('/friends')}
               className="w-20 items-center gap-1.5 rounded-card bg-card py-2.5 shadow-soft dark:border dark:border-border dark:shadow-none"
             >
-              <BunnyThumb outfit={friend.outfit} fur={friend.fur} size={48} />
+              <BunnyThumb outfit={friend.outfit} fur={friend.fur} buddy={friend.buddy} size={48} />
               <Text variant="caption" numberOfLines={1} className="px-1 text-foreground">
                 {firstName(friend.name)}
               </Text>

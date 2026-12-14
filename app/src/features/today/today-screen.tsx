@@ -148,7 +148,7 @@ export function TodayScreen() {
         walkerOnBonus={bonusWalked(path, settings, plus) > 0}
       />
 
-      <BonusPath path={path} plus={plus} balance={wallet.balance} totalMl={totalMl} goalMl={settings.goalMl} units={settings.units} name={name} outfit={settings.outfit} fur={settings.fur} buddy={buddy} />
+      <BonusPath path={path} plus={plus} balance={wallet.balance} goalMl={settings.goalMl} units={settings.units} name={name} outfit={settings.outfit} fur={settings.fur} buddy={buddy} />
       {isChristmasLook && <ScreenSnow paused={!focused} />}
     </ScreenScroll>
   )

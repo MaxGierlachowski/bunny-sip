@@ -1,8 +1,8 @@
 import Constants from 'expo-constants'
 import { router, useIsFocused } from 'expo-router'
-import { Download, FileSpreadsheet, Info, Scale, ScrollText, UserRound, Users, Vibrate, Watch } from 'lucide-react-native'
+import { Download, FileSpreadsheet, Info, LayoutGrid, Scale, ScrollText, UserRound, Users, Vibrate, Watch } from 'lucide-react-native'
 import { useState } from 'react'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { MAX_GOAL_ML, MIN_GOAL_ML, fromDisplay, recommendGoal, toDisplay, volumeStep, type Activity } from '@shared/index.ts'
 import { Bunny } from '@/components/bunny/Bunny'
 import { Button, ListRow, Sheet, Stepper, Text, ToggleGroup } from '@/components/ui'
@@ -15,6 +15,7 @@ import { t } from '@/lib/lang'
 import { supported as notificationsSupported } from '@/lib/notifications'
 import { toast } from '@/lib/toast'
 import { useApp } from '@/store'
+import { addWidget } from '@/widgets/pin'
 import { CupsSection } from './CupsSection'
 import { exportCsv } from './export'
 import { Block, Screen, Section } from './parts'
@@ -206,6 +207,15 @@ function AppSection() {
         subtitle={t('Sanftes Vibrieren beim Eintragen', 'Gentle vibration when you log')}
         toggle={{ value: haptics, onValueChange: setHaptics }}
       />
+      {Platform.OS === 'android' && (
+        <ListRow
+          icon={LayoutGrid}
+          iconColor="primary"
+          title={t('Widget hinzufügen', 'Add widget')}
+          subtitle={t('Dein Tagesziel auf dem Startbildschirm', 'Your daily goal on the home screen')}
+          onPress={() => void addWidget()}
+        />
+      )}
       <ListRow
         icon={FileSpreadsheet}
         iconColor="mint"

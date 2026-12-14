@@ -12,8 +12,8 @@ const status = (patch: Partial<FriendStatus>): FriendStatus => ({
   updatedAt: '2026-12-07T10:00:00.000Z',
   ...patch,
 })
-const friend = (id: string, name: string, s: FriendStatus | null): Friend => ({ id, name, bunnyName: 'Hops', fur: null, outfit: null, status: s, balance: 0 })
-const me = { id: 'me', name: 'You', fur: null, outfit: null, status: status({ todayMl: 1000, weekWalked: 2 }) }
+const friend = (id: string, name: string, s: FriendStatus | null): Friend => ({ id, name, bunnyName: 'Hops', fur: null, outfit: null, buddy: null, status: s, balance: 0 })
+const me = { id: 'me', name: 'You', fur: null, outfit: null, buddy: null, status: status({ todayMl: 1000, weekWalked: 2 }) }
 
 test('today ranks by share of each own goal; old days and missing statuses count as nothing', () => {
   const friends = [

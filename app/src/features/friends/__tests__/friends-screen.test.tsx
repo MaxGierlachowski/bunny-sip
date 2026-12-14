@@ -41,7 +41,7 @@ const status = (patch: Partial<FriendStatus>): FriendStatus => ({
   updatedAt: new Date().toISOString(),
   ...patch,
 })
-const profile = (id: string, name: string) => ({ id, name, bunnyName: `${name}s Hase`, fur: null, outfit: null })
+const profile = (id: string, name: string) => ({ id, name, bunnyName: `${name}s Hase`, fur: null, outfit: null, buddy: null })
 const data: FriendsResponse = {
   me: 'me',
   friends: [

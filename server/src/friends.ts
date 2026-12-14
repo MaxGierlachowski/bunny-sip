@@ -50,10 +50,12 @@ function profile(db: Db, userId: string): PublicProfile | null {
   const row = db
     .prepare(`
       SELECT u.id, u.name, json_extract(s.json, '$.bunnyName') AS bunnyName,
-             json_extract(s.json, '$.fur') AS fur, json_extract(s.json, '$.outfit') AS outfit
+             json_extract(s.json, '$.fur') AS fur, json_extract(s.json, '$.outfit') AS outfit, json_extract(s.json, '$.buddy') AS buddy
       FROM "user" u LEFT JOIN settings s ON s.user_id = u.id WHERE u.id = ?`)
     .get(userId) as PublicProfile | undefined
-  return row ? { id: row.id, name: row.name, bunnyName: row.bunnyName ?? '', fur: row.fur ?? null, outfit: row.outfit ?? null } : null
+  if (!row) return null
+  const buddy = row.buddy && storeState(db, userId).plus.active ? row.buddy : null
+  return { id: row.id, name: row.name, bunnyName: row.bunnyName ?? '', fur: row.fur ?? null, outfit: row.outfit ?? null, buddy }
 }
 
 function relation(db: Db, userId: string, otherId: string): FriendRelation {

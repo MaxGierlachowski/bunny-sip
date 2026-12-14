@@ -121,7 +121,7 @@ export function FriendSheet({ friend, me, units, onClose }: { friend: Friend; me
         <>
           <View className="items-center">
             <View className="size-40 items-center justify-center rounded-full bg-secondary">
-              <BunnyThumb outfit={friend.outfit} fur={friend.fur} size={120} />
+              <BunnyThumb outfit={friend.outfit} fur={friend.fur} buddy={friend.buddy} size={120} />
             </View>
           </View>
           <Stats status={friend.status} balance={friend.balance} me={me} units={units} />
@@ -157,7 +157,7 @@ export function FriendSheet({ friend, me, units, onClose }: { friend: Friend; me
         </>
       ) : (
         <View className="items-center py-2">
-          <BunnyThumb outfit={friend.outfit} fur={friend.fur} size={96} />
+          <BunnyThumb outfit={friend.outfit} fur={friend.fur} buddy={friend.buddy} size={96} />
         </View>
       )}
     </Sheet>

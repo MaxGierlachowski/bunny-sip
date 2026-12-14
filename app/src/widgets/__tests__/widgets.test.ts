@@ -1,13 +1,15 @@
 import { Platform } from 'react-native'
-import { requestWidgetUpdate, type WidgetTaskHandlerProps } from 'react-native-android-widget'
+import { requestPinWidget, requestWidgetUpdate, type WidgetTaskHandlerProps } from 'react-native-android-widget'
 // The library's own JSX walker, whose output the native side draws. The package index does not export it (only the
 // native WidgetPreview uses it publicly), so the test imports the source file.
 import { buildWidgetTree } from 'react-native-android-widget/src/api/build-widget-tree'
 import { newEntry, type Cup } from '@shared/index.ts'
 import { usePlusStore } from '@/features/plus/state'
 import { syncNow } from '@/lib/sync'
+import { toast } from '@/lib/toast'
 import { useApp } from '@/store'
 import { widgetData } from '../data'
+import { addWidget } from '../pin'
 import { widgetTaskHandler } from '../task'
 import { ADD_CUP, PLUS_URI, QUICK, renderBunnySip, SMALL } from '../widgets'
 
@@ -19,7 +21,9 @@ jest.mock('react-native-android-widget', () => ({
   ...jest.requireActual('react-native-android-widget'),
   registerWidgetTaskHandler: jest.fn(),
   requestWidgetUpdate: jest.fn(async () => undefined),
+  requestPinWidget: jest.fn(async () => true),
 }))
+jest.mock('@/lib/toast', () => ({ toast: jest.fn() }))
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }))
 jest.mock('@/lib/sync', () => ({ syncNow: jest.fn(async () => true) }))
 
@@ -160,4 +164,16 @@ test('the task handler is only registered on Android', () => {
   }
   expect(registered('web')).toBe(0)
   expect(registered('android')).toBe(1)
+})
+
+test('Add widget pins the quick add widget for Plus, the small one otherwise, and explains the manual way', async () => {
+  await addWidget()
+  expect(requestPinWidget).toHaveBeenLastCalledWith({ widgetName: SMALL })
+  usePlusStore.setState({ device: PLUS })
+  await addWidget()
+  expect(requestPinWidget).toHaveBeenLastCalledWith({ widgetName: QUICK })
+  expect(toast).not.toHaveBeenCalled()
+  jest.mocked(requestPinWidget).mockResolvedValueOnce(false)
+  await addWidget()
+  expect(toast).toHaveBeenCalledWith(expect.stringMatching(/Long press your home screen/))
 })

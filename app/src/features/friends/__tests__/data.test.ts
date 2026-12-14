@@ -39,7 +39,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0))
 
 const friends: FriendsResponse = {
   me: 'u1',
-  friends: [{ id: 'u2', name: 'Mia', bunnyName: 'Kiki', fur: 'cocoa', outfit: null, status: null, balance: 40 }],
+  friends: [{ id: 'u2', name: 'Mia', bunnyName: 'Kiki', fur: 'cocoa', outfit: null, buddy: null, status: null, balance: 40 }],
   incoming: [],
   outgoing: [],
   gifts: [],

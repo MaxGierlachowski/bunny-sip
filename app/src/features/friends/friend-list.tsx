@@ -25,7 +25,7 @@ export function FriendList({ friends, onOpen }: { friends: Friend[]; onOpen: (id
             onPress={() => onOpen(friend.id)}
           >
             <Card className="flex-row items-center gap-3 p-4">
-              <BunnyThumb outfit={friend.outfit} fur={friend.fur} size={56} />
+              <BunnyThumb outfit={friend.outfit} fur={friend.fur} buddy={friend.buddy} size={56} />
               <View className="flex-1 gap-0.5">
                 <Text variant="label" numberOfLines={1}>
                   {friend.name}
@@ -84,10 +84,10 @@ export function Requests({ incoming, outgoing, busy, onAccept, onDecline, onCanc
   )
 }
 
-export function Person({ profile, note }: { profile: Pick<Friend, 'name' | 'bunnyName' | 'fur' | 'outfit'>; note?: string }) {
+export function Person({ profile, note }: { profile: Pick<Friend, 'name' | 'bunnyName' | 'fur' | 'outfit' | 'buddy'>; note?: string }) {
   return (
     <View className="flex-row items-center gap-3">
-      <BunnyThumb outfit={profile.outfit} fur={profile.fur} size={52} />
+      <BunnyThumb outfit={profile.outfit} fur={profile.fur} buddy={profile.buddy} size={52} />
       <View className="flex-1 gap-0.5">
         <Text variant="label" numberOfLines={1}>
           {profile.name}
