@@ -1,42 +1,54 @@
-import { Pencil } from 'lucide-react-native'
-import { useIsFocused } from 'expo-router'
+import { Gift, Pencil } from 'lucide-react-native'
+import { router, useIsFocused } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { COMPANION_IDS, FUR_IDS, SCENE_IDS, WEATHER_IDS, evaluateAchievements, rewards, shopItem, unlockedOutfits, type PerkKind, type Settings } from '@shared/index.ts'
+import { CHRISTMAS_OUTFITS, COMPANION_IDS, FUR_IDS, SCENE_IDS, WEATHER_IDS, dayKey, evaluateAchievements, inShop, shopItem, unlockedOutfits, type PerkKind, type Settings } from '@shared/index.ts'
 import { Bunny } from '@/components/bunny/Bunny'
 import { Coin } from '@/components/bunny/Coin'
+import { legendaryGround, PlusBadge } from '@/components/plus-ui'
 import { Button, Icon, Input, ScreenScroll, Sheet, Text } from '@/components/ui'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
-import { useApp } from '@/store'
+import { useApp, useWallet } from '@/store'
+import { usePlus } from '@/features/plus/state'
+import { useEmotes } from '@/features/today/emote-picker'
 import { useNow } from '@/features/today/use-now'
+import { useBuddy } from './buddy'
 import { AchievementList } from './achievement-list'
 import { OutfitGrid } from './outfit-grid'
 import { PerkPreview } from './perk-preview'
 import { ALL_OUTFITS, itemStatus, outfitName } from './outfits'
+import { LEGENDARY_ITEMS, PlusSections } from './plus-sections'
 
 /** Burrow tab: the bunny in its outfit, the wardrobe and fur colours (milestones, coins, epics) and the milestones. */
 export function BurrowScreen() {
   const now = useNow()
   const entries = useApp((s) => s.entries)
   const settings = useApp((s) => s.settings)
-  const gifts = useApp((s) => s.gifts)
   const updateSettings = useApp((s) => s.updateSettings)
   const [hop, setHop] = useState(0)
   const [renaming, setRenaming] = useState(false)
   const [buying, setBuying] = useState<string | null>(null)
   const focused = useIsFocused()
 
+  const plus = usePlus()
+  const buddy = useBuddy()
+  const todayKey = dayKey(now, settings.dayStart)
   const progress = evaluateAchievements(entries, settings, now)
-  const wallet = rewards(entries, settings, gifts)
-  const statusOf = (id: string) => itemStatus(id, settings, wallet, unlockedOutfits(progress))
-  const owned = ALL_OUTFITS.filter((id) => statusOf(id).kind === 'owned').length
+  const wallet = useWallet()
+  const statusOf = (id: string) => itemStatus(id, settings, wallet, unlockedOutfits(progress), plus)
+  const outfits = plus ? [...ALL_OUTFITS, ...LEGENDARY_ITEMS] : ALL_OUTFITS
+  const owned = outfits.filter((id) => statusOf(id).kind === 'owned').length
+  const legendaries = LEGENDARY_ITEMS.filter((id) => statusOf(id).kind === 'owned').length
+  const christmas = CHRISTMAS_OUTFITS.filter((id) => inShop(id, { dayKey: todayKey }) || statusOf(id).kind === 'owned')
   const name = settings.bunnyName || 'Hops'
   const wear = (patch: Partial<Settings>) => {
     updateSettings(patch)
     setHop((h) => h + 1)
   }
+  // Emote tiles play on the bunny here, the same way as on Today.
+  const emotes = useEmotes(plus)
 
   return (
     <ScreenScroll
@@ -56,29 +68,44 @@ export function BurrowScreen() {
 
       <View className="items-center gap-3">
         <View className="items-center justify-end">
-          <View className="absolute bottom-2 size-56 rounded-full bg-secondary" />
+          <View className={`absolute bottom-2 size-56 rounded-full ${!buddy && LEGENDARY_ITEMS.includes(settings.outfit ?? '') ? legendaryGround : 'bg-secondary'}`} />
           <Bunny
             mood="happy"
             outfit={settings.outfit}
             fur={settings.fur}
+            buddy={buddy}
+            emote={emotes.emote}
             paused={!focused}
             size={190}
-            hopKey={hop}
+            hopKey={hop + emotes.hops}
             accessibilityLabel={t(`${name} trägt: ${outfitName(settings.outfit)}`, `${name} is wearing: ${outfitName(settings.outfit)}`)}
           />
         </View>
         <Button variant="ghost" size="sm" onPress={() => setRenaming(true)} accessibilityLabel={t(`${name} umbenennen`, `Rename ${name}`)} haptic="select">
           <View className="flex-row items-center gap-2">
             <Text variant="title">{name}</Text>
+            {plus && <PlusBadge tone="soft" />}
             <View className="size-8 items-center justify-center rounded-full bg-secondary">
               <Icon as={Pencil} size={15} strokeWidth={2.5} />
             </View>
           </View>
         </Button>
         <Text variant="caption" className="-mt-2 text-center text-[15px]">
-          {t(`${owned} von ${ALL_OUTFITS.length} Outfits im Schrank`, `${owned} of ${ALL_OUTFITS.length} outfits in the wardrobe`)}
+          {t(`${owned} von ${outfits.length} Outfits im Schrank`, `${owned} of ${outfits.length} outfits in the wardrobe`)}
+          {plus && t(` · ${legendaries} Legendär`, ` · ${legendaries} legendary`)}
         </Text>
       </View>
+
+      {christmas.length > 0 && (
+        <View className="gap-3">
+          <Text variant="headline" accessibilityRole="header" className="text-[20px] leading-[26px]">
+            {t('Weihnachtskollektion', 'Christmas collection')}
+          </Text>
+          <OutfitGrid items={christmas} kind="outfit" selected={settings.outfit} fur={settings.fur} statusOf={statusOf} onSelect={(outfit) => wear({ outfit })} onBuy={setBuying} />
+        </View>
+      )}
+
+      <PlusSections name={name} fur={settings.fur} plus={plus} todayKey={todayKey} statusOf={statusOf} onBuy={setBuying} onWear={wear} emote={emotes.emote ?? 'hop'} onEmote={emotes.play} />
 
       <View className="gap-3">
         <Text variant="headline" accessibilityRole="header" className="text-[20px] leading-[26px]">
@@ -97,6 +124,10 @@ export function BurrowScreen() {
           onBuy={setBuying}
         />
       </View>
+
+      <Button variant="secondary" icon={Gift} onPress={() => router.push('/shop')}>
+        {t('Münzen und Mystery Boxen', 'Coins and mystery boxes')}
+      </Button>
 
       {PERKS.map(({ kind, title, caption, items }) => (
         <View key={kind} className="gap-3">
@@ -128,7 +159,7 @@ export function BurrowScreen() {
       </View>
 
       {renaming && <RenameSheet name={name} onClose={() => setRenaming(false)} onSave={(bunnyName) => updateSettings({ bunnyName })} />}
-      {buying && <BuySheet id={buying} balance={wallet.balance} outfit={settings.outfit} fur={settings.fur} onClose={() => setBuying(null)} onBought={() => setHop((h) => h + 1)} />}
+      {buying && <BuySheet id={buying} opts={{ plus, dayKey: todayKey }} balance={wallet.balance} outfit={settings.outfit} fur={settings.fur} onClose={() => setBuying(null)} onBought={() => setHop((h) => h + 1)} />}
     </ScreenScroll>
   )
 }
@@ -151,13 +182,13 @@ const KIND_LABEL: Record<PerkKind, () => string> = {
 }
 
 /** Preview and price of a shop item; buying puts it on right away. */
-function BuySheet({ id, balance, outfit, fur, onClose, onBought }: { id: string; balance: number; outfit: string | null; fur?: string | null; onClose: () => void; onBought: () => void }) {
+function BuySheet({ id, opts, balance, outfit, fur, onClose, onBought }: { id: string; opts: { plus: boolean; dayKey: string }; balance: number; outfit: string | null; fur?: string | null; onClose: () => void; onBought: () => void }) {
   const item = shopItem(id)
   if (!item) return null
   const name = outfitName(id)
   const missing = item.price - balance
   const buy = () => {
-    if (!useApp.getState().buy(id)) return
+    if (!useApp.getState().buy(id, opts)) return
     haptic.success()
     toast(t(`${name} gehört jetzt dir!`, `${name} is yours now!`))
     onBought()
@@ -168,7 +199,7 @@ function BuySheet({ id, balance, outfit, fur, onClose, onBought }: { id: string;
       open
       onOpenChange={(o) => !o && onClose()}
       title={name}
-      description={KIND_LABEL[item.kind]()}
+      description={item.plus ? t('Legendäres Outfit', 'Legendary outfit') : KIND_LABEL[item.kind]()}
       closeLabel={t('Schließen', 'Close')}
       footer={(close) => (
         <Button disabled={missing > 0} onPress={() => close(buy)}>

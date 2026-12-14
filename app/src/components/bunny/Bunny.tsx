@@ -16,11 +16,11 @@ import Animated, {
 } from 'react-native-reanimated'
 import Svg, { Path } from 'react-native-svg'
 import { spring } from '@/theme/motion'
-import { ART_CANVAS, bunnyArt, outfitArt } from './art'
-import { EPIC_OUTFITS, EPIC_SPARKLES, furOf, INK, isOutfit, moodExtras, type Extra, type Mood, type Shape } from './shapes'
+import { ART_CANVAS, buddyArt, bunnyArt, emoteArt, outfitArt } from './art'
+import { EPIC_OUTFITS, EPIC_SPARKLES, furOf, INK, isBuddy, isEmote, isOutfit, moodExtras, type Extra, type Mood, type Shape } from './shapes'
 
-export type { Fur, Mood, Outfit } from './shapes'
-export { EPIC_OUTFITS, FURS, MOODS, OUTFITS } from './shapes'
+export type { Buddy, Emote, Fur, Mood, Outfit } from './shapes'
+export { BUDDIES, EMOTES, EPIC_OUTFITS, FURS, MOODS, OUTFITS } from './shapes'
 
 export type BunnyProps = {
   mood: Mood
@@ -28,6 +28,10 @@ export type BunnyProps = {
   outfit?: string | null
   /** One of FURS ('snow', 'caramel', 'cloud', 'cocoa'); snow for null or unknown ids. */
   fur?: string | null
+  /** A drink buddy (BUDDIES) drawn instead of the bunny, without outfit and fur; null for the bunny. */
+  buddy?: string | null
+  /** An emote pose (EMOTES) shown instead of the mood while set; ignored for buddies. */
+  emote?: string | null
   /** Width in dp; the height is BUNNY_ASPECT x width. Default 160. */
   size?: number
   /** Change this number to make the bunny hop once (e.g. increment it after each log). */
@@ -66,9 +70,11 @@ const origin = (x: number, y: number) => `${(x / ART_CANVAS.width) * 100}% ${(y 
  * Idle: breathing, a slow sway, random blinks (3 to 6 s), mood extras (z's, sweat drop, sparkles), epic outfit glints.
  * Mood changes crossfade. Reduce Motion: a still bunny, no loops, no hop.
  */
-export function Bunny({ mood, outfit, fur, size = 160, hopKey = 0, shadow = true, decorative, paused = false, accessibilityLabel, style }: BunnyProps) {
+export function Bunny({ mood, outfit, fur, buddy, emote, size = 160, hopKey = 0, shadow = true, decorative, paused = false, accessibilityLabel, style }: BunnyProps) {
   const art = bunnyArt[furOf(fur)]
-  const worn = isOutfit(outfit) ? outfit : null
+  const animal = isBuddy(buddy) ? buddy : null
+  const pose = !animal && isEmote(emote) ? emoteArt[furOf(fur)][emote] : null
+  const worn = !animal && isOutfit(outfit) ? outfit : null
   const epic = !!worn && (EPIC_OUTFITS as readonly string[]).includes(worn)
   const reduceMotion = useReducedMotion()
   const hop = useHop(hopKey, reduceMotion)
@@ -103,10 +109,10 @@ export function Bunny({ mood, outfit, fur, size = 160, hopKey = 0, shadow = true
       )}
       <Animated.View style={[StyleSheet.absoluteFill, hopStyle, { transformOrigin: FEET }]}>
         <Animated.View style={[StyleSheet.absoluteFill, breathStyle, { transformOrigin: FEET }]}>
-          <Picture source={art[mood]} transition={220} />
-          {(mood === 'happy' || mood === 'thirsty') && <Blink source={art.blink} enabled={!still} />}
+          <Picture source={animal ? buddyArt[animal] : (pose ?? art[mood])} transition={220} />
+          {!animal && !pose && (mood === 'happy' || mood === 'thirsty') && <Blink source={art.blink} enabled={!still} />}
           {worn && <Picture source={outfitArt[worn]} />}
-          {moodExtras(mood).map((extra, i) => (
+          {moodExtras(pose ? 'happy' : mood).map((extra, i) => (
             <FloatingExtra key={`${mood}${i}`} extra={extra} index={i} mood={mood} still={still} />
           ))}
           {epic && (

@@ -19,7 +19,7 @@ export const usePlusStore = create<PlusState>()(
   persist((set) => ({ device: NONE, setDevice: (device) => set({ device }) }), { name: 'bunny-sip-plus', storage }),
 )
 
-const current = (status: PlusStatus | null | undefined, now: number) =>
+const current = (status: PlusStatus | null | undefined, now = Date.now()) =>
   !!status?.active && (!status.until || Date.parse(status.until) + GRACE_MS > now)
 
 /** Plus is active when the store SDK on this device or the server (bought on another device) says so. */
@@ -30,8 +30,7 @@ export function isPlusActive(now = Date.now()): boolean {
 export function usePlus(): boolean {
   const device = usePlusStore((s) => s.device)
   const server = useApp((s) => s.store?.plus)
-  const now = Date.now()
-  return current(device, now) || current(server, now)
+  return current(device) || current(server)
 }
 
 /** Opens the Plus sheet for a tapped item, or the full paywall when no item is given. */
