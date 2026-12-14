@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated'
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg'
-import { EPIC_OUTFITS, PATH_DAYS, STATIONS, type Rewards, type Station, type Units, type WeekPath } from '@shared/index.ts'
+import { EPIC_OUTFITS, PATH_DAYS, STATIONS, type Rewards, type Units, type WeekPath } from '@shared/index.ts'
 import { Coin } from '@/components/bunny/Coin'
 import { EdgeFade, Icon, PressableScale, Text } from '@/components/ui'
 import { BunnyThumb } from '@/features/burrow/bunny-thumb'
@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 import { useThemeColors } from '@/theme/colors'
 import { volumeLabel } from './format'
 import { funFact } from './fun-facts'
-import { PATH_HEIGHT, PATH_LENGTH, PATH_TOP, freeSide, lengthAt, pointAt, stationPoint, trail } from './path-geometry'
+import { PATH_HEIGHT, PATH_LENGTH, PATH_TOP, freeSide, lengthAt, pointAt, stationPoint, trail, type PathPoint } from './path-geometry'
 
 const AnimatedPath = Animated.createAnimatedComponent(Path)
 const BUNNY = 72
@@ -30,13 +30,17 @@ type Props = {
   name: string
   outfit: string | null
   fur?: string | null
+  /** Plus drink buddy walking instead of the bunny. */
+  buddy?: string | null
+  /** The walker has moved on to the bonus path below. */
+  walkerOnBonus?: boolean
 }
 
 /**
  * The weekly trail under the day view: the bunny walks down it with every sip, picks up coins at each half goal,
  * finds fun facts on signs and reaches the chest (an epic outfit) after six daily goals. Fades in at the top.
  */
-export function WeekPathMap({ path, rewards, totalMl, goalMl, units, name, outfit, fur }: Props) {
+export function WeekPathMap({ path, rewards, totalMl, goalMl, units, name, outfit, fur, buddy, walkerOnBonus }: Props) {
   const [width, setWidth] = useState(0)
   const remainingMl = Math.max(0, (PATH_DAYS - path.walked) * goalMl)
   const summary = path.complete
@@ -73,11 +77,12 @@ export function WeekPathMap({ path, rewards, totalMl, goalMl, units, name, outfi
             <Trail width={width} progress={path.progress} />
             {STATIONS.map((station, i) =>
               station.kind === 'coins' ? (
-                <CoinStation key={i} station={station} width={width} reached={path.walked >= station.at} />
+                <CoinStation key={i} coins={station.coins} p={stationPoint(station.at, width)} reached={path.walked >= station.at} />
               ) : station.kind === 'fact' ? (
                 <FactSign
                   key={i}
-                  station={station}
+                  p={stationPoint(station.at, width)}
+                  left={freeSide(station.at / PATH_DAYS) === 'left'}
                   width={width}
                   reached={path.walked >= station.at}
                   text={funFact(FACTS.indexOf(station), totalMl, path.weekMl, name, units)}
@@ -89,7 +94,7 @@ export function WeekPathMap({ path, rewards, totalMl, goalMl, units, name, outfi
           </>
         )}
         <EdgeFade fade={24} />
-        {width > 0 && <PathBunny width={width} progress={path.progress} outfit={outfit} fur={fur} />}
+        {width > 0 && !walkerOnBonus && <PathBunny width={width} progress={path.progress} outfit={outfit} fur={fur} buddy={buddy} />}
       </View>
     </View>
   )
@@ -149,7 +154,7 @@ function walkTiming(progress: number) {
 }
 
 /** The bunny on the trail: walks to the new spot with little hops whenever the week's progress changes. */
-function PathBunny({ width, progress, outfit, fur }: { width: number; progress: number; outfit: string | null; fur?: string | null }) {
+function PathBunny({ width, progress, outfit, fur, buddy }: { width: number; progress: number; outfit: string | null; fur?: string | null; buddy?: string | null }) {
   const reduceMotion = useReducedMotion()
   const walked = useSharedValue(reduceMotion ? progress : 0)
   const bounce = useSharedValue(0)
@@ -172,24 +177,23 @@ function PathBunny({ width, progress, outfit, fur }: { width: number; progress: 
 
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0 }, style]}>
-      <BunnyThumb outfit={outfit} fur={fur} size={BUNNY} />
+      <BunnyThumb outfit={outfit} fur={fur} buddy={buddy} size={BUNNY} />
     </Animated.View>
   )
 }
 
-function CoinStation({ station, width, reached }: { station: Station; width: number; reached: boolean }) {
-  const p = stationPoint(station.at, width)
+export function CoinStation({ coins, p, reached }: { coins: number; p: PathPoint; reached: boolean }) {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: p.x - 21, top: p.y - 21 }} className="items-center">
       <View className={cn('size-[42px] items-center justify-center rounded-full border-2', reached ? 'border-[#F5A524] bg-[#FFF1C9]' : 'border-input bg-card')}>
-        <Coin size={station.coins >= 10 ? 28 : 24} dim={!reached} />
+        <Coin size={coins >= 10 ? 28 : 24} dim={!reached} />
         {reached ? (
           <View className="absolute -top-1 -right-1 size-[18px] items-center justify-center rounded-full bg-mint">
             <Icon as={Check} size={11} strokeWidth={3.5} color="card" />
           </View>
         ) : (
           <View className="absolute -top-1.5 -right-3 rounded-full bg-card px-1.5 py-px shadow-soft dark:bg-muted">
-            <Text className="font-sans-bold text-[11px] leading-[14px] text-muted-foreground">+{station.coins}</Text>
+            <Text className="font-sans-bold text-[11px] leading-[14px] text-muted-foreground">+{coins}</Text>
           </View>
         )}
       </View>
@@ -197,9 +201,7 @@ function CoinStation({ station, width, reached }: { station: Station; width: num
   )
 }
 
-function FactSign({ station, width, reached, text, hint }: { station: Station; width: number; reached: boolean; text: string; hint: string }) {
-  const p = stationPoint(station.at, width)
-  const left = freeSide(station.at / PATH_DAYS) === 'left'
+export function FactSign({ p, left, width, reached, text, hint }: { p: PathPoint; left: boolean; width: number; reached: boolean; text: string; hint: string }) {
   const cardWidth = width * 0.5 - 28
   return (
     <>

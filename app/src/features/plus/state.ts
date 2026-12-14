@@ -28,7 +28,7 @@ export const usePlusStore = create<PlusState>()(
   ),
 )
 
-const current = (status: PlusStatus | null | undefined, now: number) =>
+const current = (status: PlusStatus | null | undefined, now = Date.now()) =>
   !!status?.active && (!status.until || Date.parse(status.until) + GRACE_MS > now)
 
 /** Plus is active when the store SDK on this device or the server (bought on another device) says so. */

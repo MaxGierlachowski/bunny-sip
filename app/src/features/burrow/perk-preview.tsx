@@ -8,10 +8,15 @@ import { BunnyThumb } from './bunny-thumb'
 
 const WEATHER_ICON: Record<string, number> = { sunny: weatherArt.sun, blossoms: weatherArt.petal, rain: weatherArt.cloud, snowfall: weatherArt.snowflake }
 
+/** Wardrobe sections: shop perks plus the Plus buddies ('bunny' is none) and emotes ('hop' is none). */
+export type GridKind = PerkKind | 'buddy' | 'emote'
+
 /** What a shop or wardrobe item looks like, in a box `size` wide and 1.25 x `size` tall. */
-export function PerkPreview({ kind, id, outfit, fur, size }: { kind: PerkKind; id: string | null; outfit?: string | null; fur?: string | null; size: number }) {
+export function PerkPreview({ kind, id, outfit, fur, size }: { kind: GridKind; id: string | null; outfit?: string | null; fur?: string | null; size: number }) {
   const box = { width: size, height: size * 1.25 }
   if (kind === 'outfit') return <BunnyThumb outfit={id} fur={fur} size={size} />
+  if (kind === 'buddy') return <BunnyThumb outfit={null} fur={fur} buddy={id} size={size} />
+  if (kind === 'emote') return <BunnyThumb outfit={null} fur={fur} emote={id} size={size} />
   if (kind === 'fur') return <BunnyThumb outfit={outfit ?? null} fur={id} size={size} />
   if (!id)
     return (

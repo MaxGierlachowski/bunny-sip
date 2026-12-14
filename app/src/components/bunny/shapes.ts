@@ -56,6 +56,8 @@ export const FURS = ['snow', 'caramel', 'cloud', 'cocoa'] as const
 export type Fur = (typeof FURS)[number]
 
 export const isOutfit = (value: string | null | undefined): value is Outfit => !!value && (OUTFITS as readonly string[]).includes(value)
+export const isBuddy = (value: string | null | undefined): value is Buddy => !!value && (BUDDIES as readonly string[]).includes(value)
+export const isEmote = (value: string | null | undefined): value is Emote => !!value && (EMOTES as readonly string[]).includes(value)
 export const furOf = (value: string | null | undefined): Fur => ((FURS as readonly string[]).includes(value ?? '') ? (value as Fur) : 'snow')
 
 export function ellipse(cx: number, cy: number, rx: number, ry = rx) {

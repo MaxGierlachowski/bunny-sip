@@ -38,13 +38,27 @@ const NAMES: Record<string, [de: string, en: string]> = {
   forest: ['Zauberwald', 'Enchanted forest'],
   winter: ['Winterland', 'Winterland'],
   night: ['Sternennacht', 'Starry night'],
+  'santa-hat': ['Weihnachtsmütze', 'Santa hat'],
+  antlers: ['Rentiergeweih', 'Reindeer antlers'],
+  'star-crown': ['Sternenkrone', 'Star crown'],
+  dragon: ['Drachenkostüm', 'Dragon costume'],
+  'rainbow-wings': ['Regenbogenflügel', 'Rainbow wings'],
+  'moon-cape': ['Mondumhang', 'Moon cape'],
+  bunny: ['Hase', 'Bunny'],
+  cat: ['Katze', 'Cat'],
+  llama: ['Lama', 'Llama'],
+  shiba: ['Shiba', 'Shiba'],
+  hop: ['Hopsen', 'Hop'],
+  wink: ['Zwinkern', 'Wink'],
+  love: ['Küsschen', 'Kiss'],
+  wave: ['Winken', 'Wave'],
 }
 
 /** Free from the start: the white fur and the meadow. */
 const FREE = ['snow', 'meadow']
 
-/** Every outfit in wardrobe order: milestone outfits, shop outfits, then the epics. */
-export const ALL_OUTFITS: string[] = [...OUTFIT_IDS, ...SHOP.filter((i) => i.kind === 'outfit').map((i) => i.id), ...EPIC_OUTFITS]
+/** Every outfit of the wardrobe in order: milestone outfits, shop outfits, then the epics (no Plus or seasonal items). */
+export const ALL_OUTFITS: string[] = [...OUTFIT_IDS, ...SHOP.filter((i) => i.kind === 'outfit' && !i.plus && !i.season).map((i) => i.id), ...EPIC_OUTFITS]
 
 /** How an item can be had: owned, or what it takes to get it. */
 export type ItemStatus =
@@ -52,14 +66,29 @@ export type ItemStatus =
   | { kind: 'milestone'; achievement: Achievement }
   | { kind: 'shop'; price: number }
   | { kind: 'epic' }
+  /** A legendary item a subscriber can buy with coins; `hint` names another way to win it. */
+  | { kind: 'legendary'; price: number; hint?: string }
+  /** Plus content a free user sees but cannot get. */
+  | { kind: 'plus' }
 
-export function itemStatus(id: string, settings: Settings, wallet: Rewards, milestoneOutfits: OutfitId[]): ItemStatus {
-  if (FREE.includes(id) || (settings.wardrobe ?? []).includes(id) || (wallet.epics as string[]).includes(id) || (milestoneOutfits as string[]).includes(id)) return { kind: 'owned' }
+export function itemStatus(id: string, settings: Settings, wallet: Rewards, milestoneOutfits: OutfitId[], plus = false): ItemStatus {
+  const owned = [...FREE, ...(settings.wardrobe ?? []), ...wallet.epics, ...wallet.won, ...milestoneOutfits]
+  if (owned.includes(id)) return { kind: 'owned' }
   const achievement = ACHIEVEMENTS.find((a) => a.outfit === id)
   if (achievement) return { kind: 'milestone', achievement }
   const item = SHOP.find((i) => i.id === id)
+  if (item?.plus) return plus ? { kind: 'legendary', price: item.price } : { kind: 'plus' }
   return item ? { kind: 'shop', price: item.price } : { kind: 'epic' }
 }
+
+/** Shorter names where the full one does not fit a wardrobe tile. */
+const SHORT: Record<string, [de: string, en: string]> = {
+  'santa-hat': ['Zipfelmütze', 'Santa hat'],
+  dragon: ['Drache', 'Dragon'],
+  'rainbow-wings': ['Regenbogen', 'Rainbow'],
+}
+
+export const shortName = (id: string | null | undefined) => (id && SHORT[id] ? t(...SHORT[id]) : outfitName(id))
 
 export function outfitName(id: string | null | undefined): string {
   const name = id ? NAMES[id as OutfitId] : undefined

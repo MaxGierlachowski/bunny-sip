@@ -1,14 +1,19 @@
 import { View } from 'react-native'
 import { router, useIsFocused } from 'expo-router'
 import { useState } from 'react'
-import { activeEntries, dayKey, drinkInfo, effectiveMl, entriesForDay, rewards, todayStats, weekPath, type BunnyStatus, type DrinkEntry } from '@shared/index.ts'
+import { activeEntries, dayKey, drinkInfo, effectiveMl, entriesForDay, todayStats, weekPath, type BunnyStatus, type DrinkEntry } from '@shared/index.ts'
 import { BunnyScene } from '@/components/bunny/BunnyScene'
+import { PlusBadge } from '@/components/plus-ui'
 import { Confetti } from '@/components/bunny/Confetti'
 import { Button, ScreenScroll, Text } from '@/components/ui'
+import { useBuddy } from '@/features/burrow/buddy'
 import { FriendsToday } from '@/features/friends/friends-today'
 import { WeeklyUpsell } from '@/features/plus/upsell-card'
+import { usePlus } from '@/features/plus/state'
 import { t } from '@/lib/lang'
-import { useApp } from '@/store'
+import { useApp, useWallet } from '@/store'
+import { BonusPath, bonusWalked } from './bonus-path'
+import { EmotePicker, EmotePlusHint, emoteLine, useEmotes } from './emote-picker'
 import { EntryList } from './entry-list'
 import { HeroBackdrop } from './hero-backdrop'
 import { longDate, volumeLabel } from './format'
@@ -28,7 +33,6 @@ export function TodayScreen() {
   const now = useNow()
   const entries = useApp((s) => s.entries)
   const settings = useApp((s) => s.settings)
-  const gifts = useApp((s) => s.gifts)
   const celebratedDay = useApp((s) => s.celebratedDay)
   // The glass and the bunny only animate while they can be seen: this tab is shown and the hero is not scrolled away.
   const focused = useIsFocused()
@@ -38,7 +42,10 @@ export function TodayScreen() {
   const today = entriesForDay(entries, stats.dayKey, settings.dayStart).reverse()
   const logKey = loggedToday(entries, stats.dayKey, settings.dayStart)
   const path = weekPath(entries, settings, stats.dayKey)
-  const wallet = rewards(entries, settings, gifts)
+  const wallet = useWallet()
+  const plus = usePlus()
+  const buddy = useBuddy()
+  const emotes = useEmotes(plus, logKey)
   const totalMl = activeEntries(entries).reduce((sum, e) => sum + effectiveMl(e), 0)
   useGoalCelebration(stats)
   useAchievementToasts(now)
@@ -53,7 +60,8 @@ export function TodayScreen() {
       eyebrow={longDate(now)}
       title={greeting(now)}
       titleVariant="title"
-      subtitle={moodLine(stats.status, name)}
+      subtitle={emotes.emote ? emoteLine(emotes.emote, name) : moodLine(stats.status, name)}
+      action={plus ? <PlusBadge tone="soft" /> : undefined}
       scrollEventThrottle={16}
       onScroll={(e) => setHeroInView(e.nativeEvent.contentOffset.y < HERO_HEIGHT)}
     >
@@ -66,14 +74,20 @@ export function TodayScreen() {
             mood={stats.status}
             outfit={settings.outfit}
             fur={settings.fur}
+            buddy={buddy}
+            emote={emotes.emote}
+            onBunnyPress={emotes.tapBunny}
+            bunnyPressLabel={plus ? t(`${name} antippen: Emotes`, `Tap ${name}: emotes`) : t(`${name} antippen`, `Tap ${name}`)}
             companion={settings.companion}
             paused={!focused || !heroInView}
-            hopKey={logKey}
+            hopKey={logKey + emotes.hops}
             dropKey={logKey}
             liquidColor={today[0] ? drinkInfo(today[0].drink).color : null}
             accessibilityLabel={sceneLabel}
           />
           <Confetti trigger={celebratedDay ? Date.parse(celebratedDay) : 0} />
+          {emotes.picker && <EmotePicker fur={settings.fur} current={emotes.emote} onPick={emotes.play} onClose={emotes.closePicker} />}
+          {emotes.hint && <EmotePlusHint />}
         </View>
         <TodayProgress stats={stats} units={settings.units} name={name} />
       </View>
@@ -121,7 +135,11 @@ export function TodayScreen() {
         name={name}
         outfit={settings.outfit}
         fur={settings.fur}
+        buddy={buddy}
+        walkerOnBonus={bonusWalked(path, settings, plus) > 0}
       />
+
+      <BonusPath path={path} plus={plus} balance={wallet.balance} totalMl={totalMl} goalMl={settings.goalMl} units={settings.units} name={name} outfit={settings.outfit} fur={settings.fur} buddy={buddy} />
     </ScreenScroll>
   )
 }
