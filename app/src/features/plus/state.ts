@@ -12,11 +12,20 @@ export type PlusPlacement = 'onboarding' | 'settings' | 'legendary' | 'buddy' | 
 const GRACE_MS = 3 * 86_400_000
 const NONE: PlusStatus = { active: false, until: null, plan: null, trial: false }
 
-/** The device's own view of Plus, from the store SDK (src/lib/purchases), cached for offline starts and the widget. */
-type PlusState = { device: PlusStatus; setDevice: (status: PlusStatus) => void }
+/** The weekly soft upsell: the week and day it was shown, and whether it was closed. */
+export type UpsellSeen = { week: string; day: string; closed: boolean }
+
+/**
+ * The device's own view of Plus, from the store SDK (src/lib/purchases), cached for offline starts and the widget,
+ * and when the weekly upsell card was shown.
+ */
+type PlusState = { device: PlusStatus; setDevice: (status: PlusStatus) => void; upsell: UpsellSeen | null; setUpsell: (upsell: UpsellSeen) => void }
 
 export const usePlusStore = create<PlusState>()(
-  persist((set) => ({ device: NONE, setDevice: (device) => set({ device }) }), { name: 'bunny-sip-plus', storage }),
+  persist(
+    (set) => ({ device: NONE, setDevice: (device) => set({ device }), upsell: null, setUpsell: (upsell) => set({ upsell }) }),
+    { name: 'bunny-sip-plus', storage },
+  ),
 )
 
 const current = (status: PlusStatus | null | undefined, now: number) =>
@@ -28,10 +37,10 @@ export function isPlusActive(now = Date.now()): boolean {
 }
 
 export function usePlus(): boolean {
-  const device = usePlusStore((s) => s.device)
-  const server = useApp((s) => s.store?.plus)
-  const now = Date.now()
-  return current(device, now) || current(server, now)
+  // Checked inside the selectors, so a render stays pure and re-renders only when the answer changes.
+  const device = usePlusStore((s) => current(s.device, Date.now()))
+  const server = useApp((s) => current(s.store?.plus, Date.now()))
+  return device || server
 }
 
 /** Opens the Plus sheet for a tapped item, or the full paywall when no item is given. */

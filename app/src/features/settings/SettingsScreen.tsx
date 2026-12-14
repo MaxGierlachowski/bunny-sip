@@ -18,6 +18,7 @@ import { useApp } from '@/store'
 import { CupsSection } from './CupsSection'
 import { exportCsv } from './export'
 import { Block, Screen, Section } from './parts'
+import { PlusSection } from './PlusSection'
 import { usePrefs } from './prefs'
 import { RemindersSection, RhythmSection } from './RemindersSection'
 import { checkForUpdate, installRelease, useUpdate } from './update'
@@ -26,6 +27,7 @@ import { checkForUpdate, installRelease, useUpdate } from './update'
 export function SettingsScreen() {
   return (
     <Screen title={t('Einstellungen', 'Settings')}>
+      <PlusSection />
       <GoalSection />
       <UnitsSection />
       <CupsSection />

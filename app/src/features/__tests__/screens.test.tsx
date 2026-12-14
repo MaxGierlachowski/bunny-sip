@@ -97,6 +97,14 @@ test('onboarding saves name and goal, then completes', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Continue' }))
   await fireEvent.press(screen.getByRole('button', { name: 'Not now' }))
 
+  // Step 5 "Your plan": the result, then the Plus paywall once; "Not now" there finishes.
+  expect(screen.getByText('Your plan is ready')).toBeOnTheScreen()
+  expect(screen.getByText('2.8 litres')).toBeOnTheScreen()
+  expect(useApp.getState().onboarded).toBe(false)
+  await fireEvent.press(screen.getByRole('button', { name: 'Continue' }))
+  expect(screen.getByText('Mümmel has more to show')).toBeOnTheScreen()
+  await fireEvent.press(screen.getByRole('button', { name: 'Not now' }))
+
   const s = useApp.getState()
   expect(s.onboarded).toBe(true)
   expect(s.settings).toMatchObject({ bunnyName: 'Mümmel', goalMl: 2750, activity: 'high' })

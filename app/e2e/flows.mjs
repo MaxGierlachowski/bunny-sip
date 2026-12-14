@@ -151,6 +151,11 @@ async function onboard(page, origin, name, goalClicks) {
   await button(page, 'Continue').click()
   await page.getByText('Gentle reminders?').waitFor()
   await button(page, 'Not now').click()
+  await page.getByText('Your plan is ready').waitFor()
+  await button(page, 'Continue').click()
+  // The web build buys through the fake store, so the Plus paywall follows "Your plan"; Not now ends onboarding.
+  await page.getByText(`${name} has more to show`).waitFor()
+  await button(page, 'Not now').click()
   await page.getByTestId('today-total').waitFor()
   return goal
 }
@@ -547,6 +552,10 @@ try {
       ['Account', () => openSettingsRow(phone, /^Account, /)],
       ['Connect watch', () => phone.goto(`${origin}/connect-watch`)],
       ['Drink sheet', () => phone.goto(`${origin}/drink`)],
+      ['Shop', () => phone.goto(`${origin}/shop`)],
+      ['Paywall', () => phone.goto(`${origin}/plus?placement=settings`)],
+      ['Plans', () => button(phone, 'Continue').click()],
+      ['Plus sheet', () => phone.goto(`${origin}/plus?placement=legendary&item=moon-cape`)],
     ]
     const problems = []
     for (const [name, open] of screens) {
@@ -573,6 +582,37 @@ try {
     }
     await phone.goto(origin)
     assert.deepEqual(problems, [])
+  })
+
+  await flow('17 onboarding: skip ends it without the paywall', () => [], async () => {
+    const fresh = await newDevice(browser, 'skip')
+    await fresh.goto(origin)
+    await fresh.getByLabel('What should I be called?').fill('Pip')
+    await button(fresh, 'Let’s go').click()
+    await button(fresh, 'Skip').click()
+    await fresh.getByTestId('today-total').waitFor()
+    assert.equal((await store(fresh)).onboarded, true)
+    await fresh.context().close()
+  })
+
+  await flow('18 Plus: Settings shows the Plus row, a fake yearly purchase turns Plus on', () => [], async () => {
+    const plus = await newDevice(browser, 'plus')
+    await onboard(plus, origin, 'Hazel', 0)
+    await tab(plus, 'Settings')
+    await plus.getByText('Bunny Sip Plus').first().waitFor()
+    await plus.getByRole('button', { name: /^Coins and mystery boxes/ }).waitFor()
+    await button(plus, 'See Plus').click()
+    await plus.getByText('Hazel has more to show').waitFor()
+    await button(plus, 'Continue').click()
+    await radio(plus, /^Yearly/).waitFor()
+    assert.equal(await plus.getByRole('radio', { name: /^Yearly/ }).getAttribute('aria-checked'), 'true')
+    await plus.getByRole('button', { name: /^Start free week, then 29,99 € a year/ }).click()
+    await plus.getByText('Welcome to Plus!').waitFor()
+    await plus.getByText('Plus trial is on').waitFor()
+    await plus.getByText(/^Trial until /).waitFor()
+    await plus.getByRole('button', { name: /^Manage subscription/ }).waitFor()
+    assert.equal(await button(plus, 'See Plus').count(), 0)
+    await plus.context().close()
   })
 
   await flow('14 large data set: 3 years of drinks render fast', () => [], async () => {

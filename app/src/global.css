@@ -30,6 +30,16 @@
       --color-border: #f1e4da;
       --color-input: #eadbd0;
       --color-ring: #ff8fb1;
+      /* Bunny Sip Plus (same in every colour theme): berry Plus, amber gold legendary, purple epic. */
+      --color-plus: #c93a74;
+      --color-plus-soft: #ff8fb1;
+      --color-plus-ground: #ffeaf3;
+      --color-legendary: #a85d12;
+      --color-legendary-soft: #ffb347;
+      --color-legendary-ground: #fff2db;
+      --color-epic: #9b6bff;
+      --color-epic-ground: #f1e6ff;
+      --color-coin-light: #ffd166;
     }
 
     @variant dark {
@@ -50,6 +60,15 @@
       --color-border: #332c3f;
       --color-input: #3d3549;
       --color-ring: #ff9dbb;
+      --color-plus: #ff8fc0;
+      --color-plus-soft: #ff9dbb;
+      --color-plus-ground: #3a2234;
+      --color-legendary: #ffc061;
+      --color-legendary-soft: #ffb347;
+      --color-legendary-ground: #3b2c16;
+      --color-epic: #9b6bff;
+      --color-epic-ground: #f1e6ff;
+      --color-coin-light: #ffd166;
     }
   }
 }

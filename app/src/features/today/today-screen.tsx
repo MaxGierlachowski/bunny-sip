@@ -6,6 +6,7 @@ import { BunnyScene } from '@/components/bunny/BunnyScene'
 import { Confetti } from '@/components/bunny/Confetti'
 import { Button, ScreenScroll, Text } from '@/components/ui'
 import { FriendsToday } from '@/features/friends/friends-today'
+import { WeeklyUpsell } from '@/features/plus/upsell-card'
 import { t } from '@/lib/lang'
 import { useApp } from '@/store'
 import { EntryList } from './entry-list'
@@ -76,6 +77,8 @@ export function TodayScreen() {
         </View>
         <TodayProgress stats={stats} units={settings.units} name={name} />
       </View>
+
+      <WeeklyUpsell weekKey={path.weekKey} dayKey={stats.dayKey} success={path.complete && stats.drankMl >= stats.goalMl} />
 
       <QuickAdd cups={settings.cups} units={settings.units} />
 

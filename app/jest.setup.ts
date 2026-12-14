@@ -16,3 +16,6 @@ jest.mock('react-native-gesture-handler', () => {
     useSimultaneousGestures: gesture,
   }
 })
+
+// Purchases: the web build's fake store (instant purchases, fixed prices) instead of the RevenueCat native module.
+jest.mock('@/lib/purchases', () => jest.requireActual('@/lib/purchases.web'))

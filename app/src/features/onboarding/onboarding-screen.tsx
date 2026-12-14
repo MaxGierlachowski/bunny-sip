@@ -4,22 +4,27 @@ import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, View } from 'r
 import Animated, { FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight, LinearTransition } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button, EdgeFade } from '@/components/ui'
+import { Paywall } from '@/features/plus/paywall'
 import { requestReminders } from '@/features/reminders'
 import { t } from '@/lib/lang'
+import * as purchases from '@/lib/purchases'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { useApp } from '@/store'
 import { draftFrom, draftSettings, type Draft } from './draft'
 import { GoalStep } from './goal-step'
 import { HelloStep } from './hello-step'
+import { PlanStep } from './plan-step'
 import { ReminderStep } from './reminder-step'
 import { RhythmStep } from './rhythm-step'
 
-const STEPS = [HelloStep, GoalStep, RhythmStep, ReminderStep]
+const STEPS = [HelloStep, GoalStep, RhythmStep, ReminderStep, PlanStep]
+const REMINDERS = STEPS.indexOf(ReminderStep)
 
 /**
- * First run: name the bunny, set the goal, the day rhythm and (optionally) reminders. Skippable after step 1.
- * Everything is saved at the end; completeOnboarding() then lets the root layout show the app.
+ * First run: name the bunny, set the goal, the day rhythm, (optionally) reminders and "Dein Plan" with the result.
+ * Skippable after step 1. Everything is saved at the end; completeOnboarding() then lets the root layout show the app.
+ * After "Dein Plan" the Plus paywall shows once (where purchases are possible); closing it finishes too.
  */
 export function OnboardingScreen() {
   const insets = useSafeAreaInsets()
@@ -27,6 +32,7 @@ export function OnboardingScreen() {
   const [step, setStep] = useState(0)
   const [forward, setForward] = useState(true)
   const [busy, setBusy] = useState(false)
+  const [paywall, setPaywall] = useState(false)
   const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const go = (to: number) => {
     setForward(to > step)
@@ -34,17 +40,29 @@ export function OnboardingScreen() {
   }
   const next = () => go(Math.min(step + 1, STEPS.length - 1))
 
-  const finish = async (reminders: boolean) => {
-    const { updateSettings, completeOnboarding } = useApp.getState()
-    updateSettings(draftSettings(draft))
-    if (reminders) {
-      setBusy(true)
-      const granted = await requestReminders().catch(() => false)
-      if (!granted && Platform.OS !== 'web') {
-        toast(t('Kein Problem, du kannst Erinnerungen später in den Einstellungen einschalten.', 'No problem, you can turn on reminders later in Settings.'))
-      }
+  const save = () => useApp.getState().updateSettings(draftSettings(draft))
+  const finish = () => {
+    save()
+    useApp.getState().completeOnboarding()
+  }
+
+  // The paywall shows the saved bunny name; without purchases (GitHub build) onboarding just ends.
+  const toPaywall = () => {
+    if (!purchases.available()) return finish()
+    save()
+    setPaywall(true)
+  }
+
+  // Reminders need the saved rhythm before the permission prompt and the scheduling.
+  const remind = async () => {
+    save()
+    setBusy(true)
+    const granted = await requestReminders().catch(() => false)
+    setBusy(false)
+    if (!granted && Platform.OS !== 'web') {
+      toast(t('Kein Problem, du kannst Erinnerungen später in den Einstellungen einschalten.', 'No problem, you can turn on reminders later in Settings.'))
     }
-    completeOnboarding()
+    next()
   }
 
   // Android back goes one step back instead of leaving the app.
@@ -60,6 +78,8 @@ export function OnboardingScreen() {
   const Step = STEPS[step]
   const last = step === STEPS.length - 1
 
+  if (paywall) return <Paywall placement="onboarding" onClose={finish} />
+
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} className="flex-1 bg-background">
       <View className="min-h-16 flex-row items-center px-3" style={{ paddingTop: insets.top + 4 }}>
@@ -69,7 +89,7 @@ export function OnboardingScreen() {
         <Dots step={step} count={STEPS.length} />
         <View className="flex-1 items-end">
           {step > 0 && !last && (
-            <Button variant="ghost" size="sm" onPress={() => finish(false)} haptic="select">
+            <Button variant="ghost" size="sm" onPress={finish} haptic="select">
               {t('Überspringen', 'Skip')}
             </Button>
           )}
@@ -87,15 +107,19 @@ export function OnboardingScreen() {
       </View>
 
       <View className="gap-1 px-6 pt-2" style={{ paddingBottom: insets.bottom + 12 }}>
-        {last ? (
+        {step === REMINDERS ? (
           <>
-            <Button size="lg" icon={Bell} loading={busy} onPress={() => finish(true)}>
+            <Button size="lg" icon={Bell} loading={busy} onPress={() => void remind()}>
               {t('Erinnere mich', 'Remind me')}
             </Button>
-            <Button variant="ghost" onPress={() => finish(false)} disabled={busy} haptic="select">
+            <Button variant="ghost" onPress={next} disabled={busy} haptic="select">
               {t('Nicht jetzt', 'Not now')}
             </Button>
           </>
+        ) : last ? (
+          <Button size="lg" onPress={toPaywall}>
+            {t('Weiter', 'Continue')}
+          </Button>
         ) : (
           <Button size="lg" onPress={next}>
             {step === 0 ? t('Los geht’s', 'Let’s go') : t('Weiter', 'Continue')}
