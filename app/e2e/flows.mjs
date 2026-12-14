@@ -465,6 +465,8 @@ try {
     const watch = await serverState(granted.data.access_token)
     assert.equal(active(watch.entries).length, active((await store(phone)).entries).length)
     await button(phone, 'Done').click()
+    // Done goes back to Settings; wait for it, so the next flow's page load does not race the navigation.
+    await phone.waitForURL((url) => !url.pathname.startsWith('/connect-watch'))
   })
 
   await flow('12 reload keeps everything (local first)', () => [phone], async () => {
