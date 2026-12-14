@@ -152,13 +152,18 @@ export function openDb(dataDir = process.env.DATA_DIR ?? './data') {
   return db
 }
 
-/** Deletes expired sessions and device codes (Better Auth only drops them when they are used again) and old push log rows. */
+/**
+ * Deletes expired sessions and device codes (Better Auth only drops them when they are used again), old push log rows and
+ * month old store events of unknown (anonymous) RevenueCat users.
+ */
 export function purgeExpired(db: Db, now = new Date()) {
   const cutoff = now.toISOString()
   db.prepare('DELETE FROM "session" WHERE "expiresAt" < ?').run(cutoff)
   db.prepare('DELETE FROM "deviceCode" WHERE "expiresAt" < ?').run(cutoff)
   // Throttles look back two hours at most, goal pushes one local day.
   db.prepare('DELETE FROM push_log WHERE sent_at < ?').run(new Date(now.getTime() - 3 * 24 * 3600_000).toISOString())
+  const monthAgo = new Date(now.getTime() - 30 * 24 * 3600_000).toISOString()
+  db.prepare('DELETE FROM store_events WHERE user_id IS NULL AND received_at < ?').run(monthAgo)
 }
 
 export type Db = ReturnType<typeof openDb>

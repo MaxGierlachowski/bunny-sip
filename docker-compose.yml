@@ -18,7 +18,8 @@ services:
       FIREBASE_SERVICE_ACCOUNT: ${FIREBASE_SERVICE_ACCOUNT:-}
       # Optional: the Authorization value of the RevenueCat webhook. The store webhook answers 503 without it.
       REVENUECAT_WEBHOOK_SECRET: ${REVENUECAT_WEBHOOK_SECRET:-}
-      # Optional: RevenueCat secret API key (sk_...) to refresh Plus status from RevenueCat after each webhook.
+      # Recommended: RevenueCat secret API key (sk_...) to refresh Plus status from RevenueCat (after webhooks and on
+      # GET /api/store); needed when a guest buys Plus and signs up later.
       REVENUECAT_API_KEY: ${REVENUECAT_API_KEY:-}
     volumes:
       - bunny-data:/data

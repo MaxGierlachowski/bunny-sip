@@ -22,7 +22,7 @@ npm run typecheck
 | `TRUSTED_ORIGINS` | empty | Extra comma separated web origins for CORS and auth. Always allowed: `bunnysip://`; outside production also `http://localhost:8081`, `http://localhost:4173`, `http://127.0.0.1:4173`. |
 | `FIREBASE_SERVICE_ACCOUNT` | none | Firebase service account JSON as one string (`project_id`, `client_email`, `private_key`; Firebase console → Project settings → Service accounts → Generate new private key). Enables friend push notifications via FCM HTTP v1. Without it push is off (logged once at startup); everything else works. Keep it secret like `BETTER_AUTH_SECRET`. |
 | `REVENUECAT_WEBHOOK_SECRET` | none | The Authorization header value set for the webhook in RevenueCat (Project → Integrations → Webhooks, URL `https://<server>/api/store/revenuecat`), e.g. `openssl rand -hex 32`; `Bearer <value>` works too. Without it `POST /api/store/revenuecat` answers `503` and no purchases reach the server. Keep it secret. |
-| `REVENUECAT_API_KEY` | none | Optional RevenueCat secret API key (`sk_…`, v1). When set, the server reads the user's Plus status from `GET https://api.revenuecat.com/v1/subscribers/{id}` after every webhook instead of trusting event order. Keep it secret. |
+| `REVENUECAT_API_KEY` | none | Recommended RevenueCat secret API key (`sk_…`, v1). The server reads the user's Plus status from `GET https://api.revenuecat.com/v1/subscribers/{id}` after every webhook (instead of trusting event order) and on `GET /api/store` (at most every 10 minutes per user). Needed for a guest who buys Plus and signs up later: RevenueCat links the purchase to the account without a webhook, so only this refresh tells the server. Keep it secret. |
 
 ## Authentication
 
@@ -184,7 +184,7 @@ Types `StoreState`, `PlusStatus` and `BoxResult` are in `shared/types.ts`.
 | Route | Auth | Body | Answer |
 | --- | --- | --- | --- |
 | `POST /api/store/revenuecat` | `Authorization: <REVENUECAT_WEBHOOK_SECRET>` | RevenueCat webhook `{ "api_version", "event" }`, up to 64 KB | `{ "ok": true }`. `401` wrong secret, `400` no `event.id` / `event.type`, `503` secret not configured. |
-| `GET /api/store` | bearer | | `StoreState` |
+| `GET /api/store` | bearer | | `StoreState`. With `REVENUECAT_API_KEY` the Plus status is first refreshed from RevenueCat (at most every 10 minutes per user). |
 | `POST /api/shop/box` | bearer (phone) | `{ "source": "bought:1", "owned": ["party-hat", …] }` | `BoxResult` `{ source, item, rarity, coins, store }`. `409 NO_BOX` when the source is not a closed box of this user, `403 PLUS_REQUIRED` for `bonus:` and `challenge:` sources without Plus, `429` after 60 opens per hour. |
 
 Webhook rules:
@@ -195,14 +195,15 @@ Webhook rules:
   `UNCANCELLATION`, `SUBSCRIPTION_EXTENDED`, `REFUND_REVERSED` and `CANCELLATION` set Plus active until `expiration_at_ms`
   (so a cancelled subscription stays active until it runs out), `BILLING_ISSUE` until `grace_period_expiration_at_ms`, `EXPIRATION` ends it.
   `plan` comes from the product id (`yearly` / `monthly`), `trial` from `period_type: TRIAL`. An event older than the stored status is ignored.
-  `TRANSFER` moves the Plus status from `transferred_from` to `transferred_to`.
+  `TRANSFER` moves the Plus status from `transferred_from` to `transferred_to`; from an unknown (anonymous) id only the REST refresh can set it.
 - `NON_RENEWING_PURCHASE` of a coin pack credits its coins (+20 % while Plus is active), of a box pack its boxes, once per `transaction_id`.
   Sandbox purchases count and are flagged. A `CANCELLATION` of a coin or box pack (refund) takes it back.
 - With `REVENUECAT_API_KEY` the Plus status is then replaced by RevenueCat's own (`GET /v1/subscribers/{id}`); a failed call keeps the event's status.
+- Events of unknown app user ids are deleted after 30 days.
 
 `StoreState.coins` = coin packs + 150 Plus coins per calendar month (UTC, granted on the first store read, sync or webhook of the month while Plus
-is active) + coins paid out by boxes. Box sources are `bought:<n>` (1 to `boxesBought`), `bonus:<weekKey>` (`settings.bonus[weekKey] >= 1`) and
-`challenge:<YYYY-MM:id>` (a claimed challenge with a box reward), from the synced settings; `shared/shop.ts` `rollBox` picks the item with Plus
+is active) + coins paid out by boxes. Box sources are `bought:<n>` (1 to `boxesBought`), `bonus:<weekKey>` (`settings.bonus[weekKey] >= 1`, this week or up to 8 weeks back) and
+`challenge:<YYYY-MM:id>` (a claimed challenge with a box reward, this or last month; months and weeks by UTC with a day of slack), from the synced settings; `shared/shop.ts` `rollBox` picks the item with Plus
 or free odds, never one in `owned`, the synced wardrobe, earlier box wins or challenge items, and pays coins when every item of the rolled rarity is owned.
 
 ## Push notifications

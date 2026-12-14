@@ -5,7 +5,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { Hono, MiddlewareHandler } from 'hono'
 import * as z from 'zod'
-import { challengeReward } from '../../shared/challenges.ts'
+import { challengeReward, monthOf } from '../../shared/challenges.ts'
+import { addDays, weekday } from '../../shared/day.ts'
 import { PLUS_ENTITLEMENT, PLUS_MONTHLY_COINS, PRODUCTS, closedBoxes, packCoins, rollBox, type ProductId } from '../../shared/shop.ts'
 import type { BoxResult, PlusStatus, Settings, StoreState } from '../../shared/types.ts'
 import type { Env } from './app.ts'
@@ -15,7 +16,10 @@ import { Limiter, tooMany } from './security.ts'
 export type StoreOptions = {
   /** REVENUECAT_WEBHOOK_SECRET: the Authorization value set for the webhook in RevenueCat. Without it the webhook answers 503. */
   webhookSecret?: string
-  /** REVENUECAT_API_KEY: secret API key. When set, Plus status is refreshed from RevenueCat's REST API after each webhook. */
+  /**
+   * REVENUECAT_API_KEY: secret API key. When set, Plus status is refreshed from RevenueCat's REST API after each webhook and on
+   * GET /api/store (at most every 10 minutes per user), which also catches a guest purchase aliased to an account later.
+   */
   apiKey?: string
   fetch?: typeof fetch
   /** Box rolls, Math.random when missing. */
@@ -23,8 +27,21 @@ export type StoreOptions = {
 }
 
 const REST_URL = 'https://api.revenuecat.com/v1/subscribers/'
+const REFRESH_EVERY = 10 * 60_000
+/** Bonus boxes stay openable this many weeks. */
+const BONUS_WEEKS = 8
 /** Events that change Plus status; CANCELLATION keeps Plus until expiry, BILLING_ISSUE until the grace period ends. */
-const SUBSCRIPTION_EVENTS = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHANGE', 'UNCANCELLATION', 'SUBSCRIPTION_EXTENDED', 'REFUND_REVERSED', 'CANCELLATION', 'BILLING_ISSUE', 'EXPIRATION'])
+const SUBSCRIPTION_EVENTS = new Set([
+  'INITIAL_PURCHASE',
+  'RENEWAL',
+  'PRODUCT_CHANGE',
+  'UNCANCELLATION',
+  'SUBSCRIPTION_EXTENDED',
+  'REFUND_REVERSED',
+  'CANCELLATION',
+  'BILLING_ISSUE',
+  'EXPIRATION',
+])
 
 const appUserIds = z.array(z.string().max(200)).max(100).nullish()
 const eventSchema = z.object({
@@ -46,6 +63,15 @@ const eventSchema = z.object({
 })
 type StoreEvent = z.infer<typeof eventSchema>
 const webhookSchema = z.object({ event: eventSchema })
+
+function parseEvent(raw: string): StoreEvent | null {
+  try {
+    const parsed = webhookSchema.safeParse(JSON.parse(raw))
+    return parsed.success ? parsed.data.event : null
+  } catch {
+    return null
+  }
+}
 const boxSchema = z.object({ source: z.string().min(1).max(80), owned: z.array(z.string().max(40)).max(500) })
 
 const iso = (ms: number | null | undefined) => (ms == null ? null : new Date(ms).toISOString())
@@ -75,14 +101,16 @@ export function plusStatus(db: Db, userId: string, now = new Date()): PlusStatus
 function savePlus(db: Db, userId: string, plus: PlusStatus, updated: number) {
   db.prepare(`
     INSERT INTO plus_status (user_id, active, until, plan, trial, updated) VALUES (?, ?, ?, ?, ?, ?)
-    ON CONFLICT (user_id) DO UPDATE SET active = excluded.active, until = excluded.until, plan = excluded.plan, trial = excluded.trial, updated = excluded.updated
+    ON CONFLICT (user_id) DO UPDATE SET
+      active = excluded.active, until = excluded.until, plan = excluded.plan, trial = excluded.trial, updated = excluded.updated
     WHERE excluded.updated >= plus_status.updated`).run(userId, plus.active ? 1 : 0, plus.until, plus.plan, plus.trial ? 1 : 0, updated)
 }
 
 /** 150 coins once per calendar month (UTC) while Plus is active. */
 function grantPlusCoins(db: Db, userId: string, now: Date) {
   if (!plusStatus(db, userId, now).active) return
-  db.prepare('INSERT OR IGNORE INTO plus_coins (user_id, month, coins) VALUES (?, ?, ?)').run(userId, now.toISOString().slice(0, 7), PLUS_MONTHLY_COINS)
+  db.prepare('INSERT OR IGNORE INTO plus_coins (user_id, month, coins) VALUES (?, ?, ?)')
+    .run(userId, now.toISOString().slice(0, 7), PLUS_MONTHLY_COINS)
 }
 
 /** The user's StoreState. Grants this month's Plus coins first, so every read (sync, GET /api/store, webhooks) pays them out. */
@@ -91,8 +119,12 @@ export function storeState(db: Db, userId: string, now = new Date()): StoreState
   const bought = db
     .prepare('SELECT coalesce(sum(coins), 0) AS coins, coalesce(sum(boxes), 0) AS boxes FROM store_purchases WHERE user_id = ? AND refunded = 0')
     .get(userId) as { coins: number; boxes: number }
-  const { monthly } = db.prepare('SELECT coalesce(sum(coins), 0) AS monthly FROM plus_coins WHERE user_id = ?').get(userId) as { monthly: number }
-  const opens = db.prepare('SELECT source, item, coins FROM box_opens WHERE user_id = ? ORDER BY opened_at, source').all(userId) as { source: string; item: string | null; coins: number }[]
+  const { monthly } = db
+    .prepare('SELECT coalesce(sum(coins), 0) AS monthly FROM plus_coins WHERE user_id = ?')
+    .get(userId) as { monthly: number }
+  const opens = db
+    .prepare('SELECT source, item, coins FROM box_opens WHERE user_id = ? ORDER BY opened_at, source')
+    .all(userId) as { source: string; item: string | null; coins: number }[]
   return {
     plus: plusStatus(db, userId, now),
     coins: bought.coins + monthly + opens.reduce((sum, o) => sum + o.coins, 0),
@@ -109,13 +141,15 @@ function applyEvent(db: Db, e: StoreEvent, userId: string) {
   if (e.type === 'NON_RENEWING_PURCHASE' && product) {
     const coins = product.kind === 'coins' ? packCoins(product.amount, plusStatus(db, userId).active) : 0
     const boxes = product.kind === 'boxes' ? product.amount : 0
+    const sandbox = e.environment === 'SANDBOX' ? 1 : 0
     db.prepare(`
       INSERT OR IGNORE INTO store_purchases (transaction_id, user_id, product, coins, boxes, sandbox, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)`).run(e.transaction_id ?? e.id, userId, e.product_id!, coins, boxes, e.environment === 'SANDBOX' ? 1 : 0, new Date().toISOString())
+      VALUES (?, ?, ?, ?, ?, ?, ?)`).run(e.transaction_id ?? e.id, userId, e.product_id!, coins, boxes, sandbox, new Date().toISOString())
   } else if (e.type === 'CANCELLATION' && product) {
     // A refunded coin pack or box pack.
     db.prepare('UPDATE store_purchases SET refunded = 1 WHERE transaction_id = ? AND user_id = ?').run(e.transaction_id ?? '', userId)
   } else if (e.type === 'TRANSFER') {
+    // From an anonymous id we know nothing to move: the REST refresh after the webhook sets the destination's status.
     const from = knownUser(db, e.transferred_from ?? [])
     if (!from || from === userId || !db.prepare('SELECT 1 FROM plus_status WHERE user_id = ?').get(from)) return
     const plus = plusStatus(db, from)
@@ -123,16 +157,18 @@ function applyEvent(db: Db, e: StoreEvent, userId: string) {
     savePlus(db, from, { ...plus, active: false }, updated)
   } else if (SUBSCRIPTION_EVENTS.has(e.type) && isPlus(e)) {
     const until = e.type === 'BILLING_ISSUE' ? (e.grace_period_expiration_at_ms ?? e.expiration_at_ms) : e.expiration_at_ms
-    savePlus(db, userId, { active: e.type !== 'EXPIRATION', until: iso(until), plan: planOf(e.product_id ?? ''), trial: e.period_type === 'TRIAL' }, updated)
+    const plus = { active: e.type !== 'EXPIRATION', until: iso(until), plan: planOf(e.product_id ?? ''), trial: e.period_type === 'TRIAL' }
+    savePlus(db, userId, plus, updated)
   }
 }
 
-type Subscriber = {
-  subscriber?: {
-    entitlements?: Record<string, { expires_date?: string | null; grace_period_expires_date?: string | null; product_identifier?: string; product_plan_identifier?: string }>
-    subscriptions?: Record<string, { period_type?: string }>
-  }
+type Entitlement = {
+  expires_date?: string | null
+  grace_period_expires_date?: string | null
+  product_identifier?: string
+  product_plan_identifier?: string
 }
+type Subscriber = { subscriber?: { entitlements?: Record<string, Entitlement>; subscriptions?: Record<string, { period_type?: string }> } }
 
 /** Replaces the stored Plus status with RevenueCat's (GET /v1/subscribers/{id}). Failures are logged and keep the event's status. */
 async function refreshPlus(db: Db, userId: string, options: StoreOptions) {
@@ -176,6 +212,19 @@ function ownedItems(settings: Partial<Settings>, store: StoreState) {
   return [...(settings.wardrobe ?? []), ...store.items, ...challengeItems]
 }
 
+/**
+ * Bonus boxes of the last BONUS_WEEKS weeks and challenge boxes of this or last month. "Now" is UTC, so a day of slack
+ * covers users ahead of UTC.
+ */
+function recentSource(source: string, now: Date) {
+  const today = now.toISOString().slice(0, 10)
+  const key = source.slice(source.indexOf(':') + 1)
+  if (source.startsWith('bonus:')) return key <= addDays(today, 1) && key >= addDays(today, -weekday(today) - 7 * BONUS_WEEKS)
+  if (!source.startsWith('challenge:')) return true
+  const months = [monthOf(addDays(today, 1)), monthOf(today), monthOf(addDays(`${monthOf(today)}-01`, -1))]
+  return months.includes(monthOf(key))
+}
+
 function syncedSettings(db: Db, userId: string): Partial<Settings> {
   const row = db.prepare('SELECT json FROM settings WHERE user_id = ?').get(userId) as { json: string } | undefined
   return row ? (JSON.parse(row.json) as Settings) : {}
@@ -184,17 +233,14 @@ function syncedSettings(db: Db, userId: string): Partial<Settings> {
 /** Store routes: the RevenueCat webhook, the store state and opening boxes. `user` signs in, `phone` also refuses watch tokens. */
 export function storeRoutes(app: Hono<Env>, db: Db, options: StoreOptions, user: MiddlewareHandler<Env>, phone: MiddlewareHandler<Env>) {
   const boxOpens = new Limiter(60, 3600_000)
+  const refreshes = new Limiter(1, REFRESH_EVERY)
 
   app.post('/api/store/revenuecat', async (c) => {
     if (!options.webhookSecret) return c.json({ error: 'Store webhook not configured' }, 503)
     if (!authorized(c.req.header('authorization'), options.webhookSecret)) return c.json({ error: 'Unauthorized' }, 401)
     const raw = await c.req.text()
-    let parsed
-    try {
-      parsed = webhookSchema.safeParse(JSON.parse(raw))
-    } catch {}
-    if (!parsed?.success) return c.json({ error: 'Invalid event' }, 400)
-    const e = parsed.data.event
+    const e = parseEvent(raw)
+    if (!e) return c.json({ error: 'Invalid event' }, 400)
     const userId = eventUser(db, e)
     const isNew = transaction(db, () => {
       const { changes } = db
@@ -213,7 +259,14 @@ export function storeRoutes(app: Hono<Env>, db: Db, options: StoreOptions, user:
     return c.json({ ok: true })
   })
 
-  app.get('/api/store', user, (c) => c.json(storeState(db, c.get('userId'))))
+  app.get('/api/store', user, async (c) => {
+    const me = c.get('userId')
+    if (options.apiKey && !refreshes.retryAfter(me)) {
+      refreshes.hit(me)
+      await refreshPlus(db, me, options)
+    }
+    return c.json(storeState(db, me))
+  })
 
   app.post('/api/shop/box', phone, async (c) => {
     const me = c.get('userId')
@@ -226,7 +279,7 @@ export function storeRoutes(app: Hono<Env>, db: Db, options: StoreOptions, user:
     const result = transaction(db, (): BoxResult | 'none' | 'plus' => {
       const settings = syncedSettings(db, me)
       const store = storeState(db, me)
-      if (!closedBoxes(settings, store).includes(source)) return 'none'
+      if (!recentSource(source, new Date()) || !closedBoxes(settings, store).includes(source)) return 'none'
       if (!source.startsWith('bought:') && !store.plus.active) return 'plus'
       const roll = rollBox([...owned, ...ownedItems(settings, store)], store.plus.active, options.random)
       db.prepare('INSERT INTO box_opens (user_id, source, item, rarity, coins, opened_at) VALUES (?, ?, ?, ?, ?, ?)')

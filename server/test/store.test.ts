@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { purgeExpired } from '../src/db.ts'
 import { storeState, type StoreOptions } from '../src/store.ts'
-import { challengesFor } from '../../shared/challenges.ts'
+import { challengesFor, monthOf } from '../../shared/challenges.ts'
+import { addDays, weekday } from '../../shared/day.ts'
 import { BOX_COINS, BOX_POOL } from '../../shared/shop.ts'
 import type { BoxResult, FriendsResponse, StoreState } from '../../shared/types.ts'
 import { del, emptyStore, get, post, settings, signUp, syncAs, testApp, type App } from './helpers.ts'
@@ -52,6 +54,27 @@ async function send(app: App, body: unknown) {
   const res = await webhook(app, body)
   assert.equal(res.status, 200, await res.clone().text())
 }
+
+/** A fake RevenueCat REST API; `state.plus` is the user's `plus` entitlement, none when null. */
+function fakeRevenueCat() {
+  const calls: { url: string; auth: string | null }[] = []
+  const state: { plus: Record<string, unknown> | null } = { plus: null }
+  const fetch = (async (url: string, init?: RequestInit) => {
+    calls.push({ url, auth: new Headers(init?.headers).get('authorization') })
+    const entitlements = state.plus ? { plus: state.plus } : {}
+    return Response.json({ subscriber: { entitlements, subscriptions: { plus: { period_type: 'trial' } } } })
+  }) as typeof globalThis.fetch
+  return { calls, state, fetch }
+}
+const MONTHLY = { expires_date: '2099-01-01T00:00:00Z', grace_period_expires_date: null, product_identifier: 'plus', product_plan_identifier: 'monthly' }
+const REFRESHED = { active: true, until: '2099-01-01T00:00:00.000Z', plan: 'monthly', trial: true }
+
+const today = new Date().toISOString().slice(0, 10)
+const monday = addDays(today, -weekday(today))
+const thisMonth = monthOf(today)
+const monthBefore = (month: string) => monthOf(addDays(`${month}-01`, -1))
+/** Claim key of the month's challenge that wins a box. */
+const boxChallenge = (month: string) => `${month}:${challengesFor(month).find((c) => c.reward.kind === 'box')!.id}`
 
 const getStore = async (app: App, token: string) => (await (await get(app, '/api/store', token)).json()) as StoreState
 const openBox = (app: App, token: string, source: string, owned: string[] = []) => post(app, '/api/shop/box', { source, owned }, token)
@@ -196,21 +219,34 @@ test('the wardrobe from synced settings counts as owned', async () => {
 
 test('bonus and challenge boxes need Plus', async () => {
   const { app, token, id } = await setup({ random: () => 0.99 })
-  const boxChallenge = challengesFor('2026-12').find((c) => c.reward.kind === 'box')!
-  const challengeKey = `2026-12:${boxChallenge.id}`
-  await syncAs(app, token, { cursor: 0, entries: [], settings: settings({ bonus: { '2026-12-07': 1, '2026-12-14': 0.5 }, challenges: [challengeKey] }) })
-  for (const source of ['bonus:2026-12-07', `challenge:${challengeKey}`]) {
+  const lastWeek = addDays(monday, -7)
+  const challengeKey = boxChallenge(thisMonth)
+  await syncAs(app, token, { cursor: 0, entries: [], settings: settings({ bonus: { [lastWeek]: 1, [monday]: 0.5 }, challenges: [challengeKey] }) })
+  for (const source of [`bonus:${lastWeek}`, `challenge:${challengeKey}`]) {
     const res = await openBox(app, token, source)
     assert.equal(res.status, 403)
     assert.equal(((await res.json()) as { code: string }).code, 'PLUS_REQUIRED')
   }
-  assert.equal((await openBox(app, token, 'bonus:2026-12-14')).status, 409, 'bonus path not walked to the end')
+  assert.equal((await openBox(app, token, `bonus:${monday}`)).status, 409, 'bonus path not walked to the end')
 
   await send(app, event(id))
-  const bonus = (await (await openBox(app, token, 'bonus:2026-12-07')).json()) as BoxResult
+  const bonus = (await (await openBox(app, token, `bonus:${lastWeek}`)).json()) as BoxResult
   assert.equal(bonus.rarity, 'legendary', 'Plus odds include legendaries')
   assert.equal((await openBox(app, token, `challenge:${challengeKey}`)).status, 200)
-  assert.deepEqual((await getStore(app, token)).opened, ['bonus:2026-12-07', `challenge:${challengeKey}`])
+  assert.deepEqual((await getStore(app, token)).opened, [`bonus:${lastWeek}`, `challenge:${challengeKey}`])
+})
+
+test('bonus boxes open for 8 weeks and up to this week, challenge boxes for this and last month', async () => {
+  const { app, token, id } = await setup()
+  const [future, oldest, tooOld] = [addDays(monday, 14), addDays(monday, -56), addDays(monday, -63)]
+  const [current, last, tooLate] = [thisMonth, monthBefore(thisMonth), monthBefore(monthBefore(thisMonth))].map(boxChallenge)
+  const bonus = { [future]: 1, [oldest]: 1, [tooOld]: 1 }
+  await syncAs(app, token, { cursor: 0, entries: [], settings: settings({ bonus, challenges: [current, last, tooLate] }) })
+  await send(app, event(id))
+  const sources = [future, oldest, tooOld].map((week) => `bonus:${week}`).concat([current, last, tooLate].map((key) => `challenge:${key}`))
+  const statuses = []
+  for (const source of sources) statuses.push((await openBox(app, token, source)).status)
+  assert.deepEqual(statuses, [409, 200, 409, 200, 200, 409])
 })
 
 test('the sync answer carries the store and gifts can spend store coins', async () => {
@@ -228,25 +264,55 @@ test('the sync answer carries the store and gifts can spend store coins', async 
 })
 
 test('the REST refresh replaces the status from the event when REVENUECAT_API_KEY is set', async () => {
-  const calls: { url: string; auth: string | null }[] = []
-  const fakeFetch = (async (url: string, init?: RequestInit) => {
-    calls.push({ url, auth: new Headers(init?.headers).get('authorization') })
-    return Response.json({
-      subscriber: {
-        entitlements: { plus: { expires_date: '2099-01-01T00:00:00Z', grace_period_expires_date: null, product_identifier: 'plus', product_plan_identifier: 'monthly' } },
-        subscriptions: { plus: { period_type: 'trial' } },
-      },
-    })
-  }) as typeof fetch
-  const { app, token, id } = await setup({ apiKey: 'sk_test', fetch: fakeFetch })
+  const rc = fakeRevenueCat()
+  rc.state.plus = MONTHLY
+  const { app, db, id } = await setup({ apiKey: 'sk_test', fetch: rc.fetch })
   await send(app, event(id, { type: 'EXPIRATION', expiration_at_ms: T0 - DAY }))
-  assert.deepEqual(calls, [{ url: `https://api.revenuecat.com/v1/subscribers/${id}`, auth: 'Bearer sk_test' }])
-  assert.deepEqual((await getStore(app, token)).plus, { active: true, until: '2099-01-01T00:00:00.000Z', plan: 'monthly', trial: true })
+  assert.deepEqual(rc.calls, [{ url: `https://api.revenuecat.com/v1/subscribers/${id}`, auth: 'Bearer sk_test' }])
+  assert.deepEqual(storeState(db, id).plus, REFRESHED)
 
   const failing = (async () => new Response('nope', { status: 500 })) as typeof fetch
   const broken = await setup({ apiKey: 'sk_test', fetch: failing })
   await send(broken.app, event(broken.id))
-  assert.equal((await getStore(broken.app, broken.token)).plus.active, true, 'a failed refresh keeps the status from the event')
+  assert.equal(storeState(broken.db, broken.id).plus.active, true, 'a failed refresh keeps the status from the event')
+})
+
+test('a guest purchase reaches the account through the refresh on GET /api/store, at most every 10 minutes', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+  const rc = fakeRevenueCat()
+  const { app, token } = await setup({ apiKey: 'sk_test', fetch: rc.fetch })
+  await send(app, event('$RCAnonymousID:guest', { aliases: ['$RCAnonymousID:guest'] }))
+  assert.equal((await getStore(app, token)).plus.active, false)
+
+  rc.state.plus = MONTHLY // signing up aliased the guest to the account: RevenueCat sends no webhook for that
+  assert.equal((await getStore(app, token)).plus.active, false, 'refreshed a moment ago')
+  t.mock.timers.tick(10 * 60_000)
+  assert.deepEqual((await getStore(app, token)).plus, REFRESHED)
+  assert.equal(rc.calls.length, 2)
+
+  const { app: noKey, token: noKeyToken } = await setup({ fetch: rc.fetch })
+  await getStore(noKey, noKeyToken)
+  assert.equal(rc.calls.length, 2, 'no REST calls without REVENUECAT_API_KEY')
+})
+
+test('a TRANSFER from an anonymous id refreshes the destination', async () => {
+  const rc = fakeRevenueCat()
+  rc.state.plus = MONTHLY
+  const { app, db, id } = await setup({ apiKey: 'sk_test', fetch: rc.fetch })
+  await send(app, { id: 'transfer-anon', type: 'TRANSFER', event_timestamp_ms: T0 + ++n * 10, transferred_from: ['$RCAnonymousID:x'], transferred_to: [id] })
+  assert.deepEqual(rc.calls.map((call) => call.url), [`https://api.revenuecat.com/v1/subscribers/${id}`])
+  assert.deepEqual(storeState(db, id).plus, REFRESHED)
+})
+
+test('events of unknown app user ids are purged after 30 days', async () => {
+  const { app, db, id } = await setup()
+  await send(app, coins('$RCAnonymousID:old'))
+  await send(app, coins(id))
+  const events = () => db.prepare('SELECT user_id FROM store_events').all().map((row) => (row as { user_id: string | null }).user_id)
+  purgeExpired(db, new Date(Date.now() + 29 * DAY))
+  assert.deepEqual(events(), [null, id])
+  purgeExpired(db, new Date(Date.now() + 31 * DAY))
+  assert.deepEqual(events(), [id])
 })
 
 test('account deletion removes the store rows', async () => {
