@@ -107,7 +107,8 @@ export function BonusPath({ path, plus, balance, totalMl, goalMl, units, name, o
         {!plus && (
           <>
             <Pressable accessibilityRole="button" accessibilityLabel={t('Bonuspfad mit Plus freischalten', 'Unlock the bonus trail with Plus')} onPress={() => openPlus('bonus')} style={{ position: 'absolute', inset: 0 }} />
-            {gate && (
+            {/* On the day the week is done the weekly upsell card on top already asks, one ask per screen. */}
+            {gate && !path.complete && (
               <View className="absolute inset-x-5" style={{ top: 120 }}>
                 <UpsellCard
                   title={t('Dein Bonuspfad wartet', 'Your bonus trail is waiting')}

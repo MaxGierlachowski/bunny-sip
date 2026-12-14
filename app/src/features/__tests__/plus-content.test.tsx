@@ -133,10 +133,16 @@ test('the bonus path is locked for free users and nothing is recorded', async ()
   const { entries } = fullWeek()
   useApp.setState({ entries })
   await withInsets(<TodayScreen />)
-  expect(screen.getByText('Your bonus trail is waiting')).toBeOnTheScreen()
-  await fireEvent.press(screen.getByRole('button', { name: 'Try 7 days free' }))
+  expect(screen.queryByText('Your bonus trail is waiting')).toBeNull()
+  await fireEvent.press(screen.getByRole('button', { name: 'Unlock the bonus trail with Plus' }))
   plusOpened('bonus')
   expect(useApp.getState().settings.bonus).toEqual({})
+})
+
+test('the bonus gate card asks on the other days of the week', async () => {
+  useApp.setState({ entries: fullWeek().entries.slice(0, 3) })
+  await withInsets(<TodayScreen />)
+  expect(screen.getByText('Your bonus trail is waiting')).toBeOnTheScreen()
 })
 
 test('walking the bonus path with Plus records it and the box station opens the box', async () => {

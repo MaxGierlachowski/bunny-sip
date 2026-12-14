@@ -1,3 +1,10 @@
+import { ChristmasScope } from '@/features/christmas'
 import { BurrowScreen } from '@/features/burrow/burrow-screen'
 
-export default BurrowScreen
+export default function Burrow() {
+  return (
+    <ChristmasScope>
+      <BurrowScreen />
+    </ChristmasScope>
+  )
+}

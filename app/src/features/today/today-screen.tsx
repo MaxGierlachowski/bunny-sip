@@ -7,6 +7,7 @@ import { PlusBadge } from '@/components/plus-ui'
 import { Confetti } from '@/components/bunny/Confetti'
 import { Button, ScreenScroll, Text } from '@/components/ui'
 import { useBuddy } from '@/features/burrow/buddy'
+import { AdventBanner, FairyLights, ScreenSnow, SnowCap, christmasGreeting, christmasMood, christmasScene, useChristmas } from '@/features/christmas'
 import { FriendsToday } from '@/features/friends/friends-today'
 import { WeeklyUpsell } from '@/features/plus/upsell-card'
 import { usePlus } from '@/features/plus/state'
@@ -37,6 +38,7 @@ export function TodayScreen() {
   // The glass and the bunny only animate while they can be seen: this tab is shown and the hero is not scrolled away.
   const focused = useIsFocused()
   const [heroInView, setHeroInView] = useState(true)
+  const isChristmasLook = useChristmas(now).look
 
   const stats = todayStats(entries, settings, now)
   const today = entriesForDay(entries, stats.dayKey, settings.dayStart).reverse()
@@ -58,17 +60,18 @@ export function TodayScreen() {
     <ScreenScroll
       contentContainerClassName="gap-6 px-5"
       eyebrow={longDate(now)}
-      title={greeting(now)}
+      title={isChristmasLook ? christmasGreeting(now) : greeting(now)}
       titleVariant="title"
-      subtitle={emotes.emote ? emoteLine(emotes.emote, name) : moodLine(stats.status, name)}
+      subtitle={emotes.emote ? emoteLine(emotes.emote, name) : (isChristmasLook && christmasMood(stats.status, name)) || moodLine(stats.status, name)}
       action={plus ? <PlusBadge tone="soft" /> : undefined}
+      above={isChristmasLook && <FairyLights paused={!focused} />}
       scrollEventThrottle={16}
       onScroll={(e) => setHeroInView(e.nativeEvent.contentOffset.y < HERO_HEIGHT)}
     >
 
       <View className="gap-4">
         <View className="-mt-4">
-          <HeroBackdrop scene={settings.scene} weather={settings.weather} paused={!focused || !heroInView} />
+          <HeroBackdrop scene={isChristmasLook ? christmasScene(settings.scene) : settings.scene} weather={settings.weather} paused={!focused || !heroInView} />
           <BunnyScene
             progress={stats.progress}
             mood={stats.status}
@@ -96,6 +99,8 @@ export function TodayScreen() {
 
       <QuickAdd cups={settings.cups} units={settings.units} />
 
+      {isChristmasLook && <AdventBanner dayKey={stats.dayKey} paused={!focused} />}
+
       <FriendsToday todayKey={stats.dayKey} />
 
       <View className="gap-3">
@@ -107,7 +112,9 @@ export function TodayScreen() {
         </View>
         {today.length ? (
           <>
-            <EntryList entries={today.slice(0, RECENT)} units={settings.units} />
+            <SnowCap on={isChristmasLook}>
+              <EntryList entries={today.slice(0, RECENT)} units={settings.units} />
+            </SnowCap>
             {today.length > RECENT && (
               <Button variant="ghost" size="sm" haptic="select" onPress={() => router.push(`/day/${stats.dayKey}`)}>
                 {t(`Alle ${today.length} anzeigen`, `Show all ${today.length}`)}
@@ -115,14 +122,16 @@ export function TodayScreen() {
             )}
           </>
         ) : (
-          <View className="items-center gap-1 rounded-card border-2 border-dashed border-border px-6 py-7">
-            <Text variant="headline" className="text-center">
-              {t('Noch kein Schluck heute', 'No sips yet today')}
-            </Text>
-            <Text variant="caption" className="text-center text-[15px] leading-[21px]">
-              {t(`Tippe oben auf ein Glas, ${name} ist bereit, wenn du es bist.`, `Tap a cup above, ${name} is ready when you are.`)}
-            </Text>
-          </View>
+          <SnowCap on={isChristmasLook}>
+            <View className="items-center gap-1 rounded-card border-2 border-dashed border-border px-6 py-7">
+              <Text variant="headline" className="text-center">
+                {t('Noch kein Schluck heute', 'No sips yet today')}
+              </Text>
+              <Text variant="caption" className="text-center text-[15px] leading-[21px]">
+                {t(`Tippe oben auf ein Glas, ${name} ist bereit, wenn du es bist.`, `Tap a cup above, ${name} is ready when you are.`)}
+              </Text>
+            </View>
+          </SnowCap>
         )}
       </View>
 
@@ -140,6 +149,7 @@ export function TodayScreen() {
       />
 
       <BonusPath path={path} plus={plus} balance={wallet.balance} totalMl={totalMl} goalMl={settings.goalMl} units={settings.units} name={name} outfit={settings.outfit} fur={settings.fur} buddy={buddy} />
+      {isChristmasLook && <ScreenSnow paused={!focused} />}
     </ScreenScroll>
   )
 }

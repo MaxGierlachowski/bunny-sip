@@ -2,11 +2,12 @@ import { Gift, Pencil } from 'lucide-react-native'
 import { router, useIsFocused } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { CHRISTMAS_OUTFITS, COMPANION_IDS, FUR_IDS, SCENE_IDS, WEATHER_IDS, dayKey, evaluateAchievements, inShop, shopItem, unlockedOutfits, type PerkKind, type Settings } from '@shared/index.ts'
+import { COMPANION_IDS, FUR_IDS, SCENE_IDS, WEATHER_IDS, dayKey, evaluateAchievements, shopItem, unlockedOutfits, type PerkKind, type Settings } from '@shared/index.ts'
 import { Bunny } from '@/components/bunny/Bunny'
 import { Coin } from '@/components/bunny/Coin'
 import { legendaryGround, PlusBadge } from '@/components/plus-ui'
 import { Button, Icon, Input, ScreenScroll, Sheet, Text } from '@/components/ui'
+import { ChristmasCollection, FairyLights, ScreenSnow, Snowfall, useChristmas, ownedChristmasOnly } from '@/features/christmas'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
@@ -31,6 +32,7 @@ export function BurrowScreen() {
   const [renaming, setRenaming] = useState(false)
   const [buying, setBuying] = useState<string | null>(null)
   const focused = useIsFocused()
+  const christmas = useChristmas(now)
 
   const plus = usePlus()
   const buddy = useBuddy()
@@ -41,7 +43,6 @@ export function BurrowScreen() {
   const outfits = plus ? [...ALL_OUTFITS, ...LEGENDARY_ITEMS] : ALL_OUTFITS
   const owned = outfits.filter((id) => statusOf(id).kind === 'owned').length
   const legendaries = LEGENDARY_ITEMS.filter((id) => statusOf(id).kind === 'owned').length
-  const christmas = CHRISTMAS_OUTFITS.filter((id) => inShop(id, { dayKey: todayKey }) || statusOf(id).kind === 'owned')
   const name = settings.bunnyName || 'Hops'
   const wear = (patch: Partial<Settings>) => {
     updateSettings(patch)
@@ -54,6 +55,7 @@ export function BurrowScreen() {
     <ScreenScroll
       contentContainerClassName="gap-6 px-5"
       title={t('Hasenbau', 'Burrow')}
+      above={christmas.look && <FairyLights paused={!focused} />}
       action={
         <View
           accessible
@@ -68,7 +70,9 @@ export function BurrowScreen() {
 
       <View className="items-center gap-3">
         <View className="items-center justify-end">
-          <View className={`absolute bottom-2 size-56 rounded-full ${!buddy && LEGENDARY_ITEMS.includes(settings.outfit ?? '') ? legendaryGround : 'bg-secondary'}`} />
+          <View className={`absolute bottom-2 size-56 overflow-hidden rounded-full ${!buddy && LEGENDARY_ITEMS.includes(settings.outfit ?? '') ? legendaryGround : 'bg-secondary'}`}>
+            {christmas.look && <Snowfall paused={!focused} />}
+          </View>
           <Bunny
             mood="happy"
             outfit={settings.outfit}
@@ -96,14 +100,7 @@ export function BurrowScreen() {
         </Text>
       </View>
 
-      {christmas.length > 0 && (
-        <View className="gap-3">
-          <Text variant="headline" accessibilityRole="header" className="text-[20px] leading-[26px]">
-            {t('Weihnachtskollektion', 'Christmas collection')}
-          </Text>
-          <OutfitGrid items={christmas} kind="outfit" selected={settings.outfit} fur={settings.fur} statusOf={statusOf} onSelect={(outfit) => wear({ outfit })} onBuy={setBuying} />
-        </View>
-      )}
+      {christmas.season && <ChristmasCollection outfit={settings.outfit} scene={settings.scene} fur={settings.fur} statusOf={statusOf} onWear={wear} onBuy={setBuying} />}
 
       <PlusSections name={name} fur={settings.fur} plus={plus} todayKey={todayKey} statusOf={statusOf} onBuy={setBuying} onWear={wear} emote={emotes.emote ?? 'hop'} onEmote={emotes.play} />
 
@@ -115,7 +112,7 @@ export function BurrowScreen() {
           {t('Münzen sammelst du auf dem Wochenpfad, Epics gibt es für jedes Wochenziel.', 'Collect coins on the weekly trail, epics come with every weekly goal.')}
         </Text>
         <OutfitGrid
-          items={[null, ...ALL_OUTFITS]}
+          items={[null, ...ownedChristmasOnly(ALL_OUTFITS, statusOf)]}
           kind="outfit"
           selected={settings.outfit}
           fur={settings.fur}
@@ -140,7 +137,7 @@ export function BurrowScreen() {
             </Text>
           )}
           <OutfitGrid
-            items={items}
+            items={ownedChristmasOnly(items, statusOf)}
             kind={kind}
             selected={settings[kind] ?? (kind === 'fur' ? 'snow' : kind === 'scene' ? 'meadow' : null)}
             fur={settings.fur}
@@ -159,6 +156,7 @@ export function BurrowScreen() {
       </View>
 
       {renaming && <RenameSheet name={name} onClose={() => setRenaming(false)} onSave={(bunnyName) => updateSettings({ bunnyName })} />}
+      {christmas.look && <ScreenSnow paused={!focused} />}
       {buying && <BuySheet id={buying} opts={{ plus, dayKey: todayKey }} balance={wallet.balance} outfit={settings.outfit} fur={settings.fur} onClose={() => setBuying(null)} onBought={() => setHop((h) => h + 1)} />}
     </ScreenScroll>
   )

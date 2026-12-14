@@ -110,7 +110,7 @@ async function onboarding(page) {
   await page.getByText('Mümmel hat noch mehr drauf').waitFor()
   await shot(page, 'paywall')
   await button(page, 'Nicht jetzt').click()
-  await page.getByRole('heading', { name: 'Hallo!', exact: true }).waitFor()
+  await page.getByTestId('today-total').waitFor()
   step('onboarding done')
 }
 
@@ -151,7 +151,7 @@ async function seedHistory(page) {
     localStorage.setItem('bunny-sip', JSON.stringify(state))
   }, NOW.getTime())
   await page.reload()
-  await page.getByRole('heading', { name: 'Hallo!', exact: true }).waitFor()
+  await page.getByTestId('today-total').waitFor()
   step('seeded four weeks of history')
 }
 

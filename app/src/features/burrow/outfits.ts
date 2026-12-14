@@ -52,6 +52,7 @@ const NAMES: Record<string, [de: string, en: string]> = {
   wink: ['Zwinkern', 'Wink'],
   love: ['Küsschen', 'Kiss'],
   wave: ['Winken', 'Wave'],
+  christmas: ['Heiligabend', 'Christmas Eve'],
 }
 
 /** Free from the start: the white fur and the meadow. */

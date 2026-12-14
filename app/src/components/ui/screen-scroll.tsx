@@ -22,16 +22,20 @@ type Props = ScrollViewProps & {
   /** Shows a back button in the bar. */
   back?: boolean
   titleVariant?: 'display' | 'title'
+  /** Fixed decoration under the status bar, e.g. the Christmas fairy lights; the content starts below it. */
+  above?: ReactNode
 }
 
 /**
  * A full screen with a fixed header. The large title scrolls away with the content and hands over to a small
  * title in the bar, which turns solid and fades the content softly underneath.
  */
-export function ScreenScroll({ title, eyebrow, subtitle, action, back, titleVariant = 'display', onScroll, contentContainerStyle, children, ...props }: Props) {
+export function ScreenScroll({ title, eyebrow, above, subtitle, action, back, titleVariant = 'display', onScroll, contentContainerStyle, children, ...props }: Props) {
   const insets = useSafeAreaInsets()
   const [y] = useState(() => new Animated.Value(0))
   const [headerHeight, setHeaderHeight] = useState(60)
+  const [aboveHeight, setAboveHeight] = useState(0)
+  const top = insets.top + (above ? aboveHeight : 0)
 
   // 0 to 1 while the offset passes the given share of the large header.
   const progress = (from: number, to: number) =>
@@ -46,7 +50,7 @@ export function ScreenScroll({ title, eyebrow, subtitle, action, back, titleVari
         scrollEventThrottle={16}
         {...props}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y } } }], { useNativeDriver: Platform.OS !== 'web', listener: onScroll })}
-        contentContainerStyle={[{ paddingTop: insets.top + (back ? BAR : 4), paddingBottom: 32 }, contentContainerStyle]}
+        contentContainerStyle={[{ paddingTop: top + (back ? BAR : 4), paddingBottom: 32 }, contentContainerStyle]}
       >
         <Animated.View style={{ opacity: fadeOut, gap: 4 }} onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
           {eyebrow && (
@@ -64,7 +68,12 @@ export function ScreenScroll({ title, eyebrow, subtitle, action, back, titleVari
 
       <View pointerEvents="box-none" className="absolute inset-x-0 top-0">
         <View pointerEvents="none" className="bg-background" style={{ height: insets.top }} />
-        <Animated.View pointerEvents="none" style={{ opacity: progress(0.3, 0.6), position: 'absolute', left: 0, right: 0, top: insets.top }}>
+        {above && (
+          <View pointerEvents="none" className="bg-background" onLayout={(e) => setAboveHeight(e.nativeEvent.layout.height)}>
+            {above}
+          </View>
+        )}
+        <Animated.View pointerEvents="none" style={{ opacity: progress(0.3, 0.6), position: 'absolute', left: 0, right: 0, top }}>
           <View className="bg-background" style={{ height: BAR }} />
           <EdgeFade fade={16} style={{ position: 'relative' }} />
         </Animated.View>

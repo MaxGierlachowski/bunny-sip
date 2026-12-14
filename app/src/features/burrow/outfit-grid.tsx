@@ -15,7 +15,10 @@ type Props = {
   items: (string | null)[]
   /** Outfits are shown on the bunny in its fur, fur colours on a bunny without outfit, the rest as pictures. */
   kind: GridKind
-  selected: string | null
+  /** Kind per item, for a section that mixes kinds (the Christmas collection). */
+  kindOf?: (id: string | null) => GridKind
+  /** The worn item, or several when the section mixes kinds. */
+  selected: string | null | (string | null)[]
   fur?: string | null
   statusOf: (id: string) => ItemStatus
   onSelect: (id: string | null) => void
@@ -28,7 +31,7 @@ type Props = {
  * A wardrobe section. Owned items are put on with a tap; others show what it takes: a milestone, coins, a weekly goal
  * or Plus (tapping a Plus item opens the Plus sheet with it).
  */
-export function OutfitGrid({ items, kind, selected, fur, statusOf, onSelect, onBuy, columns = 3 }: Props) {
+export function OutfitGrid({ items, kind, kindOf, selected, fur, statusOf, onSelect, onBuy, columns = 3 }: Props) {
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={GROUP[kind]()} className="-m-1.5 flex-row flex-wrap">
       {items.map((id) => {
@@ -40,8 +43,8 @@ export function OutfitGrid({ items, kind, selected, fur, statusOf, onSelect, onB
           toast(lockedHint(id, status))
         }
         return (
-          <Tile key={id ?? 'none'} kind={kind} id={id} status={status} selected={selected === id} columns={columns} onPress={press}>
-            <PerkPreview kind={kind} id={id} fur={fur} size={columns === 4 ? 56 : 64} />
+          <Tile key={id ?? 'none'} kind={kindOf?.(id) ?? kind} id={id} status={status} selected={Array.isArray(selected) ? selected.includes(id) : selected === id} columns={columns} onPress={press}>
+            <PerkPreview kind={kindOf?.(id) ?? kind} id={id} fur={fur} size={columns === 4 ? 56 : 64} />
           </Tile>
         )
       })}
