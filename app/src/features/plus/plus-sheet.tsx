@@ -1,12 +1,11 @@
 import { GlassWater, Map as MapIcon, Trophy, type LucideIcon } from 'lucide-react-native'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { PLUS_MONTHLY_COINS, rarityOf, shopItem } from '@shared/index.ts'
 import { Icon, Sheet, Text } from '@/components/ui'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import * as purchases from '@/lib/purchases'
-import type { PlanOffer } from '@/lib/purchases'
 import { toast } from '@/lib/toast'
 import { useApp } from '@/store'
 import { useThemeColors } from '@/theme/colors'
@@ -17,8 +16,10 @@ import { itemName } from './names'
 import { PlayNote } from './paywall'
 import { PlusButton } from './plus-button'
 import { RarityPill } from './rarity'
+import { usePlans } from './plan-picker'
 import type { PlusPlacement } from './state'
 import { awaitPlus } from './store-api'
+import { reminderDay, scheduleTrialReminder, TRIAL_REMINDER_DAYS } from './trial-reminder'
 
 const ICONS: Partial<Record<PlusPlacement, LucideIcon>> = { widget: GlassWater, bonus: MapIcon, challenges: Trophy }
 
@@ -54,16 +55,12 @@ function title(placement: PlusPlacement, item: string | undefined) {
 export function PlusSheet({ placement, item, onClose, onAllPlans }: { placement: PlusPlacement; item?: string; onClose: () => void; onAllPlans: () => void }) {
   const settings = useApp((s) => s.settings)
   const bunny = settings.bunnyName || 'Hops'
-  const [yearly, setYearly] = useState<PlanOffer | null>(null)
+  const yearly = usePlans()?.find((o) => o.plan === 'yearly') ?? null
   const [busy, setBusy] = useState(false)
   const canBuy = purchases.available()
   const icon = ICONS[placement]
   const legendary = !!item && rarityOf(item) === 'legendary'
   const colors = useThemeColors()
-
-  useEffect(() => {
-    if (canBuy) purchases.plans().then((offers) => setYearly(offers.find((o) => o.plan === 'yearly') ?? null), () => undefined)
-  }, [canBuy])
 
   /** `close` slides the sheet away, then onOpenChange(false) leaves the route. */
   const buy = async (close: () => void) => {
@@ -74,6 +71,7 @@ export function PlusSheet({ placement, item, onClose, onAllPlans }: { placement:
         haptic.success()
         toast(t('Willkommen bei Plus!', 'Welcome to Plus!'), { id: `plus-${placement}` })
         void awaitPlus()
+        void scheduleTrialReminder(yearly.trialDays, bunny).catch(() => undefined)
         close()
       }
     } catch {
@@ -91,12 +89,14 @@ export function PlusSheet({ placement, item, onClose, onAllPlans }: { placement:
             <>
               <PlusButton
                 label={yearly?.trialDays ? t(`${yearly.trialDays} Tage gratis testen`, `Try ${yearly.trialDays} days free`) : t('Plus holen', 'Get Plus')}
-                sublabel={yearly ? t(`danach ${yearly.price} pro Jahr`, `then ${yearly.price} a year`) : undefined}
+                sublabel={yearly ? (yearly.trialDays ? t(`danach ${yearly.price} pro Jahr`, `then ${yearly.price} a year`) : t(`${yearly.price} pro Jahr`, `${yearly.price} a year`)) : undefined}
                 loading={busy}
                 onPress={() => void buy(close)}
               />
               <Text className="text-center font-sans-semibold text-[12px] leading-4 text-muted-foreground">
-                {t('Wir erinnern dich 2 Tage vor Ende. Jederzeit kündbar.', 'We remind you 2 days before it ends. Cancel any time.')}
+                {yearly && reminderDay(yearly.trialDays)
+                  ? t(`Wir erinnern dich ${TRIAL_REMINDER_DAYS} Tage vor Ende. Jederzeit kündbar.`, `We remind you ${TRIAL_REMINDER_DAYS} days before it ends. Cancel any time.`)
+                  : t('Jederzeit kündbar.', 'Cancel any time.')}
               </Text>
             </>
           ) : (

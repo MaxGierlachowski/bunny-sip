@@ -11,7 +11,8 @@ import { PLUS_ENTITLEMENT, PRODUCTS, type PlusStatus, type ProductId } from '@sh
  * the Play build, EXPO_PUBLIC_STORE=play). The GitHub APK has no key: Play Billing only works for Play installs.
  */
 export type Plan = 'yearly' | 'monthly'
-export type PlanOffer = { kind: 'plan'; plan: Plan; price: string; perMonth: string | null; trialDays: number; ref: unknown }
+/** A Plus plan; `price` is the store's text, `value` its number (for the honest "save" badge). */
+export type PlanOffer = { kind: 'plan'; plan: Plan; price: string; value: number; perMonth: string | null; trialDays: number; ref: unknown }
 /** A coin or box pack; `price` is the store's text, `value` and `currency` its number (for per box prices and "best value"). */
 export type ProductOffer = { kind: 'product'; id: ProductId; price: string; value: number; currency: string; ref: unknown }
 
@@ -50,6 +51,11 @@ export async function identify(userId: string | null) {
   else if (!(await Purchases.isAnonymous())) await Purchases.logOut()
 }
 
+/** The id RevenueCat currently buys for (ours after identify, else an anonymous one). */
+export async function appUserId(): Promise<string | null> {
+  return configured ? Purchases.getAppUserID() : null
+}
+
 const DAYS = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 } as Record<string, number>
 
 /** Free trial length of a subscription: the Play free phase or the App Store intro price of 0. */
@@ -61,12 +67,27 @@ function trialDays(product: PurchasesStoreProduct) {
 }
 
 const planOffer = (plan: Plan, pkg: PurchasesPackage | null): PlanOffer[] =>
-  pkg ? [{ kind: 'plan', plan, price: pkg.product.priceString, perMonth: pkg.product.pricePerMonthString, trialDays: trialDays(pkg.product), ref: pkg }] : []
+  pkg
+    ? [{ kind: 'plan', plan, price: pkg.product.priceString, value: pkg.product.price, perMonth: pkg.product.pricePerMonthString, trialDays: trialDays(pkg.product), ref: pkg }]
+    : []
 
-/** Yearly and monthly from the current offering ($rc_annual, $rc_monthly). */
+/**
+ * Who already had a trial gets none on the App Store, but the product still shows it: ask StoreKit (Play's offer
+ * already leaves the free phase out for them). Unknown counts as eligible, like the App Store's own sheet.
+ */
+async function withoutUsedTrials(offers: PlanOffer[]): Promise<PlanOffer[]> {
+  const id = (o: PlanOffer) => (o.ref as PurchasesPackage).product.identifier
+  const ids = offers.filter((o) => o.trialDays > 0).map(id)
+  if (Platform.OS !== 'ios' || !ids.length) return offers
+  const eligibility = await Purchases.checkTrialOrIntroductoryPriceEligibility(ids).catch(() => ({}) as Record<string, undefined>)
+  const used = (o: PlanOffer) => eligibility[id(o)]?.status === Purchases.INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_INELIGIBLE
+  return offers.map((o) => (used(o) ? { ...o, trialDays: 0 } : o))
+}
+
+/** Yearly and monthly from the current offering ($rc_annual, $rc_monthly), trials only where the user still has one. */
 export async function plans(): Promise<PlanOffer[]> {
   const offering = (await Purchases.getOfferings()).current
-  return [...planOffer('yearly', offering?.annual ?? null), ...planOffer('monthly', offering?.monthly ?? null)]
+  return withoutUsedTrials([...planOffer('yearly', offering?.annual ?? null), ...planOffer('monthly', offering?.monthly ?? null)])
 }
 
 /** The coin and box packs with their store prices. */

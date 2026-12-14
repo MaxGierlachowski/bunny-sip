@@ -19,7 +19,12 @@ jest.mock('expo-notifications', () => ({
   setNotificationCategoryAsync: jest.fn(async () => ({})),
   getPermissionsAsync: jest.fn(async () => ({ granted: true, status: 'granted', canAskAgain: true })),
   requestPermissionsAsync: jest.fn(async () => ({ granted: true, status: 'granted', canAskAgain: true })),
-  cancelAllScheduledNotificationsAsync: jest.fn(async () => undefined),
+  // A planned reminder and the one-off Plus trial reminder, which replacing the reminders keeps.
+  getAllScheduledNotificationsAsync: jest.fn(async () => [
+    { identifier: 'reminder-old', content: { data: { kind: 'reminder' } } },
+    { identifier: 'plus-trial-end', content: { data: { kind: 'plus-trial-end', once: true } } },
+  ]),
+  cancelScheduledNotificationAsync: jest.fn(async () => undefined),
   scheduleNotificationAsync: jest.fn(async () => 'id'),
   addNotificationResponseReceivedListener: jest.fn((fn: (r: unknown) => void) => {
     mockResponseListeners.push(fn)
@@ -47,7 +52,7 @@ test('reschedules exactly the planReminders() times with the Active level, categ
   const { settings, entries } = useApp.getState()
   const planned = planReminders(settings, entries, NOW)
   expect(planned.length).toBeGreaterThan(0)
-  expect(N.cancelAllScheduledNotificationsAsync).toHaveBeenCalledTimes(1)
+  expect(N.cancelScheduledNotificationAsync.mock.calls).toEqual([['reminder-old']])
   const calls = N.scheduleNotificationAsync.mock.calls.map(([req]) => req)
   expect(calls.map((r) => (r.trigger as { date: Date }).date)).toEqual(planned)
   expect(calls[0].content).toMatchObject({ categoryIdentifier: 'sip', interruptionLevel: 'active' })
@@ -63,7 +68,7 @@ test('reschedules exactly the planReminders() times with the Active level, categ
 test('reminders off or permission missing: everything is cancelled, nothing scheduled', async () => {
   useApp.getState().updateSettings({ reminders: { enabled: false, intervalMin: 90, smart: true } })
   await scheduleReminders(NOW)
-  expect(N.cancelAllScheduledNotificationsAsync).toHaveBeenCalled()
+  expect(N.cancelScheduledNotificationAsync).toHaveBeenCalledWith('reminder-old')
   expect(N.scheduleNotificationAsync).not.toHaveBeenCalled()
 
   useApp.getState().updateSettings({ reminders: { enabled: true, intervalMin: 90, smart: true } })
@@ -94,7 +99,7 @@ test('the "Log 250 ml" action logs water, confirms in place and reschedules', as
   const [entry] = useApp.getState().entries
   expect(entry).toMatchObject({ drink: 'water', amountMl: 250 })
   expect(N.scheduleNotificationAsync).toHaveBeenCalledWith(expect.objectContaining({ identifier: 'reminder-1', content: expect.objectContaining({ title: 'Logged 250 ml' }) }))
-  expect(N.cancelAllScheduledNotificationsAsync).toHaveBeenCalled()
+  expect(N.cancelScheduledNotificationAsync).toHaveBeenCalledWith('reminder-old')
 
   expect(await handleReminderAction('expo.modules.notifications.actions.DEFAULT', 'reminder-2')).toBe(false)
   expect(useApp.getState().entries).toHaveLength(1)

@@ -13,7 +13,7 @@ const SIZES = {
 
 /**
  * The Plus mark: sparkle and PLUS in a pill. solid = Plus gradient with white text (paywall, tiles, headers),
- * soft = plus ground with berry text (inline), gold = legendary sheen.
+ * soft = plus ground with berry text (inline).
  */
 export function PlusBadge({
   size = 'md',
@@ -22,18 +22,17 @@ export function PlusBadge({
   className,
 }: {
   size?: keyof typeof SIZES
-  tone?: 'solid' | 'soft' | 'gold'
+  tone?: 'solid' | 'soft'
   label?: string
   className?: string
 }) {
   const colors = useThemeColors()
   const plus = usePlusGradient()
   const s = SIZES[size]
-  const fg = tone === 'solid' ? '#FFFFFF' : tone === 'soft' ? colors.plus : '#3B2F3A'
+  const fg = tone === 'solid' ? '#FFFFFF' : colors.plus
   return (
     <View className={cn('flex-row items-center self-start overflow-hidden rounded-full', s.box, tone === 'soft' && 'bg-plus-ground', className)}>
       {tone === 'solid' && <Gradient colors={plus} angle={30} />}
-      {tone === 'gold' && <Gradient colors={[colors.coinLight, colors.legendarySoft]} angle={30} />}
       {/* In a View, so web paints the bare svg above the absolute gradient. */}
       <View>
         <Icon as={Sparkles} size={s.icon} color={fg} />

@@ -21,6 +21,8 @@ export const getPermission = async (): Promise<PermissionState> => 'unsupported'
 export const askPermission = async (): Promise<PermissionState> => 'unsupported'
 export const openSystemSettings = () => Linking.openSettings()
 export const replaceReminders = async (_reminders: Reminder[]) => undefined
+export const scheduleOnce = async (_identifier: string, _reminder: Reminder) => undefined
+export const cancelOnce = async (_identifier: string) => undefined
 export const confirmInPlace = async (_identifier: string, _title: string, _body: string) => undefined
 export const friendPush = (_data: Record<string, unknown>): FriendPush | null => null
 export const listenToResponses = (_onResponse: ResponseHandler) => () => undefined

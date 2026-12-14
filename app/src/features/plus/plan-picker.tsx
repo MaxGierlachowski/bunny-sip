@@ -1,13 +1,25 @@
 import { Check } from 'lucide-react-native'
+import { useEffect, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { Icon, Text } from '@/components/ui'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
+import * as purchases from '@/lib/purchases'
 import type { PlanOffer } from '@/lib/purchases'
 import { cn } from '@/lib/utils'
 
+/** The store's Plus plans: null while loading, [] where purchases are unavailable or the store failed. */
+export function usePlans() {
+  const canBuy = purchases.available()
+  const [offers, setOffers] = useState<PlanOffer[] | null>(canBuy ? null : [])
+  useEffect(() => {
+    if (canBuy) purchases.plans().then(setOffers, () => setOffers([]))
+  }, [canBuy])
+  return offers
+}
+
 const title = (plan: PlanOffer['plan']) => (plan === 'yearly' ? t('Jährlich', 'Yearly') : t('Monatlich', 'Monthly'))
-export const billed = (o: PlanOffer) => (o.plan === 'yearly' ? t(`${o.price} / Jahr`, `${o.price} / year`) : t(`${o.price} / Monat`, `${o.price} / month`))
+const billed = (o: PlanOffer) => (o.plan === 'yearly' ? t(`${o.price} / Jahr`, `${o.price} / year`) : t(`${o.price} / Monat`, `${o.price} / month`))
 
 function detail(o: PlanOffer) {
   if (o.plan === 'monthly') return o.trialDays ? t(`${o.trialDays} Tage gratis`, `${o.trialDays} days free`) : t('ohne Testphase', 'no trial')

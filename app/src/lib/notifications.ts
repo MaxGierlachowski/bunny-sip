@@ -100,16 +100,33 @@ export const openSystemSettings = () => Linking.openSettings()
 
 export type Reminder = { date: Date; title: string; body: string }
 
-/** Replaces all scheduled reminders with these. */
+/** Replaces all scheduled reminders with these. One-off notifications (scheduleOnce) stay. */
 export async function replaceReminders(reminders: Reminder[]) {
   if (!supported) return
-  await Notifications.cancelAllScheduledNotificationsAsync()
+  for (const n of await Notifications.getAllScheduledNotificationsAsync()) {
+    if (!n.content.data?.once) await Notifications.cancelScheduledNotificationAsync(n.identifier)
+  }
   for (const r of reminders) {
     await Notifications.scheduleNotificationAsync({
       content: { title: r.title, body: r.body, categoryIdentifier: CATEGORY_ID, interruptionLevel: 'active', data: { kind: 'reminder' } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.date, channelId: CHANNEL_ID },
     })
   }
+}
+
+/** Schedules (or moves) a one-off notification under `identifier`, e.g. the end of the Plus trial. */
+export async function scheduleOnce(identifier: string, { date, title, body }: Reminder) {
+  if (!supported) return
+  await Notifications.scheduleNotificationAsync({
+    identifier,
+    content: { title, body, interruptionLevel: 'active', data: { kind: identifier, once: true } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL_ID },
+  })
+}
+
+export async function cancelOnce(identifier: string) {
+  if (!supported) return
+  await Notifications.cancelScheduledNotificationAsync(identifier)
 }
 
 /** Replaces a shown notification with a quiet confirmation ("Logged 250 ml"). */

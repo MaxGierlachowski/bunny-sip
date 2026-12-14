@@ -25,7 +25,7 @@ export const TileArt = ({ id, fur }: { id: string; fur?: string | null }) => (
   </View>
 )
 
-export const TileIcon = ({ icon }: { icon: LucideIcon }) => <Icon as={icon} size={24} color="plus" />
+const TileIcon = ({ icon }: { icon: LucideIcon }) => <Icon as={icon} size={24} color="plus" />
 
 /** The five benefits of the paywall's first step. */
 export const benefits = (name: string, fur?: string | null) => [

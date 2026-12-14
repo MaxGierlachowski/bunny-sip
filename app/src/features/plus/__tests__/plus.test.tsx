@@ -3,22 +3,28 @@ import type { ReactNode } from 'react'
 import { Linking } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { PlusSection } from '@/features/settings/PlusSection'
+import * as auth from '@/lib/auth'
 import { useAuth } from '@/lib/auth'
 import { useApp } from '@/store'
 import { ApiError } from '@/lib/api'
+import * as notify from '@/lib/notifications'
 import { toast } from '@/lib/toast'
 import { router } from 'expo-router'
 import { BoxScreen } from '../box-screen'
 import { Paywall } from '../paywall'
-import { startPurchases } from '../service'
+import { readyToBuy, startPurchases } from '../service'
 import { ShopScreen } from '../shop-screen'
 import { isPlusActive, openPlus, usePlusStore } from '../state'
 import { openBox } from '../store-api'
 import { WeeklyUpsell } from '../upsell-card'
 
 let mockAvailable = true
+let mockStoreId: string | null = null
 let mockRegion = 'DE'
-jest.mock('@/lib/purchases', () => ({ ...jest.requireActual('@/lib/purchases.web'), available: () => mockAvailable }))
+jest.mock('@/lib/purchases', () => {
+  const fake = jest.requireActual('@/lib/purchases.web')
+  return { ...fake, available: () => mockAvailable, appUserId: async () => mockStoreId ?? fake.appUserId() }
+})
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en', languageTag: 'en-US', regionCode: mockRegion }] }))
 jest.mock('expo-sqlite/kv-store', () => ({
   __esModule: true,
@@ -28,6 +34,16 @@ jest.mock('expo-secure-store', () => ({ getItem: () => null, setItem: () => unde
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), navigate: jest.fn(), canGoBack: () => true }, useLocalSearchParams: () => ({}) }))
 jest.mock('../store-api', () => ({ ...jest.requireActual('../store-api'), openBox: jest.fn() }))
 jest.mock('../state', () => ({ ...jest.requireActual('../state'), openPlus: jest.fn() }))
+let mockNotify = { supported: true, permission: 'granted' }
+jest.mock('@/lib/notifications', () => ({
+  get supported() {
+    return mockNotify?.supported ?? true
+  },
+  setupNotifications: jest.fn(async () => undefined),
+  askPermission: jest.fn(async () => mockNotify.permission),
+  scheduleOnce: jest.fn(async () => undefined),
+  cancelOnce: jest.fn(async () => undefined),
+}))
 jest.mock('@/lib/toast', () => ({ toast: Object.assign(jest.fn(), { error: jest.fn(), dismiss: jest.fn() }) }))
 
 const NO_PLUS = { active: false, until: null, plan: null, trial: false }
@@ -36,6 +52,8 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockAvailable = true
   mockRegion = 'DE'
+  mockNotify = { supported: true, permission: 'granted' }
+  mockStoreId = null
   usePlusStore.setState({ device: NO_PLUS, upsell: null })
   useApp.setState({ ...initial, store: null })
   useAuth.setState({ token: null, email: null })
@@ -95,15 +113,51 @@ test('paywall step 2: both plans, yearly preselected, billed price biggest, time
   expect(screen.getByRole('button', { name: /^Start Plus, then 4,99 € a month/ })).toBeOnTheScreen()
 })
 
-test('a fake yearly purchase turns Plus on and closes the paywall', async () => {
+test('a fake yearly purchase turns Plus on, closes the paywall and schedules the promised reminder for day 5', async () => {
   const stop = startPurchases()
   const onClose = await toPlans()
   expect(isPlusActive()).toBe(false)
+  // What the paywall promises ...
+  expect(screen.getByText(/^Day 5 · /)).toBeOnTheScreen()
+  expect(screen.getByText(/ reminds you: the trial ends in 2 days\.$/)).toBeOnTheScreen()
+  const before = Date.now()
   await fireEvent.press(screen.getByRole('button', { name: /^Start free week/ }))
   await waitFor(() => expect(onClose).toHaveBeenCalled())
   expect(usePlusStore.getState().device).toMatchObject({ active: true, plan: 'yearly', trial: true })
   expect(isPlusActive()).toBe(true)
+  // ... is what gets scheduled: day 5 of 7, after asking for permission.
+  await waitFor(() => expect(notify.scheduleOnce).toHaveBeenCalledTimes(1))
+  expect(notify.askPermission).toHaveBeenCalled()
+  const [id, reminder] = jest.mocked(notify.scheduleOnce).mock.calls[0]
+  expect(id).toBe('plus-trial-end')
+  expect(reminder.title).toBe('Your Plus trial ends in 2 days')
+  expect(reminder.date.getTime() - before).toBeGreaterThanOrEqual(5 * 86_400_000)
+  expect(reminder.date.getTime() - Date.now()).toBeLessThanOrEqual(5 * 86_400_000)
+  expect(notify.cancelOnce).not.toHaveBeenCalled()
   stop()
+})
+
+test('trial reminder: skipped quietly when notifications are denied, cancelled once Plus is no trial', async () => {
+  mockNotify.permission = 'denied'
+  const stop = startPurchases()
+  await toPlans()
+  await fireEvent.press(screen.getByRole('button', { name: /^Start free week/ }))
+  await waitFor(() => expect(notify.askPermission).toHaveBeenCalled())
+  expect(notify.scheduleOnce).not.toHaveBeenCalled()
+
+  // Monthly has no trial: the store reports Plus without one, which drops any trial reminder.
+  await fireEvent.press(screen.getByRole('radio', { name: /^Monthly/ }))
+  await fireEvent.press(screen.getByRole('button', { name: /^Start Plus/ }))
+  await waitFor(() => expect(notify.cancelOnce).toHaveBeenCalledWith('plus-trial-end'))
+  stop()
+})
+
+test('no trial reminder on web', async () => {
+  mockNotify.supported = false
+  const { scheduleTrialReminder } = jest.requireActual<typeof import('../trial-reminder')>('../trial-reminder')
+  await scheduleTrialReminder(7, 'Mümmel')
+  expect(notify.askPermission).not.toHaveBeenCalled()
+  expect(notify.scheduleOnce).not.toHaveBeenCalled()
 })
 
 test('the GitHub build without a key shows the Play note instead of a buy button', async () => {
@@ -113,6 +167,16 @@ test('the GitHub build without a key shows the Play note instead of a buy button
   expect(screen.getByRole('button', { name: 'Open in Google Play' })).toBeOnTheScreen()
   expect(screen.queryByRole('button', { name: /^Start free week/ })).toBeNull()
   expect(screen.queryByRole('link', { name: 'Restore' })).toBeNull()
+  // No buy button, so no trial promise either.
+  expect(screen.queryByText(/^Try Plus free/)).toBeNull()
+  expect(screen.queryByText(/^Day 5 · /)).toBeNull()
+})
+
+test('the GitHub build shop shows the Play note, signed out too', async () => {
+  mockAvailable = false
+  await withInsets(<ShopScreen />)
+  expect(screen.getByText(/This GitHub version cannot complete purchases/)).toBeOnTheScreen()
+  expect(screen.queryByText('Sign in to shop')).toBeNull()
 })
 
 test('signed out, the shop shows the sign in card', async () => {
@@ -190,4 +254,20 @@ test('boxes the server refuses get a friendly message; Plus boxes lead to Plus',
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith({ pathname: '/plus', params: { placement: 'bonus' } }))
   expect(toast).toHaveBeenCalledWith('This box opens with Plus.')
   await view.unmount()
+})
+
+test('packs are only bought once the store buys as the signed in account', async () => {
+  const authed = jest.spyOn(auth, 'authed').mockImplementation(async (path: string) => ({
+    data: path === '/api/me' ? { id: 'user-1' } : { plus: NO_PLUS, coins: 0, boxesBought: 0, opened: [], items: [] },
+    headers: new Headers(),
+  }) as never)
+  useAuth.setState({ token: 'token', email: 'a@example.com', serverUrl: auth.DEFAULT_SERVER_URL })
+  const stop = startPurchases()
+  expect(await readyToBuy()).toBe(true)
+  expect(authed).toHaveBeenCalledWith('/api/store')
+  // Still anonymous in the store (logIn did not go through): no pack purchase.
+  mockStoreId = '$RCAnonymousID:abc'
+  expect(await readyToBuy()).toBe(false)
+  stop()
+  authed.mockRestore()
 })

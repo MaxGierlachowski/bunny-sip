@@ -19,6 +19,7 @@ import { CoinPack } from './coin-pack'
 import { storeName } from './legal'
 import { OddsTable } from './odds'
 import { PlayNote, useRestore } from './paywall'
+import { readyToBuy } from './service'
 import { usePlus } from './state'
 import { awaitCredit, refreshStore, useOfficialAccount } from './store-api'
 
@@ -61,6 +62,11 @@ export function ShopScreen() {
     setBusy(id)
     const before = useApp.getState().store
     try {
+      // Bought under an anonymous store id, the coins would never reach the account.
+      if (!(await readyToBuy())) {
+        toast.error(t('Dein Konto ist gerade nicht erreichbar. Versuch es gleich noch einmal.', 'Your account cannot be reached right now. Please try again in a moment.'))
+        return
+      }
       if (!(await purchases.buy(offer))) return
       haptic.success()
       toast(t('Danke! Dein Kauf wird gutgeschrieben …', 'Thank you! Your purchase is on its way …'), { id: 'shop-credit' })
@@ -109,8 +115,7 @@ export function ShopScreen() {
         </View>
       </View>
       <ScrollView contentContainerClassName="gap-7 px-5 pt-2" contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-        {!official && <SignInCard />}
-        {official && !canBuy && <PlayNote />}
+        {!canBuy ? <PlayNote /> : !official && <SignInCard />}
         {official && waiting > 0 && (
           <Card className="flex-row items-center gap-3.5">
             <BoxArt size={52} />
@@ -139,7 +144,7 @@ export function ShopScreen() {
                 plusCoins={packCoins(PRODUCTS[id].amount, true)}
                 price={price(id)}
                 best={id === bestCoins}
-                disabled={busy !== null || (official && !canBuy)}
+                disabled={busy !== null || !canBuy}
                 onPress={() => void buy(id)}
               />
             ))}
@@ -162,7 +167,7 @@ export function ShopScreen() {
                   per={per(id)}
                   price={price(id)}
                   best={id === bestBox}
-                  disabled={busy !== null || (official && !canBuy)}
+                  disabled={busy !== null || !canBuy}
                   onPress={() => void buy(id)}
                 />
               ))}

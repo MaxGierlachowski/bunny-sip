@@ -8,13 +8,14 @@ import { useThemeColors } from '@/theme/colors'
 import { Gradient, mix } from './gradient'
 import { ItemArt } from './item-art'
 import { PlusBadge } from './plus-badge'
+import { usePlans } from './plan-picker'
 import { PlusButton } from './plus-button'
 import { openPlus, usePlus, usePlusStore } from './state'
 
-type Props = { title: string; text: string; art: ReactNode; cta?: string; onPress: () => void; onClose?: () => void }
+type Props = { title: string; text: string; art: ReactNode; cta: string; onPress: () => void; onClose?: () => void }
 
 /** Soft Plus upsell inside a screen, never full screen: badge, title, one line, a Plus button and art on the right. */
-export function UpsellCard({ title, text, art, cta = t('7 Tage gratis testen', 'Try 7 days free'), onPress, onClose }: Props) {
+export function UpsellCard({ title, text, art, cta, onPress, onClose }: Props) {
   const colors = useThemeColors()
   return (
     <View className="flex-row items-end gap-1 overflow-hidden rounded-card pt-[18px] pl-[18px]" style={{ borderWidth: 1.5, borderColor: `${colors.plus}2E` }}>
@@ -52,7 +53,6 @@ export function WeeklyUpsell({ weekKey, dayKey, success }: { weekKey: string; da
   const plus = usePlus()
   const seen = usePlusStore((s) => s.upsell)
   const setUpsell = usePlusStore((s) => s.setUpsell)
-  const settings = useApp((s) => s.settings)
   const fresh = seen?.week !== weekKey
   const visible = !plus && (fresh ? success : seen.day === dayKey && !seen.closed)
 
@@ -60,15 +60,22 @@ export function WeeklyUpsell({ weekKey, dayKey, success }: { weekKey: string; da
     if (visible && fresh) setUpsell({ week: weekKey, day: dayKey, closed: false })
   }, [visible, fresh, weekKey, dayKey, setUpsell])
 
-  if (!visible) return null
+  return visible ? <WinkUpsell onClose={() => setUpsell({ week: weekKey, day: dayKey, closed: true })} /> : null
+}
+
+/** The weekly card itself; loads the plans only when it shows, for the trial length on the button. */
+function WinkUpsell({ onClose }: { onClose: () => void }) {
+  const settings = useApp((s) => s.settings)
+  const trial = usePlans()?.find((o) => o.plan === 'yearly')?.trialDays ?? 0
   const name = settings.bunnyName || 'Hops'
   return (
     <UpsellCard
       title={t(`${name} will dir zuzwinkern`, `${name} wants to wink at you`)}
       text={t('Mit Plus reagiert dein Hase auf jeden Schluck.', 'With Plus your bunny reacts to every sip.')}
       art={<ItemArt id="wink" fur={settings.fur} outfit={settings.outfit} size={112} />}
+      cta={trial ? t(`${trial} Tage gratis testen`, `Try ${trial} days free`) : t('Plus ansehen', 'See Plus')}
       onPress={() => openPlus('upsell')}
-      onClose={() => setUpsell({ week: weekKey, day: dayKey, closed: true })}
+      onClose={onClose}
     />
   )
 }

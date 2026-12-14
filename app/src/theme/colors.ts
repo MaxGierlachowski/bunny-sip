@@ -54,7 +54,7 @@ export const palette = {
     legendarySoft: '#FFB347',
     legendaryGround: '#3B2C16',
     epic: '#9B6BFF',
-    epicGround: '#F1E6FF',
+    epicGround: '#2E2442',
     coinLight: '#FFD166',
   },
 } as const

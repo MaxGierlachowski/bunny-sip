@@ -5,7 +5,7 @@ import type { PlusStatus } from '@shared/index.ts'
 import { useApp } from '@/store'
 import { storage } from '@/store/storage'
 
-/** Where a Plus sheet or paywall was opened from; sent along for the paywall copy and analytics. */
+/** Where a Plus sheet or paywall was opened from: picks the sheet's title, copy and art. */
 export type PlusPlacement = 'onboarding' | 'settings' | 'legendary' | 'buddy' | 'emote' | 'widget' | 'bonus' | 'challenges' | 'upsell' | 'shop'
 
 /** Plus stays on this long past a cached expiry, so a phone offline at renewal keeps it. */

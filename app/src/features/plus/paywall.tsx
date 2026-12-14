@@ -1,5 +1,5 @@
 import { ChevronLeft, X } from 'lucide-react-native'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Linking, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button, Card, Text } from '@/components/ui'
@@ -15,11 +15,12 @@ import { BenefitRow, benefits } from './benefits'
 import { Gradient } from './gradient'
 import { ItemArt } from './item-art'
 import { PLAY_URL, PRIVACY_URL, TERMS_URL, storeName } from './legal'
-import { PlanOption } from './plan-picker'
+import { PlanOption, usePlans } from './plan-picker'
 import { PlusBadge } from './plus-badge'
 import { PlusButton } from './plus-button'
 import type { PlusPlacement } from './state'
 import { awaitPlus, hasOfficialAccount, refreshStore } from './store-api'
+import { reminderDay, scheduleTrialReminder, TRIAL_REMINDER_DAYS } from './trial-reminder'
 import { TrialTimeline } from './trial-timeline'
 
 type Props = { placement: PlusPlacement; step?: 1 | 2; onClose: () => void }
@@ -91,18 +92,15 @@ function Benefits({ onNext, onClose }: { onNext: () => void; onClose: () => void
 
 function Plans({ placement, onClose }: { placement: PlusPlacement; onClose: () => void }) {
   const name = useApp((s) => s.settings.bunnyName) || 'Hops'
-  const [offers, setOffers] = useState<PlanOffer[] | null>(null)
+  const offers = usePlans()
   const [plan, setPlan] = useState<PlanOffer['plan']>('yearly')
   const [busy, setBusy] = useState(false)
   const canBuy = purchases.available()
 
-  useEffect(() => {
-    if (canBuy) purchases.plans().then(setOffers, () => setOffers([]))
-  }, [canBuy])
-
   const selected = offers?.find((o) => o.plan === plan) ?? offers?.[0]
-  const yearly = offers?.find((o) => o.plan === 'yearly')
-  const trial = selected?.trialDays ?? yearly?.trialDays ?? 7
+  // The trial headline and timeline only where it can really be bought, and only for who still gets a trial.
+  const trial = canBuy ? (selected?.trialDays ?? 0) : 0
+  const remindOn = reminderDay(trial)
   const after = selected && (selected.plan === 'yearly' ? t(`${selected.price} im Jahr`, `${selected.price} a year`) : t(`${selected.price} im Monat`, `${selected.price} a month`))
 
   const buy = async () => {
@@ -113,6 +111,7 @@ function Plans({ placement, onClose }: { placement: PlusPlacement; onClose: () =
         haptic.success()
         toast(t('Willkommen bei Plus!', 'Welcome to Plus!'), { id: `plus-${placement}` })
         void awaitPlus()
+        void scheduleTrialReminder(selected.trialDays, name).catch(() => undefined)
         onClose()
       }
     } catch {
@@ -127,17 +126,22 @@ function Plans({ placement, onClose }: { placement: PlusPlacement; onClose: () =
       <ScrollView className="flex-1" contentContainerClassName="gap-[18px] px-6 pb-2">
         <View className="gap-1.5">
           <Text variant="title">{trial ? t(`Teste Plus ${trial} Tage gratis`, `Try Plus free for ${trial} days`) : t('Hol dir Plus', 'Get Plus')}</Text>
-          <Text className="font-sans-semibold text-[15px] leading-[21px] text-muted-foreground">
-            {t('Kein Risiko: wir erinnern dich, bevor etwas kostet.', 'No risk: we remind you before anything costs money.')}
-          </Text>
+          {remindOn > 0 && (
+            <Text className="font-sans-semibold text-[15px] leading-[21px] text-muted-foreground">
+              {t('Kein Risiko: wir erinnern dich, bevor etwas kostet.', 'No risk: we remind you before anything costs money.')}
+            </Text>
+          )}
         </View>
-        {trial > 0 && (
+        {remindOn > 0 && (
           <TrialTimeline
             steps={[
               { title: t('Heute', 'Today'), text: t('Alles von Plus ist sofort freigeschaltet.', 'Everything in Plus unlocks right away.') },
               {
-                title: t(`Tag ${trial - 2} · ${dateLabel(trial - 2)}`, `Day ${trial - 2} · ${dateLabel(trial - 2)}`),
-                text: t(`${name} erinnert dich, dass die Testwoche bald endet.`, `${name} reminds you that the trial ends soon.`),
+                title: t(`Tag ${remindOn} · ${dateLabel(remindOn)}`, `Day ${remindOn} · ${dateLabel(remindOn)}`),
+                text: t(
+                  `${name} erinnert dich: Die Testwoche endet in ${TRIAL_REMINDER_DAYS} Tagen.`,
+                  `${name} reminds you: the trial ends in ${TRIAL_REMINDER_DAYS} days.`,
+                ),
               },
               {
                 title: t(`Tag ${trial} · ${dateLabel(trial)}`, `Day ${trial} · ${dateLabel(trial)}`),
@@ -187,8 +191,7 @@ function Plans({ placement, onClose }: { placement: PlusPlacement; onClose: () =
 /** "Spare 50 %" from the real prices, so the badge never claims a fake discount. */
 function saveBadge(offers: PlanOffer[]) {
   const [year, month] = [offers.find((o) => o.plan === 'yearly'), offers.find((o) => o.plan === 'monthly')]
-  const amount = (price?: string) => Number(price?.replace(/[^\d,.]/g, '').replace(',', '.'))
-  const save = year && month ? Math.round((1 - amount(year.price) / (amount(month.price) * 12)) * 100) : 0
+  const save = year && month ? Math.round((1 - year.value / (month.value * 12)) * 100) : 0
   return save >= 5 ? t(`Beliebt · Spare ${save} %`, `Popular · Save ${save}%`) : t('Beliebt', 'Popular')
 }
 

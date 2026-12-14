@@ -101,7 +101,16 @@ async function onboarding(page) {
   await page.getByText('Sanfte Erinnerungen?').waitFor()
   await shot(page, 'onboarding-4')
   await button(page, 'Nicht jetzt').click()
-  await page.getByText('Hallo!', { exact: true }).waitFor()
+
+  await page.getByText('Dein Plan ist fertig').waitFor()
+  await shot(page, 'onboarding-5')
+  await button(page, 'Weiter').click()
+
+  // The web build sells through the fake store, so the Plus paywall follows once; "Nicht jetzt" ends onboarding.
+  await page.getByText('Mümmel hat noch mehr drauf').waitFor()
+  await shot(page, 'paywall')
+  await button(page, 'Nicht jetzt').click()
+  await page.getByRole('heading', { name: 'Hallo!', exact: true }).waitFor()
   step('onboarding done')
 }
 
@@ -142,7 +151,7 @@ async function seedHistory(page) {
     localStorage.setItem('bunny-sip', JSON.stringify(state))
   }, NOW.getTime())
   await page.reload()
-  await page.getByText('Hallo!', { exact: true }).waitFor()
+  await page.getByRole('heading', { name: 'Hallo!', exact: true }).waitFor()
   step('seeded four weeks of history')
 }
 

@@ -3,17 +3,17 @@ import { PressableScale, Text } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { Gradient, usePlusGradient } from './gradient'
 
-type Props = { label: string; sublabel?: string; size?: 'lg' | 'md'; loading?: boolean; disabled?: boolean; onPress: () => void; accessibilityLabel?: string }
+type Props = { label: string; sublabel?: string; size?: 'lg' | 'md'; loading?: boolean; disabled?: boolean; onPress: () => void }
 
 /** The purchase button of Plus surfaces: Plus gradient, white bold label, optional second line. Replaces the primary there. */
-export function PlusButton({ label, sublabel, size = 'lg', loading, disabled, onPress, accessibilityLabel }: Props) {
+export function PlusButton({ label, sublabel, size = 'lg', loading, disabled, onPress }: Props) {
   const colors = usePlusGradient()
   return (
     <PressableScale
       onPress={onPress}
       disabled={disabled || loading}
       aria-busy={!!loading}
-      accessibilityLabel={accessibilityLabel ?? [label, sublabel].filter(Boolean).join(', ')}
+      accessibilityLabel={[label, sublabel].filter(Boolean).join(', ')}
       className={cn(
         'w-full items-center justify-center overflow-hidden px-5 py-2',
         size === 'lg' ? 'min-h-16 rounded-button' : 'min-h-[52px] rounded-2xl',

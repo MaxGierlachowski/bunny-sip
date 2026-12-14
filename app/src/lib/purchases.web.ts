@@ -16,6 +16,7 @@ const PRICES: Record<ProductId, number> = { coins_250: 1.99, coins_700: 4.99, co
 const euro = (value: number) => `${value.toFixed(2).replace('.', ',')} €`
 
 let listener: ((status: PlusStatus) => void) | null = null
+let userId: string | null = null
 
 const load = (): PlusStatus => {
   try {
@@ -40,12 +41,18 @@ export function configure(onPlus: (status: PlusStatus) => void) {
   listener = onPlus
 }
 
-export async function identify(_userId: string | null) {}
+export async function identify(id: string | null) {
+  userId = id
+}
+
+export async function appUserId(): Promise<string | null> {
+  return userId
+}
 
 export async function plans(): Promise<PlanOffer[]> {
   return [
-    { kind: 'plan', plan: 'yearly', price: '29,99 €', perMonth: '2,50 €', trialDays: 7, ref: null },
-    { kind: 'plan', plan: 'monthly', price: '4,99 €', perMonth: '4,99 €', trialDays: 0, ref: null },
+    { kind: 'plan', plan: 'yearly', price: '29,99 €', value: 29.99, perMonth: '2,50 €', trialDays: 7, ref: null },
+    { kind: 'plan', plan: 'monthly', price: '4,99 €', value: 4.99, perMonth: '4,99 €', trialDays: 0, ref: null },
   ]
 }
 
