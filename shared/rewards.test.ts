@@ -2,7 +2,7 @@ process.env.TZ = 'Europe/Vienna'
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { EPIC_OUTFITS, PATH_DAYS, SHOP, STATIONS, canBuy, coinsFor, rewards, weekPath } from './rewards.ts'
+import { BONUS_STATIONS, EPIC_OUTFITS, PATH_DAYS, SHOP, STATIONS, bonusCoinsFor, canBuy, coinsFor, inShop, rarityOf, rewards, weekPath } from './rewards.ts'
 import { entry, goalDays, local, settings } from './fixtures.ts'
 
 const s = settings({ goalMl: 2000 })
@@ -85,7 +85,38 @@ test('every shop item has a positive price and a unique id', () => {
 })
 
 test('the whole catalogue takes at least half a year of perfect weeks', () => {
-  const total = SHOP.reduce((sum, i) => sum + i.price, 0)
+  const total = SHOP.filter((i) => !i.plus && !i.season).reduce((sum, i) => sum + i.price, 0)
   assert.ok(total >= 26 * coinsFor(PATH_DAYS), `catalogue ${total}`)
   assert.ok(SHOP.filter((i) => i.kind === 'scene').every((i) => i.price >= coinsFor(PATH_DAYS) * 2), 'a scene takes weeks')
+})
+
+test('the seventh goal walks the bonus section', () => {
+  const seven = weekPath(goalDays(2026, 12, [7, 8, 9, 10, 11, 12, 13]), s, MONDAY)
+  assert.equal(seven.walked, PATH_DAYS)
+  assert.equal(seven.bonus, 1)
+  assert.equal(weekPath(goalDays(2026, 12, [7, 8, 9, 10, 11, 12]), s, MONDAY).bonus, 0)
+  assert.equal(BONUS_STATIONS.at(-1)?.kind, 'box')
+  assert.equal(bonusCoinsFor(1), 60)
+  assert.equal(bonusCoinsFor(0.5), 35)
+})
+
+test('bonus walks, challenges and the server add to the balance', () => {
+  const owner = settings({ goalMl: 2000, bonus: { '2026-12-07': 1 }, challenges: ['2026-12:rainbow', '2026-12:tea-week'] })
+  const store = { plus: { active: true, until: null, plan: 'yearly' as const, trial: false }, coins: 250, boxesBought: 0, opened: [], items: ['bee'] }
+  const r = rewards([], owner, undefined, store)
+  assert.equal(r.earned, 60 + 100)
+  assert.equal(r.balance, 60 + 100 + 250)
+  assert.deepEqual(r.won, ['bee', 'dragon'])
+})
+
+test('legendaries need Plus and Christmas items the season', () => {
+  assert.equal(rarityOf('dragon'), 'legendary')
+  assert.equal(rarityOf('unicorn'), 'epic')
+  assert.equal(rarityOf('scarf'), 'normal')
+  assert.equal(inShop('star-crown'), false)
+  assert.equal(inShop('star-crown', { plus: true }), true)
+  assert.equal(inShop('santa-hat', { dayKey: '2026-12-14' }), true)
+  assert.equal(inShop('santa-hat', { dayKey: '2027-02-01' }), false)
+  assert.equal(canBuy('star-crown', s, 1000, { plus: true }), true)
+  assert.equal(canBuy('star-crown', s, 1000, { plus: true, won: ['star-crown'] }), false)
 })

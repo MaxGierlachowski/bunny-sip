@@ -17,6 +17,7 @@ import {
   type EntryPatch,
   type GiftTotals,
   type Settings,
+  type StoreState,
   type SyncResponse,
 } from '@shared/index.ts'
 import { lang } from '@/lib/lang'
@@ -39,6 +40,8 @@ export type AppState = {
   gifts: GiftTotals
   /** Reminders whose "Log 250 ml" action was already logged (newest last), so a response is never logged twice. */
   handledReminders: string[]
+  /** Plus status, bought coins and mystery boxes, kept by the server; null until the first sync with a store. */
+  store: StoreState | null
 
   logDrink: (input: { drink: DrinkId; amountMl: number; loggedAt?: Date | string }) => DrinkEntry
   updateEntry: (id: string, patch: EntryPatch) => void
@@ -46,8 +49,8 @@ export type AppState = {
   restoreEntry: (id: string) => void
   updateSettings: (patch: Partial<Omit<Settings, 'updatedAt'>>) => void
   completeOnboarding: () => void
-  /** Buys a shop item with coins and puts it on; false when it is owned already or too expensive. */
-  buy: (id: string) => boolean
+  /** Buys a shop item with coins and puts it on; false when it is not in the shop, owned already or too expensive. */
+  buy: (id: string, opts?: { plus?: boolean; dayKey?: string }) => boolean
   markCelebrated: (dayKey: string) => void
   markAchievementsSeen: (ids: string[]) => void
   /**
@@ -57,6 +60,8 @@ export type AppState = {
   applySync: (response: SyncResponse, syncedAt: string, firstSync?: boolean) => void
   /** Gift totals from the server (sync answer or a sent gift). */
   setGifts: (gifts: GiftTotals) => void
+  /** Store state from the server (sync answer, an opened box or a purchase). */
+  setStore: (store: StoreState) => void
   /** Records a handled reminder action; returns false when it was handled before. */
   markReminderHandled: (notificationId: string) => boolean
   /** Sign out: keeps local data but forgets the server state (cursor, gifts), so the next account starts fresh. */
@@ -80,6 +85,7 @@ export const useApp = create<AppState>()(
       sync: { cursor: 0, lastSyncedAt: null },
       gifts: NO_GIFTS,
       handledReminders: [],
+      store: null,
 
       logDrink: (input) => {
         const entry = newEntry(input, now())
@@ -91,10 +97,11 @@ export const useApp = create<AppState>()(
       restoreEntry: (id) => set((s) => ({ entries: changeEntry(s.entries, id, (e) => restoreEntry(e, now())) })),
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch, updatedAt: now().toISOString() } })),
       completeOnboarding: () => set({ onboarded: true }),
-      buy: (id) => {
-        const { entries, settings, gifts } = useApp.getState()
+      buy: (id, opts = {}) => {
+        const { entries, settings, gifts, store } = useApp.getState()
         const item = shopItem(id)
-        if (!item || !canBuy(id, settings, rewards(entries, settings, gifts).balance)) return false
+        const { balance, won } = rewards(entries, settings, gifts, store)
+        if (!item || !canBuy(id, settings, balance, { ...opts, won })) return false
         // Buying puts the item on right away, in its own slot (outfit, fur, companion, weather or scene).
         const wear = { [item.kind]: id }
         set((s) => ({ settings: { ...s.settings, ...wear, wardrobe: [...(s.settings.wardrobe ?? []), id], updatedAt: now().toISOString() } }))
@@ -111,25 +118,28 @@ export const useApp = create<AppState>()(
             : (mergeSettings(s.settings, response.settings) ?? s.settings),
           sync: { cursor: response.cursor, lastSyncedAt: syncedAt },
           gifts: response.gifts ?? s.gifts,
+          store: response.store ?? s.store,
         })),
       setGifts: (gifts) => set({ gifts }),
+      setStore: (store) => set({ store }),
       markReminderHandled: (notificationId) => {
         if (useApp.getState().handledReminders.includes(notificationId)) return false
         set((s) => ({ handledReminders: [...s.handledReminders.slice(-19), notificationId] }))
         return true
       },
-      resetSync: () => set({ sync: { cursor: 0, lastSyncedAt: null }, gifts: NO_GIFTS }),
+      resetSync: () => set({ sync: { cursor: 0, lastSyncedAt: null }, gifts: NO_GIFTS, store: null }),
     }),
     { name: 'bunny-sip', version: 1, storage },
   ),
 )
 
-/** Coins to spend and the epics won, gifts from and to friends included. */
+/** Coins to spend and the items won, gifts and server coins (purchases, Plus, boxes) included. */
 export const useWallet = () => {
   const entries = useApp((s) => s.entries)
   const settings = useApp((s) => s.settings)
   const gifts = useApp((s) => s.gifts)
-  return rewards(entries, settings, gifts)
+  const store = useApp((s) => s.store)
+  return rewards(entries, settings, gifts, store)
 }
 
 /** Entries that are not deleted, newest first. */

@@ -1,0 +1,40 @@
+import { router } from 'expo-router'
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type { PlusStatus } from '@shared/index.ts'
+import { useApp } from '@/store'
+import { storage } from '@/store/storage'
+
+/** Where a Plus sheet or paywall was opened from; sent along for the paywall copy and analytics. */
+export type PlusPlacement = 'onboarding' | 'settings' | 'legendary' | 'buddy' | 'emote' | 'widget' | 'bonus' | 'challenges' | 'upsell' | 'shop'
+
+/** Plus stays on this long past a cached expiry, so a phone offline at renewal keeps it. */
+const GRACE_MS = 3 * 86_400_000
+const NONE: PlusStatus = { active: false, until: null, plan: null, trial: false }
+
+/** The device's own view of Plus, from the store SDK (src/lib/purchases), cached for offline starts and the widget. */
+type PlusState = { device: PlusStatus; setDevice: (status: PlusStatus) => void }
+
+export const usePlusStore = create<PlusState>()(
+  persist((set) => ({ device: NONE, setDevice: (device) => set({ device }) }), { name: 'bunny-sip-plus', storage }),
+)
+
+const current = (status: PlusStatus | null | undefined, now: number) =>
+  !!status?.active && (!status.until || Date.parse(status.until) + GRACE_MS > now)
+
+/** Plus is active when the store SDK on this device or the server (bought on another device) says so. */
+export function isPlusActive(now = Date.now()): boolean {
+  return current(usePlusStore.getState().device, now) || current(useApp.getState().store?.plus, now)
+}
+
+export function usePlus(): boolean {
+  const device = usePlusStore((s) => s.device)
+  const server = useApp((s) => s.store?.plus)
+  const now = Date.now()
+  return current(device, now) || current(server, now)
+}
+
+/** Opens the Plus sheet for a tapped item, or the full paywall when no item is given. */
+export function openPlus(placement: PlusPlacement, item?: string) {
+  router.push({ pathname: '/plus', params: item ? { placement, item } : { placement } })
+}

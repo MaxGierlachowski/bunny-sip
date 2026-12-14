@@ -4,8 +4,10 @@
  * Coins are never stored: they are derived from the history, so phone and watch always agree.
  * Purchases live in Settings.wardrobe and sync with the settings. Gifts between friends are kept by the server.
  */
-import type { DrinkEntry, GiftTotals, Settings } from './types.ts'
+import type { DrinkEntry, GiftTotals, Rarity, Settings, StoreState } from './types.ts'
+import { challengeReward } from './challenges.ts'
 import { addDays, weekday } from './day.ts'
+import { isChristmas } from './season.ts'
 import { totalsByDay } from './stats.ts'
 
 /** Path length in daily goals. */
@@ -25,6 +27,26 @@ export const STATIONS: Station[] = [...coinStations, ...factStations, { at: PATH
 export const EPIC_OUTFITS = ['unicorn', 'wizard', 'astronaut', 'wings'] as const
 export type EpicOutfit = (typeof EPIC_OUTFITS)[number]
 
+/** Plus only: bought with coins by subscribers, won in challenges and mystery boxes. */
+export const LEGENDARY_OUTFITS = ['star-crown', 'dragon', 'rainbow-wings', 'moon-cape'] as const
+/** In the shop from 1 December to 6 January, owned for good once bought. */
+export const CHRISTMAS_OUTFITS = ['santa-hat', 'antlers'] as const
+/** Plus drink buddies shown instead of the bunny. */
+export const BUDDY_IDS = ['cat', 'llama', 'shiba'] as const
+export type BuddyId = (typeof BUDDY_IDS)[number]
+/** Plus emotes, picked by tapping the bunny. */
+export const EMOTE_IDS = ['wink', 'love', 'wave'] as const
+export type EmoteId = (typeof EMOTE_IDS)[number]
+
+/** The Plus bonus section: the 7th daily goal of the week, `at` from 0 to 1 within it. */
+export const BONUS_STATIONS: { at: number; kind: 'coins' | 'fact' | 'box'; coins: number }[] = [
+  { at: 0.2, kind: 'coins', coins: 15 },
+  { at: 0.4, kind: 'coins', coins: 20 },
+  { at: 0.6, kind: 'fact', coins: 0 },
+  { at: 0.8, kind: 'coins', coins: 25 },
+  { at: 1, kind: 'box', coins: 0 },
+]
+
 export const FUR_IDS = ['snow', 'caramel', 'cloud', 'cocoa'] as const
 export type FurId = (typeof FUR_IDS)[number]
 
@@ -34,7 +56,7 @@ export const WEATHER_IDS = ['sunny', 'blossoms', 'rain', 'snowfall'] as const
 export const SCENE_IDS = ['meadow', 'beach', 'forest', 'winter', 'night'] as const
 
 export type PerkKind = 'outfit' | 'fur' | 'companion' | 'weather' | 'scene'
-export type ShopItem = { id: string; kind: PerkKind; price: number }
+export type ShopItem = { id: string; kind: PerkKind; price: number; plus?: true; season?: 'christmas' }
 
 /**
  * Priced so the whole catalogue takes about a year of perfect weeks (130 coins each) and
@@ -61,9 +83,20 @@ export const SHOP: ShopItem[] = [
   { id: 'forest', kind: 'scene', price: 350 },
   { id: 'winter', kind: 'scene', price: 400 },
   { id: 'night', kind: 'scene', price: 500 },
+  { id: 'santa-hat', kind: 'outfit', price: 150, season: 'christmas' },
+  { id: 'antlers', kind: 'outfit', price: 150, season: 'christmas' },
+  { id: 'star-crown', kind: 'outfit', price: 600, plus: true },
+  { id: 'rainbow-wings', kind: 'outfit', price: 700, plus: true },
+  { id: 'moon-cape', kind: 'outfit', price: 800, plus: true },
+  { id: 'dragon', kind: 'outfit', price: 900, plus: true },
 ]
 
 export const shopItem = (id: string) => SHOP.find((item) => item.id === id)
+
+export function rarityOf(id: string): Rarity {
+  if ((LEGENDARY_OUTFITS as readonly string[]).includes(id)) return 'legendary'
+  return (EPIC_OUTFITS as readonly string[]).includes(id) ? 'epic' : 'normal'
+}
 
 export type WeekPath = {
   /** Monday of the week. */
@@ -78,6 +111,8 @@ export type WeekPath = {
   complete: boolean
   /** Days left in the week, today included. */
   daysLeft: number
+  /** Distance on the Plus bonus section (the 7th daily goal), 0..1. Only counts while Plus is active. */
+  bonus: number
 }
 
 export type Rewards = {
@@ -88,6 +123,13 @@ export type Rewards = {
   completedWeeks: number
   /** Epic outfits won so far. */
   epics: EpicOutfit[]
+  /** Items won in challenges and mystery boxes. */
+  won: string[]
+}
+
+/** Coins for a distance walked on the bonus section. */
+export function bonusCoinsFor(bonus: number): number {
+  return BONUS_STATIONS.filter((s) => s.at <= bonus).reduce((sum, s) => sum + s.coins, 0)
 }
 
 /** Coins for a walked distance. */
@@ -102,6 +144,7 @@ export function weekPath(entries: DrinkEntry[], settings: Settings, todayKey: st
   const days = Array.from({ length: 7 }, (_, i) => totals.get(addDays(weekKey, i)) ?? 0)
   const walked = walkedDays(days, settings.goalMl)
   return {
+    bonus: Math.max(0, walkedDays(days, settings.goalMl, PATH_DAYS + 1) - PATH_DAYS),
     weekKey,
     walked,
     progress: walked / PATH_DAYS,
@@ -112,8 +155,11 @@ export function weekPath(entries: DrinkEntry[], settings: Settings, todayKey: st
   }
 }
 
-/** Coins earned over the whole history, coins spent on the wardrobe, gifts from and to friends, and the epic outfits won. */
-export function rewards(entries: DrinkEntry[], settings: Settings, gifts: GiftTotals = { received: 0, sent: 0 }): Rewards {
+/**
+ * Coins earned over the whole history (path, bonus path, challenges), coins spent on the wardrobe, gifts from and to friends,
+ * coins and items from the server (purchases, Plus coins, boxes) and the epic outfits won.
+ */
+export function rewards(entries: DrinkEntry[], settings: Settings, gifts: GiftTotals = { received: 0, sent: 0 }, store?: StoreState | null): Rewards {
   const weeks = new Map<string, number[]>()
   for (const [key, ml] of totalsByDay(entries, settings.dayStart)) {
     const monday = addDays(key, -weekday(key))
@@ -126,20 +172,36 @@ export function rewards(entries: DrinkEntry[], settings: Settings, gifts: GiftTo
     earned += coinsFor(walked)
     if (walked >= PATH_DAYS) completedWeeks++
   }
+  earned += Object.values(settings.bonus ?? {}).reduce((sum, bonus) => sum + bonusCoinsFor(bonus), 0)
+  const won: string[] = [...(store?.items ?? [])]
+  for (const key of settings.challenges ?? []) {
+    const reward = challengeReward(key)
+    if (reward?.kind === 'coins') earned += reward.coins
+    if (reward?.kind === 'item') won.push(reward.id)
+  }
   const spent = (settings.wardrobe ?? []).reduce((sum, id) => sum + (shopItem(id)?.price ?? 0), 0)
-  const balance = Math.max(0, earned - spent + gifts.received - gifts.sent)
-  return { earned, spent, balance, completedWeeks, epics: EPIC_OUTFITS.slice(0, completedWeeks) }
+  const balance = Math.max(0, earned - spent + gifts.received - gifts.sent + (store?.coins ?? 0))
+  return { earned, spent, balance, completedWeeks, epics: EPIC_OUTFITS.slice(0, completedWeeks), won: [...new Set(won)] }
 }
 
-/** Whether an item can be bought now: not owned yet and affordable. */
-export function canBuy(id: string, settings: Settings, balance: number): boolean {
+/** Whether an item is in the shop right now: Plus items only for subscribers, Christmas items only in season. */
+export function inShop(id: string, opts: { plus?: boolean; dayKey?: string } = {}): boolean {
   const item = shopItem(id)
-  return !!item && !(settings.wardrobe ?? []).includes(id) && balance >= item.price
+  if (!item) return false
+  if (item.plus && !opts.plus) return false
+  return item.season !== 'christmas' || (!!opts.dayKey && isChristmas(opts.dayKey))
 }
 
-function walkedDays(dayTotals: number[], goalMl: number): number {
+/** Whether an item can be bought now: in the shop, not owned yet and affordable. */
+export function canBuy(id: string, settings: Settings, balance: number, opts: { plus?: boolean; dayKey?: string; won?: string[] } = {}): boolean {
+  const item = shopItem(id)
+  const owned = (settings.wardrobe ?? []).includes(id) || (opts.won ?? []).includes(id)
+  return !!item && inShop(id, opts) && !owned && balance >= item.price
+}
+
+function walkedDays(dayTotals: number[], goalMl: number, cap = PATH_DAYS): number {
   if (goalMl <= 0) return 0
   const walked = dayTotals.reduce((sum, ml) => sum + Math.min(ml, goalMl) / goalMl, 0)
   // Rounded so float noise never stops the bunny just short of a station.
-  return Math.min(PATH_DAYS, Math.round(walked * 1e6) / 1e6)
+  return Math.min(cap, Math.round(walked * 1e6) / 1e6)
 }

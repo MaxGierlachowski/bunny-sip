@@ -58,8 +58,21 @@ export type Settings = {
   activity?: 'low' | 'medium' | 'high'
   /** Push notifications when friends drink or reach their goal; on when missing. */
   friendAlerts?: boolean
+  /** Colour theme (COLOR_THEMES), Erdbeere when missing. Light or dark still follows the system. */
+  colorTheme?: ColorTheme | null
+  /** Christmas look from 1 December to 6 January; on when missing. */
+  christmasLook?: boolean
+  /** Plus drink buddy shown instead of the bunny (BUDDY_IDS), the bunny when missing or when Plus ended. */
+  buddy?: string | null
+  /** Plus bonus path: week key to distance walked on the bonus section (0..1), recorded while Plus was active. */
+  bonus?: Record<string, number>
+  /** Plus challenges claimed, as "YYYY-MM:challengeId". */
+  challenges?: string[]
   updatedAt: string
 }
+
+export const COLOR_THEMES = ['erdbeere', 'lavendel', 'salbei', 'pfirsich'] as const
+export type ColorTheme = (typeof COLOR_THEMES)[number]
 
 /** POST /api/sync request: changes made locally since the last sync. */
 export type SyncRequest = {
@@ -78,6 +91,8 @@ export type SyncResponse = {
   settings: Settings | null
   /** Coins received from and sent to friends, all time. */
   gifts?: GiftTotals
+  /** Plus status, bought coins and mystery boxes, kept by the server. */
+  store?: StoreState
 }
 
 /** What friends see of a user. Computed on the phone (it knows the local day) and stored by the server. */
@@ -96,6 +111,32 @@ export type FriendStatus = {
 }
 
 export type GiftTotals = { received: number; sent: number }
+
+export type Rarity = 'normal' | 'epic' | 'legendary'
+
+export type PlusStatus = {
+  active: boolean
+  /** End of the paid or trial period, null when unknown or lifetime. */
+  until: string | null
+  plan: 'yearly' | 'monthly' | null
+  trial: boolean
+}
+
+/** What the server keeps for purchases. Coins and items here come on top of what the history earns. */
+export type StoreState = {
+  plus: PlusStatus
+  /** Coins from coin packs, monthly Plus coins and boxes that paid out coins. */
+  coins: number
+  /** Mystery boxes bought with real money, all time. */
+  boxesBought: number
+  /** Box sources already opened: 'bought:<n>', 'bonus:<weekKey>', 'challenge:<YYYY-MM:id>'. */
+  opened: string[]
+  /** Items won from mystery boxes. */
+  items: string[]
+}
+
+/** POST /api/shop/box answer. */
+export type BoxResult = { source: string; item: string | null; rarity: Rarity; coins: number; store: StoreState }
 
 /** A user as other users see them. */
 export type PublicProfile = {

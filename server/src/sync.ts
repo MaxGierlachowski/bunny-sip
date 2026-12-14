@@ -1,6 +1,6 @@
 import * as z from 'zod'
 import { PATH_DAYS } from '../../shared/rewards.ts'
-import { DRINK_IDS, type DrinkEntry, type FriendStatus, type Settings, type SyncResponse } from '../../shared/types.ts'
+import { COLOR_THEMES, DRINK_IDS, type DrinkEntry, type FriendStatus, type Settings, type SyncResponse } from '../../shared/types.ts'
 import { transaction, type Db } from './db.ts'
 import { giftTotals } from './friends.ts'
 
@@ -42,6 +42,11 @@ const settingsSchema = z.object({
   weightKg: z.number().positive().max(500).nullish(),
   activity: z.enum(['low', 'medium', 'high']).optional(),
   friendAlerts: z.boolean().optional(),
+  colorTheme: z.enum(COLOR_THEMES).nullish(),
+  christmasLook: z.boolean().optional(),
+  buddy: z.string().max(40).nullish(),
+  bonus: z.record(dayKey, z.number().min(0).max(1)).optional(),
+  challenges: z.array(z.string().max(40)).max(1000).optional(),
   updatedAt: isoDate,
 })
 
