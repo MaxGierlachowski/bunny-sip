@@ -144,7 +144,7 @@ export function weekPath(entries: DrinkEntry[], settings: Settings, todayKey: st
   const days = Array.from({ length: 7 }, (_, i) => totals.get(addDays(weekKey, i)) ?? 0)
   const walked = walkedDays(days, settings.goalMl)
   return {
-    bonus: Math.max(0, walkedDays(days, settings.goalMl, PATH_DAYS + 1) - PATH_DAYS),
+    bonus: Math.max(0, Math.round((walkedDays(days, settings.goalMl, PATH_DAYS + 1) - PATH_DAYS) * 1e6) / 1e6),
     weekKey,
     walked,
     progress: walked / PATH_DAYS,
