@@ -53,7 +53,7 @@ export type FurId = (typeof FUR_IDS)[number]
 export const COMPANION_IDS = ['butterfly', 'chick', 'bee', 'bird'] as const
 export const WEATHER_IDS = ['sunny', 'blossoms', 'rain', 'snowfall'] as const
 /** Backdrops of the Today screen; the meadow is free. */
-export const SCENE_IDS = ['meadow', 'beach', 'forest', 'winter', 'night'] as const
+export const SCENE_IDS = ['meadow', 'beach', 'forest', 'winter', 'night', 'christmas'] as const
 
 export type PerkKind = 'outfit' | 'fur' | 'companion' | 'weather' | 'scene'
 export type ShopItem = { id: string; kind: PerkKind; price: number; plus?: true; season?: 'christmas' }
@@ -83,8 +83,9 @@ export const SHOP: ShopItem[] = [
   { id: 'forest', kind: 'scene', price: 350 },
   { id: 'winter', kind: 'scene', price: 400 },
   { id: 'night', kind: 'scene', price: 500 },
-  { id: 'santa-hat', kind: 'outfit', price: 150, season: 'christmas' },
-  { id: 'antlers', kind: 'outfit', price: 150, season: 'christmas' },
+  { id: 'santa-hat', kind: 'outfit', price: 200, season: 'christmas' },
+  { id: 'antlers', kind: 'outfit', price: 200, season: 'christmas' },
+  { id: 'christmas', kind: 'scene', price: 350, season: 'christmas' },
   { id: 'star-crown', kind: 'outfit', price: 600, plus: true },
   { id: 'rainbow-wings', kind: 'outfit', price: 700, plus: true },
   { id: 'moon-cape', kind: 'outfit', price: 800, plus: true },

@@ -17,7 +17,7 @@ Concept and rules: `docs/research/04-monetization.md`. Technical research: `05-p
 
 **Colour themes:** keep uniwind's `light` and `dark` and swap the colour variables at runtime with `Uniwind.updateCSSVariables`, plus the same palettes in `src/theme/colors.ts` for SVG, Skia and native tabs. Custom uniwind themes would break system light/dark and `dark:` classes. Theme is a synced setting (`Settings.colorTheme`).
 
-**Christmas:** 1 December to 6 January (`shared/season.ts`), on unless turned off in Settings (`Settings.christmasLook`). The look is the `weihnachten` palette over the user's theme on Heute and Hasenbau, snowfall, carrot fairy lights, snow caps, an advent banner and a Weihnachtskollektion (santa hat, antlers, 150 coins each, only in season, kept for good).
+**Christmas:** 1 December to 6 January (`shared/season.ts`), on unless turned off in Settings (`Settings.christmasLook`). The look is the `weihnachten` palette over the user's theme on Heute and Hasenbau, snowfall, carrot fairy lights, snow caps, an advent banner and a Weihnachtskollektion (santa hat and antlers for 200 coins, the Heiligabend scene for 350, only in season, kept for good).
 
 **Widgets:** `react-native-android-widget` 0.26.1, Android only for now (iOS needs a native target, later). Small widget free, medium widget with three quick add cups for Plus; a free user's medium widget shows a locked preview that opens `bunnysip://plus?placement=widget`.
 
