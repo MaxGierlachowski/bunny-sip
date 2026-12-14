@@ -1,7 +1,10 @@
 import { createApp, type AppOptions } from '../src/app.ts'
 import { openDb } from '../src/db.ts'
 import type { PushMessage, PushSender } from '../src/push.ts'
-import type { DrinkEntry, Settings, SyncRequest, SyncResponse } from '../../shared/types.ts'
+import type { DrinkEntry, Settings, StoreState, SyncRequest, SyncResponse } from '../../shared/types.ts'
+
+/** StoreState of a user who never bought anything. */
+export const emptyStore: StoreState = { plus: { active: false, until: null, plan: null, trial: false }, coins: 0, boxesBought: 0, opened: [], items: [] }
 
 export type App = Awaited<ReturnType<typeof createApp>>
 
