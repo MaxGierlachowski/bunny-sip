@@ -92,7 +92,7 @@ Research date: 2026-12-14. The design lives in Doop on the page "Plus" of the Bu
   - It must work on all of the user's devices.
   - Users must not have to do extra tasks, such as checking in a number of times, to get what they paid for.
 
-  For Bunny Sip this means legendary access, buddies, emotes and the widget unlock at once. The bonus path and challenges are extras on top. Monthly legendary drops and new challenges are the ongoing value.
+  For Bunny Sip this means legendary access, buddies, emotes and the quick-add widget unlock at once. The bonus path and challenges are extras on top. Monthly legendary drops and new challenges are the ongoing value.
 - **Apple 5.6:** no manipulative practices.
 - **Google Play, randomized items:** show the odds in advance and close to the purchase.
 - **Google Play, subscriptions:**
@@ -107,11 +107,16 @@ Research date: 2026-12-14. The design lives in Doop on the page "Plus" of the Bu
 
 1. **Legendary items.** A new rarity above epic, in amber gold. The first four are Sternenkrone, Drachenkostüm, Regenbogenflügel and Mondumhang. Subscribers buy them with coins (600 to 900) or win them in challenges. One new legendary drop comes every month.
 2. **Emotes.** Tap the bunny and pick a reaction: wink, blow a kiss or wave. After a logged drink the bunny sometimes reacts on its own. Free users only get the hop.
-3. **Home screen widget.** The small widget shows progress. The medium widget adds three quick-add cups. On Android the widget picker cannot hide a widget, so free users see a locked widget that opens the paywall.
+3. **Quick-add widget.** The small home screen widget (progress only) is free for everyone. The medium widget adds three quick-add cups that log without opening the app and needs Plus. The system widget pickers cannot hide a widget, so free users who place the medium one see a locked preview that opens the Plus sheet.
 4. **Bonus path.** The 7th daily goal of the week becomes a bonus section of the weekly path. It has five more stations (coins 15, 20, 25, a fun fact and a free mystery box at the end). Free users see the section locked.
 5. **Drink buddies.** Cat, llama and Shiba Inu as alternatives to the bunny. Outfits and fur colours only fit the bunny.
 6. **Plus challenges.** Three new challenges every month, for example a tea week, an early bird or a rainbow of 7 drinks. They reward legendary items, mystery boxes and coins.
 7. **Coin perks.** 150 Plus coins every month and +20% coins on coin packs.
+
+**Free for everyone (added after design review)**
+
+- **Colour themes.** Erdbeere (default pink), Lavendel, Salbei and Pfirsich, each with a light and a dark variant. A theme changes background, surfaces, text, borders, primary and secondary only. Semantic colours (water, carrot, mint, coins, drinks, epic, legendary, Plus) stay the same.
+- **Small widget.** Today's progress on the home screen.
 
 **One-time purchases**
 
@@ -152,7 +157,7 @@ Lifetime comes later as a promotion, priced at 5 times the yearly price or more.
 
 **Lapse and win-back**
 - When Plus ends, owned legendary items stay owned and wearable, coins stay, and the buddy switches back to the bunny.
-- The bonus path, emotes, widget and challenges lock again.
+- The bonus path, emotes, the medium widget and challenges lock again. The small widget keeps working.
 - Win-back messages go out on day 7, 21 and 45 for monthly subscribers, and right away for a cancelled trial. Use RevenueCat Customer Center for the cancellation survey and offers.
 
 ## 8. Metrics to watch
