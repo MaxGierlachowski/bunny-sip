@@ -101,7 +101,7 @@ async function onboarding(page) {
   await page.getByText('Sanfte Erinnerungen?').waitFor()
   await shot(page, 'onboarding-4')
   await button(page, 'Nicht jetzt').click()
-  await page.getByText('Hallo!', { exact: true }).waitFor()
+  await page.getByTestId('today-total').waitFor()
   step('onboarding done')
 }
 
@@ -142,7 +142,7 @@ async function seedHistory(page) {
     localStorage.setItem('bunny-sip', JSON.stringify(state))
   }, NOW.getTime())
   await page.reload()
-  await page.getByText('Hallo!', { exact: true }).waitFor()
+  await page.getByTestId('today-total').waitFor()
   step('seeded four weeks of history')
 }
 

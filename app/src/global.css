@@ -6,6 +6,7 @@
 /*
  * Bunny Sip design tokens (docs/PLAN.md section 3). The app follows the system appearance, there is no in-app toggle.
  * The same hex values live in src/theme/colors.ts for SVG and Skia drawings; change both together.
+ * These are the Erdbeere colours; the other colour themes and the Christmas look swap them at runtime (src/theme/colors.ts).
  *
  * Deviations from the plan table, for WCAG AA: muted-foreground is darker in light mode (#75646F, 5.2:1 on
  * background instead of 3.8:1), and text on pink always uses ink (primary-foreground).

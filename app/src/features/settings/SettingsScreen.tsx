@@ -20,12 +20,14 @@ import { exportCsv } from './export'
 import { Block, Screen, Section } from './parts'
 import { usePrefs } from './prefs'
 import { RemindersSection, RhythmSection } from './RemindersSection'
+import { ThemeSection } from './ThemeSection'
 import { checkForUpdate, installRelease, useUpdate } from './update'
 
-/** Settings tab (PLAN 2.1.5). Appearance follows the system, so there is no theme switch. */
+/** Settings tab (PLAN 2.1.5). Light or dark follows the system; the colour theme is picked here. */
 export function SettingsScreen() {
   return (
     <Screen title={t('Einstellungen', 'Settings')}>
+      <ThemeSection />
       <GoalSection />
       <UnitsSection />
       <CupsSection />

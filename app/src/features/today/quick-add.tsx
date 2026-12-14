@@ -48,7 +48,7 @@ function CupTile({ cup, units, primary }: { cup: Cup; units: Units; primary: boo
       )}
     >
       <View className={cn('size-10 items-center justify-center rounded-full', primary && 'bg-white/70')} style={primary ? undefined : { backgroundColor: drinkTint(cup.drink) }}>
-        <Icon as={drinkIcon(cup.drink)} size={22} color={primary ? 'primaryForeground' : 'foreground'} />
+        <Icon as={drinkIcon(cup.drink)} size={22} color={primary ? 'ink' : 'foreground'} />
       </View>
       <View className="items-center">
         <Text variant="label" className={cn('text-center text-[15px]', primary && 'text-primary-foreground')}>

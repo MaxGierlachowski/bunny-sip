@@ -5,6 +5,7 @@ import { activeEntries, dayKey, drinkInfo, effectiveMl, entriesForDay, rewards, 
 import { BunnyScene } from '@/components/bunny/BunnyScene'
 import { Confetti } from '@/components/bunny/Confetti'
 import { Button, ScreenScroll, Text } from '@/components/ui'
+import { AdventBanner, FairyLights, ScreenSnow, SnowCap, christmasGreeting, christmasMood, christmasScene, useChristmas } from '@/features/christmas'
 import { FriendsToday } from '@/features/friends/friends-today'
 import { t } from '@/lib/lang'
 import { useApp } from '@/store'
@@ -32,6 +33,7 @@ export function TodayScreen() {
   // The glass and the bunny only animate while they can be seen: this tab is shown and the hero is not scrolled away.
   const focused = useIsFocused()
   const [heroInView, setHeroInView] = useState(true)
+  const christmas = useChristmas(now).look
 
   const stats = todayStats(entries, settings, now)
   const today = entriesForDay(entries, stats.dayKey, settings.dayStart).reverse()
@@ -50,16 +52,17 @@ export function TodayScreen() {
     <ScreenScroll
       contentContainerClassName="gap-6 px-5"
       eyebrow={longDate(now)}
-      title={greeting(now)}
+      title={christmas ? christmasGreeting(now) : greeting(now)}
       titleVariant="title"
-      subtitle={moodLine(stats.status, name)}
+      subtitle={(christmas && christmasMood(stats.status, name)) || moodLine(stats.status, name)}
+      above={christmas && <FairyLights paused={!focused} />}
       scrollEventThrottle={16}
       onScroll={(e) => setHeroInView(e.nativeEvent.contentOffset.y < HERO_HEIGHT)}
     >
 
       <View className="gap-4">
         <View className="-mt-4">
-          <HeroBackdrop scene={settings.scene} weather={settings.weather} paused={!focused || !heroInView} />
+          <HeroBackdrop scene={christmas ? christmasScene(settings.scene) : settings.scene} weather={settings.weather} paused={!focused || !heroInView} />
           <BunnyScene
             progress={stats.progress}
             mood={stats.status}
@@ -79,6 +82,8 @@ export function TodayScreen() {
 
       <QuickAdd cups={settings.cups} units={settings.units} />
 
+      {christmas && <AdventBanner dayKey={stats.dayKey} paused={!focused} />}
+
       <FriendsToday todayKey={stats.dayKey} />
 
       <View className="gap-3">
@@ -90,7 +95,9 @@ export function TodayScreen() {
         </View>
         {today.length ? (
           <>
-            <EntryList entries={today.slice(0, RECENT)} units={settings.units} />
+            <SnowCap on={christmas}>
+              <EntryList entries={today.slice(0, RECENT)} units={settings.units} />
+            </SnowCap>
             {today.length > RECENT && (
               <Button variant="ghost" size="sm" haptic="select" onPress={() => router.push(`/day/${stats.dayKey}`)}>
                 {t(`Alle ${today.length} anzeigen`, `Show all ${today.length}`)}
@@ -119,6 +126,7 @@ export function TodayScreen() {
         outfit={settings.outfit}
         fur={settings.fur}
       />
+      {christmas && <ScreenSnow paused={!focused} />}
     </ScreenScroll>
   )
 }

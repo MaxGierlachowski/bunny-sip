@@ -7,9 +7,9 @@ import { useClock } from './Companion'
 
 type Props = { id: string | null | undefined; width: number; height: number; paused?: boolean }
 
-type Kind = { sprite: number; count: number; size: number; period: number; sway: number; drift: number; spin: number }
+export type Kind = { sprite: number; count: number; size: number; period: number; sway: number; drift: number; spin: number }
 
-const KINDS: Record<string, Kind> = {
+export const KINDS: Record<string, Kind> = {
   rain: { sprite: weatherArt.raindrop, count: 16, size: 12, period: 1300, sway: 0, drift: -0.06, spin: 0 },
   snowfall: { sprite: weatherArt.snowflake, count: 14, size: 16, period: 9000, sway: 18, drift: 0, spin: 90 },
   blossoms: { sprite: weatherArt.petal, count: 10, size: 18, period: 8000, sway: 30, drift: 0.12, spin: 300 },
@@ -33,7 +33,8 @@ export function Weather({ id, width, height, paused }: Props) {
   )
 }
 
-function Particles({ kind, width, height, still }: { kind: Kind; width: number; height: number; still: boolean }) {
+/** Falling sprites driven by one clock (also the Christmas snowfall). */
+export function Particles({ kind, width, height, still }: { kind: Kind; width: number; height: number; still: boolean }) {
   const clock = useClock(!still, kind.period)
   return Array.from({ length: kind.count }, (_, i) => <Particle key={i} index={i} kind={kind} clock={clock} width={width} height={height} />)
 }

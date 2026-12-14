@@ -17,6 +17,8 @@ const NAMES: Record<string, [de: string, en: string]> = {
   'rain-hat': ['Regenhut', 'Rain hat'],
   'flower-crown': ['Blumenkranz', 'Flower crown'],
   snorkel: ['Taucherbrille', 'Snorkel'],
+  'santa-hat': ['Weihnachtsmütze', 'Santa hat'],
+  antlers: ['Rentiergeweih', 'Antlers'],
   unicorn: ['Einhorn Horn', 'Unicorn horn'],
   wizard: ['Zauberhut', 'Wizard hat'],
   astronaut: ['Astronautenhelm', 'Space helmet'],

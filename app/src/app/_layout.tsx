@@ -19,7 +19,7 @@ import { Toaster } from '@/components/ui/toaster'
 import { useHydrated } from '@/features/onboarding/use-hydrated'
 import { AppServices } from '@/features/services'
 import { useApp } from '@/store'
-import { useThemeColors, type ThemeColors } from '@/theme/colors'
+import { useColorThemeVariables, useThemeColors, type ThemeColors } from '@/theme/colors'
 
 // Modals and deep links always keep the tabs underneath.
 export const unstable_settings = { anchor: '(tabs)' }
@@ -43,6 +43,7 @@ export default function RootLayout() {
   const hydrated = useHydrated()
   const onboarded = useApp((s) => s.onboarded)
   const colors = useThemeColors()
+  useColorThemeVariables()
   const dark = useColorScheme() === 'dark'
   const ready = (loaded || !!error) && hydrated
 

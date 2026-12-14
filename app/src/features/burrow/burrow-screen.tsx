@@ -2,10 +2,11 @@ import { Pencil } from 'lucide-react-native'
 import { useIsFocused } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { COMPANION_IDS, FUR_IDS, SCENE_IDS, WEATHER_IDS, evaluateAchievements, rewards, shopItem, unlockedOutfits, type PerkKind, type Settings } from '@shared/index.ts'
+import { COMPANION_IDS, FUR_IDS, SCENE_IDS, WEATHER_IDS, dayKey, evaluateAchievements, rewards, shopItem, unlockedOutfits, type PerkKind, type Settings } from '@shared/index.ts'
 import { Bunny } from '@/components/bunny/Bunny'
 import { Coin } from '@/components/bunny/Coin'
 import { Button, Icon, Input, ScreenScroll, Sheet, Text } from '@/components/ui'
+import { ChristmasCollection, FairyLights, ScreenSnow, Snowfall, useChristmas, wardrobeOutfits } from '@/features/christmas'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
@@ -27,6 +28,7 @@ export function BurrowScreen() {
   const [renaming, setRenaming] = useState(false)
   const [buying, setBuying] = useState<string | null>(null)
   const focused = useIsFocused()
+  const christmas = useChristmas(now)
 
   const progress = evaluateAchievements(entries, settings, now)
   const wallet = rewards(entries, settings, gifts)
@@ -42,6 +44,7 @@ export function BurrowScreen() {
     <ScreenScroll
       contentContainerClassName="gap-6 px-5"
       title={t('Hasenbau', 'Burrow')}
+      above={christmas.look && <FairyLights paused={!focused} />}
       action={
         <View
           accessible
@@ -56,7 +59,7 @@ export function BurrowScreen() {
 
       <View className="items-center gap-3">
         <View className="items-center justify-end">
-          <View className="absolute bottom-2 size-56 rounded-full bg-secondary" />
+          <View className="absolute bottom-2 size-56 overflow-hidden rounded-full bg-secondary">{christmas.look && <Snowfall paused={!focused} />}</View>
           <Bunny
             mood="happy"
             outfit={settings.outfit}
@@ -80,6 +83,8 @@ export function BurrowScreen() {
         </Text>
       </View>
 
+      {christmas.season && <ChristmasCollection selected={settings.outfit} fur={settings.fur} statusOf={statusOf} onSelect={(outfit) => wear({ outfit })} onBuy={setBuying} />}
+
       <View className="gap-3">
         <Text variant="headline" accessibilityRole="header" className="text-[20px] leading-[26px]">
           {t('Kleiderschrank', 'Wardrobe')}
@@ -88,7 +93,7 @@ export function BurrowScreen() {
           {t('Münzen sammelst du auf dem Wochenpfad, Epics gibt es für jedes Wochenziel.', 'Collect coins on the weekly trail, epics come with every weekly goal.')}
         </Text>
         <OutfitGrid
-          items={[null, ...ALL_OUTFITS]}
+          items={[null, ...wardrobeOutfits(ALL_OUTFITS, christmas.season, statusOf)]}
           kind="outfit"
           selected={settings.outfit}
           fur={settings.fur}
@@ -128,6 +133,7 @@ export function BurrowScreen() {
       </View>
 
       {renaming && <RenameSheet name={name} onClose={() => setRenaming(false)} onSave={(bunnyName) => updateSettings({ bunnyName })} />}
+      {christmas.look && <ScreenSnow paused={!focused} />}
       {buying && <BuySheet id={buying} balance={wallet.balance} outfit={settings.outfit} fur={settings.fur} onClose={() => setBuying(null)} onBought={() => setHop((h) => h + 1)} />}
     </ScreenScroll>
   )
@@ -157,7 +163,7 @@ function BuySheet({ id, balance, outfit, fur, onClose, onBought }: { id: string;
   const name = outfitName(id)
   const missing = item.price - balance
   const buy = () => {
-    if (!useApp.getState().buy(id)) return
+    if (!useApp.getState().buy(id, { dayKey: dayKey(new Date(), useApp.getState().settings.dayStart) })) return
     haptic.success()
     toast(t(`${name} gehört jetzt dir!`, `${name} is yours now!`))
     onBought()
