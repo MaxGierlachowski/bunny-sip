@@ -58,7 +58,8 @@ export function ScreenScroll({ title, eyebrow, above, subtitle, action, back, ti
               {eyebrow}
             </Text>
           )}
-          <Text variant={titleVariant} className={action && !back ? 'pr-32' : undefined}>
+          {/* Room for the action in the bar; an eyebrow line moves the title below most of it. */}
+          <Text variant={titleVariant} className={action && !back ? (eyebrow ? 'pr-20' : 'pr-32') : undefined}>
             {title}
           </Text>
           {subtitle && <Text className="text-muted-foreground">{subtitle}</Text>}

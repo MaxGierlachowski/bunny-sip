@@ -1,14 +1,18 @@
 import { X } from 'lucide-react-native'
-import { useEffect, useState, type ReactNode } from 'react'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native'
+import { useContext, useEffect, useState, type ReactNode } from 'react'
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, useColorScheme, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native'
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler'
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
+import { ScopedVariables } from 'uniwind'
+import { ChristmasContext, christmasVariables } from '@/theme/colors'
 import { Icon } from './icon'
 import { Text } from './text'
 
 /** Closes the sheet with its slide out; `after` runs once it is gone. */
+const NO_VARIABLES = {}
+
 export type CloseSheet = (after?: () => void) => void
 type Slot = ReactNode | ((close: CloseSheet) => ReactNode)
 
@@ -103,37 +107,42 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
   }))
   const backdropStyle = useAnimatedStyle(() => ({ opacity: shown.get() }))
   const render = (slot: Slot) => (typeof slot === 'function' ? slot(close) : slot)
+  // The modal renders outside the screen, so a sheet opened in the Christmas look takes its palette along.
+  const christmas = useContext(ChristmasContext)
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light'
 
   return (
     <Modal visible={visible} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => close()}>
-      <GestureHandlerRootView style={styles.fill}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={styles.fill} className="justify-end">
-          <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
-            <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={() => close()} className="flex-1 bg-black/40" />
-          </Animated.View>
-          <Animated.View
-            onLayout={onLayout}
-            accessibilityViewIsModal
-            className="max-h-[90%] rounded-t-sheet bg-card"
-            style={[{ paddingBottom: insets.bottom + 16 }, sheetStyle]}
-          >
-            <GestureDetector gesture={pan}>
-              <View>
-                <SheetHeader title={title} description={description} />
-              </View>
-            </GestureDetector>
-            {closeButton && (
-              <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={() => close()} className="absolute top-3 right-2 size-12 items-center justify-center">
-                <Icon as={X} size={22} />
-              </Pressable>
-            )}
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4 px-5 pb-2" bounces={false}>
-              {render(children)}
-            </ScrollView>
-            {footer && <View className="px-5 pt-3">{render(footer)}</View>}
-          </Animated.View>
-        </KeyboardAvoidingView>
-      </GestureHandlerRootView>
+      <ScopedVariables variables={christmas ? christmasVariables[scheme] : NO_VARIABLES}>
+        <GestureHandlerRootView style={styles.fill}>
+          <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={styles.fill} className="justify-end">
+            <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
+              <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={() => close()} className="flex-1 bg-black/40" />
+            </Animated.View>
+            <Animated.View
+              onLayout={onLayout}
+              accessibilityViewIsModal
+              className="max-h-[90%] rounded-t-sheet bg-card"
+              style={[{ paddingBottom: insets.bottom + 16 }, sheetStyle]}
+            >
+              <GestureDetector gesture={pan}>
+                <View>
+                  <SheetHeader title={title} description={description} />
+                </View>
+              </GestureDetector>
+              {closeButton && (
+                <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={() => close()} className="absolute top-3 right-2 size-12 items-center justify-center">
+                  <Icon as={X} size={22} />
+                </Pressable>
+              )}
+              <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4 px-5 pb-2" bounces={false}>
+                {render(children)}
+              </ScrollView>
+              {footer && <View className="px-5 pt-3">{render(footer)}</View>}
+            </Animated.View>
+          </KeyboardAvoidingView>
+        </GestureHandlerRootView>
+      </ScopedVariables>
     </Modal>
   )
 }
