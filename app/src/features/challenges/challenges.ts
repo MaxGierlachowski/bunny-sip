@@ -1,12 +1,14 @@
 import { router } from 'expo-router'
-import { Leaf, Rainbow, Sunrise, Target, type LucideIcon } from 'lucide-react-native'
-import { addDays, challengeProgress, challengeReward, challengesFor, closedBoxes, type ChallengeKind } from '@shared/index.ts'
+import { Leaf, Sparkles, Sunrise, Target, type LucideIcon } from 'lucide-react-native'
+import { addDays, challengeProgress, challengeReward, challengesFor, closedBoxes, dayKey, type ChallengeKind } from '@shared/index.ts'
+import { outfitName } from '@/features/burrow/outfits'
+import { isPlusActive } from '@/features/plus/state'
 import { keyDate, locale } from '@/features/today/format'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { useApp } from '@/store'
 
-export const CHALLENGE_ICON: Record<ChallengeKind, LucideIcon> = { 'tea-week': Leaf, 'early-bird': Sunrise, rainbow: Rainbow, steady: Target }
+export const CHALLENGE_ICON: Record<ChallengeKind, LucideIcon> = { 'tea-week': Leaf, 'early-bird': Sunrise, rainbow: Sparkles, steady: Target }
 
 export function challengeTitle(id: ChallengeKind): string {
   return { 'tea-week': t('Teewoche', 'Tea week'), 'early-bird': t('Frühaufsteher', 'Early bird'), rainbow: t('Regenbogen', 'Rainbow'), steady: t('Dranbleiber', 'Keep going') }[id]
@@ -43,6 +45,12 @@ export function mainPrize(monthKey: string): string | null {
   return reward?.kind === 'item' ? reward.id : null
 }
 
+/** The prizes in the German dative: "Mit dem Mondumhang". */
+const PRIZE_DE: Record<string, string> = { 'star-crown': 'der Sternenkrone', dragon: 'dem Drachenkostüm', 'rainbow-wings': 'den Regenbogenflügeln', 'moon-cape': 'dem Mondumhang' }
+
+/** "Mit dem Mondumhang als Hauptpreis." */
+export const prizeLine = (id: string) => t(`Mit ${PRIZE_DE[id] ?? outfitName(id)} als Hauptpreis.`, `With the ${outfitName(id)} as the main prize.`)
+
 /** This month's challenges with progress, and whether a won box is still waiting to be opened. */
 export function useChallenges(todayKey: string) {
   const entries = useApp((s) => s.entries)
@@ -54,12 +62,12 @@ export function useChallenges(todayKey: string) {
 
 export const openChallengeBox = (key: string) => router.push({ pathname: '/box', params: { source: `challenge:${key}` } })
 
-/** Claims a done challenge once; a mystery box opens right away. */
+/** Claims a challenge of this month once it is done and only with Plus; a mystery box opens right away. */
 export function claimChallenge(key: string) {
-  const { settings, updateSettings } = useApp.getState()
-  const claimed = settings.challenges ?? []
-  if (claimed.includes(key)) return
-  updateSettings({ challenges: [...claimed, key] })
+  const { entries, settings, updateSettings } = useApp.getState()
+  const challenge = challengeProgress(entries, settings, dayKey(new Date(), settings.dayStart)).find((c) => c.key === key)
+  if (!challenge?.done || challenge.claimed || !isPlusActive()) return
+  updateSettings({ challenges: [...(settings.challenges ?? []), key] })
   haptic.success()
   if (challengeReward(key)?.kind === 'box') openChallengeBox(key)
 }

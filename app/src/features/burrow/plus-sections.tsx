@@ -5,7 +5,7 @@ import { BUDDY_IDS, EMOTE_IDS, SHOP, type Settings } from '@shared/index.ts'
 import { PlusBadge, plusText, RarityPill } from '@/components/plus-ui'
 import { Text } from '@/components/ui'
 import { ChallengeCard } from '@/features/challenges/challenge-card'
-import { challengeTitle, daysLeftInMonth, useChallenges } from '@/features/challenges/challenges'
+import { challengeTitle, daysLeftInMonth, monthName, nextMonthKey, useChallenges } from '@/features/challenges/challenges'
 import { openPlus } from '@/features/plus/state'
 import type { EmoteChoice } from '@/features/today/emote-picker'
 import { t } from '@/lib/lang'
@@ -15,8 +15,8 @@ import type { ItemStatus } from './outfits'
 
 /** Legendary outfits in price order. */
 export const LEGENDARY_ITEMS = SHOP.filter((item) => item.plus).map((item) => item.id)
-const BUDDIES = ['bunny', ...BUDDY_IDS]
-const EMOTES = ['hop', ...EMOTE_IDS]
+const BUDDY_TILES = ['bunny', ...BUDDY_IDS]
+const EMOTE_TILES = ['hop', ...EMOTE_IDS]
 
 type Props = {
   name: string
@@ -53,19 +53,19 @@ export function PlusSections({ name, fur, plus, todayKey, statusOf, onBuy, onWea
         badge={<PlusBadge tone={plus ? 'solid' : 'soft'} />}
         caption={plus ? t('Wer trinkt heute mit dir? Outfits passen nur dem Hasen.', 'Who drinks with you today? Outfits only fit the bunny.') : t(`${name} bleibt immer dein Hase. Mit Plus trinken auch Katze, Lama und Shiba mit.`, `${name} always stays your bunny. With Plus, cat, llama and Shiba drink along too.`)}
       >
-        <OutfitGrid items={BUDDIES} kind="buddy" columns={4} selected={(plus && buddy) || 'bunny'} fur={fur} statusOf={plusOnly} onSelect={(id) => onWear({ buddy: id === 'bunny' ? null : id })} />
+        <OutfitGrid items={BUDDY_TILES} kind="buddy" columns={4} selected={(plus && buddy) || 'bunny'} fur={fur} statusOf={plusOnly} onSelect={(id) => onWear({ buddy: id === 'bunny' ? null : id })} />
       </Section>
 
       <Section
         title={t('Legendär', 'Legendary')}
         badge={<RarityPill />}
-        caption={plus ? t('Die seltenste Stufe. Kauf sie mit Münzen oder gewinn sie in den Challenges.', 'The rarest tier. Buy them with coins or win them in challenges.') : t('Die seltenste Stufe. Mit Plus kaufst du sie mit Münzen oder gewinnst sie in Challenges.', 'The rarest tier. With Plus you buy them with coins or win them in challenges.')}
+        caption={plus ? t(`Jeden Monat ein neues Stück. Nächstes am 1. ${monthName(nextMonthKey(todayKey))}.`, `A new piece every month. Next one on ${monthName(nextMonthKey(todayKey))} 1.`) : t('Die seltenste Stufe. Mit Plus kaufst du sie mit Münzen oder gewinnst sie in Challenges.', 'The rarest tier. With Plus you buy them with coins or win them in challenges.')}
       >
         <OutfitGrid items={LEGENDARY_ITEMS} kind="outfit" selected={outfit} fur={fur} statusOf={legendaryStatus} onSelect={(id) => onWear({ outfit: id })} onBuy={onBuy} />
       </Section>
 
       <Section title={t('Emotes', 'Emotes')} badge={<PlusBadge tone={plus ? 'solid' : 'soft'} />} caption={t(`Tippe ${name} auf Heute an.`, `Tap ${name} on Today.`)}>
-        <OutfitGrid items={EMOTES} kind="emote" columns={4} selected={emote} fur={fur} statusOf={plusOnly} onSelect={(id) => onEmote(id as EmoteChoice)} />
+        <OutfitGrid items={EMOTE_TILES} kind="emote" columns={4} selected={emote} fur={fur} statusOf={plusOnly} onSelect={(id) => onEmote(id as EmoteChoice)} />
       </Section>
 
       {challenge && (

@@ -75,6 +75,8 @@ export function Bunny({ mood, outfit, fur, buddy, emote, size = 160, hopKey = 0,
   const animal = isBuddy(buddy) ? buddy : null
   const pose = !animal && isEmote(emote) ? emoteArt[furOf(fur)][emote] : null
   const worn = !animal && isOutfit(outfit) ? outfit : null
+  // An emote pose brings its own face: no z's or sweat drop on top of it.
+  const extrasMood: Mood = pose ? 'happy' : mood
   const epic = !!worn && (EPIC_OUTFITS as readonly string[]).includes(worn)
   const reduceMotion = useReducedMotion()
   const hop = useHop(hopKey, reduceMotion)
@@ -112,8 +114,8 @@ export function Bunny({ mood, outfit, fur, buddy, emote, size = 160, hopKey = 0,
           <Picture source={animal ? buddyArt[animal] : (pose ?? art[mood])} transition={220} />
           {!animal && !pose && (mood === 'happy' || mood === 'thirsty') && <Blink source={art.blink} enabled={!still} />}
           {worn && <Picture source={outfitArt[worn]} />}
-          {moodExtras(pose ? 'happy' : mood).map((extra, i) => (
-            <FloatingExtra key={`${mood}${i}`} extra={extra} index={i} mood={mood} still={still} />
+          {moodExtras(extrasMood).map((extra, i) => (
+            <FloatingExtra key={`${extrasMood}${i}`} extra={extra} index={i} mood={extrasMood} still={still} />
           ))}
           {epic && (
             <Animated.View style={[StyleSheet.absoluteFill, twinkleStyle]}>

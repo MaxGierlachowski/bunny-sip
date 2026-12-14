@@ -7,7 +7,8 @@ import { PATH_DAYS } from '@shared/index.ts'
 // Room above the start for the bunny (about 90 dp tall with its ears), below the header.
 export const PATH_TOP = 104
 export const PATH_LENGTH = 900
-export const PATH_BOTTOM = 230
+// Room below the chest for its caption; the bonus path follows right after it.
+export const PATH_BOTTOM = 96
 export const PATH_HEIGHT = PATH_TOP + PATH_LENGTH + PATH_BOTTOM
 
 export type PathPoint = { x: number; y: number }
@@ -54,15 +55,18 @@ export function freeSide(f: number): 'left' | 'right' {
   return Math.sin(4 * Math.PI * f) > 0 ? 'left' : 'right'
 }
 
-// The Plus bonus section below the chest: one S curve, the mystery box at its end.
-export const BONUS_TOP = 48
+// The Plus bonus section below the chest: an S curve that swings back right before the mystery box at its end.
+export const BONUS_TOP = 32
 export const BONUS_LENGTH = 400
 export const BONUS_HEIGHT = BONUS_TOP + BONUS_LENGTH + 110
 
+// 1.35 waves, damped to the middle at the box.
+const bonusSwing = (f: number) => Math.sin(2 * Math.PI * 1.35 * f) * (1 - f ** 6)
+
 /** Point on the bonus trail at share `f` (0 start, 1 the box). */
 export function bonusPointAt(f: number, width: number): PathPoint {
-  return { x: width / 2 + width * 0.22 * Math.sin(2 * Math.PI * f), y: BONUS_TOP + f * BONUS_LENGTH }
+  return { x: width / 2 + width * 0.22 * bonusSwing(f), y: BONUS_TOP + f * BONUS_LENGTH }
 }
 
 /** Side of the bonus map away from the trail at share `f`. */
-export const bonusFreeSide = (f: number): 'left' | 'right' => (Math.sin(2 * Math.PI * f) > 0 ? 'left' : 'right')
+export const bonusFreeSide = (f: number): 'left' | 'right' => (bonusSwing(f) > 0 ? 'left' : 'right')

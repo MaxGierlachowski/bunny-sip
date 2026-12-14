@@ -125,12 +125,11 @@ export function BonusPath({ path, plus, balance, totalMl, goalMl, units, name, o
   )
 }
 
-/** The bunny or buddy beside the trail at the walked spot, on the side away from the curve so stations stay visible. */
+/** The bunny or buddy just left of the trail at the walked spot, so stations and the fun fact card (right of the trail) stay visible. */
 function Walker({ width, walked, ...thumb }: { width: number; walked: number; outfit: string | null; fur?: string | null; buddy?: string | null }) {
   const p = bonusPointAt(walked, width)
-  const dx = (bonusFreeSide(walked) === 'left' ? -1 : 1) * BUNNY * 0.85
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', left: p.x - BUNNY / 2 + dx, top: p.y - BUNNY * 0.95 }}>
+    <View pointerEvents="none" style={{ position: 'absolute', left: Math.max(4, p.x - BUNNY * 1.35), top: p.y - BUNNY * 0.95 }}>
       <BunnyThumb {...thumb} size={BUNNY} />
     </View>
   )

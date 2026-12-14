@@ -163,17 +163,17 @@ test('challenges show progress, a claim adds the key once and coins show in the 
   await setPlus(true)
   useApp.setState({ entries: allChallengesDone() })
   await withInsets(<ChallengesScreen />)
-  expect(screen.getAllByRole('button', { name: 'Claim reward' })).toHaveLength(3)
+  const buttons = screen.getAllByRole('button', { name: 'Claim reward' })
+  expect(buttons).toHaveLength(3)
 
   const month = todayKey().slice(0, 7)
-  const coins = challengesFor(month).find((c) => c.reward.kind === 'coins')!
-  const key = `${month}:${coins.id}`
+  const index = challengesFor(month).findIndex((c) => c.reward.kind === 'coins')
+  const key = `${month}:${challengesFor(month)[index].id}`
   const before = rewards(useApp.getState().entries, useApp.getState().settings).balance
-  await act(async () => {
-    claimChallenge(key)
-    claimChallenge(key)
-  })
+  await fireEvent.press(buttons[index])
+  await fireEvent.press(buttons[index])
   expect(useApp.getState().settings.challenges).toEqual([key])
+  expect(screen.getAllByRole('button', { name: 'Claim reward' })).toHaveLength(2)
   const balance = before + 100
   expect(rewards(useApp.getState().entries, useApp.getState().settings).balance).toBe(balance)
   await withInsets(<BurrowScreen />)
@@ -183,10 +183,22 @@ test('challenges show progress, a claim adds the key once and coins show in the 
 test('claiming a box challenge opens the box', async () => {
   await setPlus(true)
   useApp.setState({ entries: allChallengesDone() })
+  await withInsets(<ChallengesScreen />)
   const month = todayKey().slice(0, 7)
-  const box = challengesFor(month).find((c) => c.reward.kind === 'box')!
-  claimChallenge(`${month}:${box.id}`)
-  expect(router.push).toHaveBeenCalledWith({ pathname: '/box', params: { source: `challenge:${month}:${box.id}` } })
+  const index = challengesFor(month).findIndex((c) => c.reward.kind === 'box')
+  await fireEvent.press(screen.getAllByRole('button', { name: 'Claim reward' })[index])
+  expect(router.push).toHaveBeenCalledWith({ pathname: '/box', params: { source: `challenge:${month}:${challengesFor(month)[index].id}` } })
+})
+
+test('a challenge is only claimed when it is done and Plus is active', async () => {
+  const key = `${todayKey().slice(0, 7)}:${challengesFor(todayKey().slice(0, 7))[0].id}`
+  await setPlus(true)
+  claimChallenge(key)
+  expect(useApp.getState().settings.challenges).toEqual([])
+  await setPlus(false)
+  useApp.setState({ entries: allChallengesDone() })
+  claimChallenge(key)
+  expect(useApp.getState().settings.challenges).toEqual([])
 })
 
 test('free users see the challenges without counters and join through Plus', async () => {

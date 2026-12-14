@@ -5,13 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { dayKey } from '@shared/index.ts'
 import { legendaryGround, PlusBadge, PlusButton, usePlusColors } from '@/components/plus-ui'
 import { Button, Icon, Text } from '@/components/ui'
-import { outfitName } from '@/features/burrow/outfits'
 import { openPlus, usePlus } from '@/features/plus/state'
 import { useNow } from '@/features/today/use-now'
 import { t } from '@/lib/lang'
 import { useApp } from '@/store'
 import { ChallengeCard } from './challenge-card'
-import { daysLeftInMonth, mainPrize, monthName, nextMonthKey, useChallenges } from './challenges'
+import { daysLeftInMonth, mainPrize, monthName, nextMonthKey, prizeLine, useChallenges } from './challenges'
 
 /** This month's three Plus challenges with progress and claim buttons, and a look at next month's prize. */
 export function ChallengesScreen() {
@@ -29,12 +28,13 @@ export function ChallengesScreen() {
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <View className="flex-row items-center gap-2 px-3 py-2">
+      <View className="flex-row items-center gap-2 px-5 py-2">
         <Button
           variant="ghost"
           size="icon"
           icon={ChevronLeft}
           accessibilityLabel={t('Zurück', 'Back')}
+          className="bg-card shadow-soft dark:border dark:border-border dark:shadow-none"
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/burrow'))}
           haptic="select"
         />
@@ -70,7 +70,7 @@ export function ChallengesScreen() {
             <Text variant="headline">{t(`Neue Challenges am 1. ${monthName(next)}`, `New challenges on ${monthName(next)} 1`)}</Text>
             {prize && (
               <Text variant="caption" className="text-[14px] leading-[18px]">
-                {t(`Hauptpreis: ${outfitName(prize)}`, `Main prize: ${outfitName(prize)}`)}
+                {prizeLine(prize)}
               </Text>
             )}
           </View>
