@@ -5,7 +5,7 @@ import { Bunny } from '@/components/bunny/Bunny'
 import { Button, Card, Input, ListRow, Sheet, Text, ToggleGroup } from '@/components/ui'
 import { Screen, Section } from '@/features/settings/parts'
 import { ApiError } from '@/lib/api'
-import { DEFAULT_SERVER_URL, deleteAccount, setServerUrl, signIn, signOut, signUp, useSession } from '@/lib/auth'
+import { DEFAULT_SERVER_URL, deleteAccount, serverLocked, setServerUrl, signIn, signOut, signUp, useSession } from '@/lib/auth'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
 import { SyncRow } from './SyncRow'
@@ -33,7 +33,9 @@ export function errorText(e: unknown): string {
     )
   switch (e.kind) {
     case 'offline':
-      return t('Keine Verbindung zum Server. Prüfe die Adresse unter „Erweitert“ oder versuch es später.', "Can't reach the server. Check the address under Advanced or try again later.")
+      return serverLocked
+        ? t('Keine Verbindung zum Server. Versuch es später nochmal.', "Can't reach the server. Please try again later.")
+        : t('Keine Verbindung zum Server. Prüfe die Adresse unter „Erweitert“ oder versuch es später.', "Can't reach the server. Check the address under Advanced or try again later.")
     case 'config':
       return t('Bitte gib unter „Erweitert“ eine Server-Adresse ein.', 'Please enter a server address under Advanced.')
     case 'rateLimited':
@@ -138,21 +140,23 @@ function SignInForm() {
           {signingUp ? t('Konto erstellen', 'Create account') : t('Anmelden', 'Sign in')}
         </Button>
       </View>
-      <Section title={t('Erweitert', 'Advanced')}>
-        <View className="px-4 py-4">
-          <Input
-            label={t('Server-Adresse', 'Server address')}
-            value={server}
-            onChangeText={setServer}
-            onBlur={() => setServerUrl(server)}
-            placeholder="https://bunny.example.com"
-            hint={DEFAULT_SERVER_URL ? t(`Standard: ${DEFAULT_SERVER_URL}`, `Default: ${DEFAULT_SERVER_URL}`) : undefined}
-            keyboardType="url"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-        </View>
-      </Section>
+      {!serverLocked && (
+        <Section title={t('Erweitert', 'Advanced')}>
+          <View className="px-4 py-4">
+            <Input
+              label={t('Server-Adresse', 'Server address')}
+              value={server}
+              onChangeText={setServer}
+              onBlur={() => setServerUrl(server)}
+              placeholder="https://bunny.example.com"
+              hint={DEFAULT_SERVER_URL ? t(`Standard: ${DEFAULT_SERVER_URL}`, `Default: ${DEFAULT_SERVER_URL}`) : undefined}
+              keyboardType="url"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          </View>
+        </Section>
+      )}
     </>
   )
 }

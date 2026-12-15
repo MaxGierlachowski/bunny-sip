@@ -12,6 +12,11 @@ export type Session = { token: string | null; email: string | null; serverUrl: s
 
 const KEY = 'bunny-sip.session'
 export const DEFAULT_SERVER_URL = normalizeUrl(process.env.EXPO_PUBLIC_API_URL ?? '')
+/**
+ * Store builds (App Store, Google Play) always talk to the official server: purchases are credited there, and a
+ * changeable address only invites mistakes and phishing. The GitHub APK and dev builds keep the field for self-hosting.
+ */
+export const serverLocked = !!DEFAULT_SERVER_URL && (Platform.OS === 'ios' || process.env.EXPO_PUBLIC_STORE === 'play')
 
 const vault =
   Platform.OS === 'web'
@@ -27,7 +32,10 @@ const vault =
 function load(): Session {
   try {
     const saved = JSON.parse(vault.get() ?? 'null') as Partial<Session> | null
-    return { token: saved?.token ?? null, email: saved?.email ?? null, serverUrl: saved?.serverUrl || DEFAULT_SERVER_URL }
+    const serverUrl = serverLocked ? DEFAULT_SERVER_URL : saved?.serverUrl || DEFAULT_SERVER_URL
+    // A token from another server is never sent to the official one.
+    const token = serverUrl === (saved?.serverUrl || DEFAULT_SERVER_URL) ? (saved?.token ?? null) : null
+    return { token, email: token ? (saved?.email ?? null) : null, serverUrl }
   } catch {
     return { token: null, email: null, serverUrl: DEFAULT_SERVER_URL }
   }
@@ -57,6 +65,7 @@ export function useSession() {
  * revoked in the background), so the token is never sent to another server.
  */
 export function setServerUrl(url: string) {
+  if (serverLocked) return
   const serverUrl = normalizeUrl(url) || DEFAULT_SERVER_URL
   const { token, serverUrl: current } = useAuth.getState()
   if (serverUrl === current) return

@@ -10,7 +10,7 @@ name: Google Play
 #                               Without it the bundle is only kept as an artifact, for the first upload by hand.
 #
 # Variables:
-#   API_URL                     the server address
+#   API_URL                     the server address, default the official server on Dokploy (fixed in store builds)
 #   RC_ANDROID_KEY              RevenueCat's public Google Play SDK key (goog_...). Without it the build sells nothing.
 
 on:
@@ -42,7 +42,7 @@ jobs:
     env:
       EXPO_PUBLIC_STORE: play
       EXPO_PUBLIC_RELEASE: ${{ inputs.release }}
-      EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+      EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}
       EXPO_PUBLIC_RC_ANDROID_KEY: ${{ vars.RC_ANDROID_KEY }}
       HAS_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:

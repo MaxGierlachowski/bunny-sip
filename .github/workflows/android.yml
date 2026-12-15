@@ -4,7 +4,7 @@ name: Android APKs
 # Pushing a numeric tag (001, 002, ...) or starting the workflow with a release number also publishes
 # one GitHub release with both APKs. Installed phone apps find it and update themselves (app/src/lib/appUpdate.ts).
 # Optional secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEY_PASSWORD sign both APKs with an upload key,
-# optional variable API_URL is baked in as the default server.
+# the variable API_URL (default: the official server on Dokploy) is baked in as the server.
 
 on:
   push:
@@ -72,7 +72,7 @@ jobs:
         working-directory: app/android
         env:
           EXPO_PUBLIC_RELEASE: ${{ env.RELEASE }}
-          EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+          EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}
         run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon
 
       - name: Name the APK
@@ -118,7 +118,7 @@ jobs:
       - name: Build and test
         env:
           BUNNY_RELEASE: ${{ env.RELEASE }}
-        run: ./gradlew assembleRelease testReleaseUnitTest -PbunnyApiUrl="${{ vars.API_URL }}" --no-daemon
+        run: ./gradlew assembleRelease testReleaseUnitTest -PbunnyApiUrl="${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}" --no-daemon
 
       - name: Name the APK
         run: cp app/build/outputs/apk/release/app-release.apk "../BunnySip-Wear-${RELEASE:-main-${{ github.run_number }}}.apk"

@@ -8,6 +8,7 @@ name: iOS
 #   secret   ASC_KEY_ID        App Store Connect team key with the Admin role
 #   secret   ASC_ISSUER_ID
 #   secret   ASC_KEY_P8        content of AuthKey_<id>.p8
+#   variable RC_IOS_KEY        RevenueCat's public App Store SDK key (appl_...). Without it the build sells nothing.
 # The app record (bundle id app.bunnysip) has to exist in App Store Connect before the first upload.
 
 on:
@@ -51,14 +52,15 @@ jobs:
       - name: Compile check (unsigned)
         if: env.UPLOAD != 'true'
         env:
-          EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+          EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}
         run: ../.github/scripts/ios-build.sh check
 
       - name: Sign and upload to TestFlight
         if: env.UPLOAD == 'true'
         env:
           EXPO_PUBLIC_RELEASE: ${{ env.RELEASE }}
-          EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+          EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}
+          EXPO_PUBLIC_RC_IOS_KEY: ${{ vars.RC_IOS_KEY }}
           BUILD_NUMBER: ${{ github.run_number }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

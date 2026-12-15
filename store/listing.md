@@ -61,7 +61,7 @@ BUNNY SIP PLUS (OPTIONAL)
 DEINE DATEN
 • Zuerst lokal: Alles liegt auf deinem Handy und funktioniert ohne Internet
 • Kein Konto nötig, keine Werbung, keine Analyse, kein Tracking
-• Optional: Konto für Sync und Freunde über einen Bunny Sip Server. Der Server ist Open Source und kann selbst betrieben werden.
+• Optional: Konto für Sync und Freunde über den Bunny Sip Server. Der Server ist Open Source.
 
 Bunny Sip ist kostenlos. Plus, Münzpakete und Mystery Boxen sind optional, die Chancen stehen in der App. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.
 ```
@@ -119,7 +119,7 @@ BUNNY SIP PLUS (OPTIONAL)
 YOUR DATA
 • Local first: everything lives on your phone and works offline
 • No account needed, no ads, no analytics, no tracking
-• Optional: an account for sync and friends through a Bunny Sip server. The server is open source and can be self-hosted.
+• Optional: an account for sync and friends through the Bunny Sip server. The server is open source.
 
 Bunny Sip is free. Plus, coin packs and mystery boxes are optional, the odds are shown in the app. Goal suggestions are meant for healthy adults and are not medical advice.
 ```
@@ -135,8 +135,8 @@ New: Bunny Sip Plus with legendary outfits, drink buddies, emotes, a bonus trail
 - **Privacy policy:** URL above.
 - **Ads:** no ads.
 - **App access:** all functionality is available without special access. Note for reviewers: no login is needed; the
-  optional account (sync, friends) needs the address of a Bunny Sip server, test server
-  `https://bunny-sip.hosting.home.mxgi.io`, where reviewers can create an account in the app.
+  optional account (sync, friends) uses the official server `https://bunny-sip.hosting.home.mxgi.io`,
+  where reviewers can create an account in the app.
 - **Content rating (IARC):** category "Reference, News, or Educational"/utility; no violence, sexuality, language,
   controlled substances, gambling. User interaction: users can interact (friends exchange progress and coins, no free
   text chat), no sharing of location. Digital purchases: yes, including random items (mystery boxes with published

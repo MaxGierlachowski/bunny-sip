@@ -58,3 +58,25 @@ test('a token is stored with the address that issued it', async () => {
   await pending
   expect(useAuth.getState()).toMatchObject({ token: 't', serverUrl: 'https://a.example' })
 })
+
+test('store builds keep the official server: a saved address and its token are ignored, changes do nothing', () => {
+  const env = { ...process.env }
+  process.env.EXPO_PUBLIC_API_URL = 'https://bunny.official.example'
+  process.env.EXPO_PUBLIC_STORE = 'play'
+  jest.doMock('expo-secure-store', () => ({
+    getItem: () => JSON.stringify({ token: 'old', email: 'hop@example.com', serverUrl: 'https://own.example' }),
+    setItem: () => undefined,
+  }))
+  try {
+    jest.isolateModules(() => {
+      const auth = jest.requireActual<typeof import('../auth')>('../auth')
+      expect(auth.serverLocked).toBe(true)
+      expect(auth.useAuth.getState()).toMatchObject({ token: null, email: null, serverUrl: 'https://bunny.official.example' })
+      auth.setServerUrl('https://own.example')
+      expect(auth.useAuth.getState().serverUrl).toBe('https://bunny.official.example')
+    })
+  } finally {
+    process.env = env
+    jest.dontMock('expo-secure-store')
+  }
+})

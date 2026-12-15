@@ -16,7 +16,7 @@ Review of 2026-12-07 against OWASP ASVS 5.0 (L1, parts of L2), OWASP MASVS 2 and
 | Internet attacker | Call every public route, guess passwords and watch codes, flood requests | Better Auth limiter per IP, per account sign in throttle, per account API limit, body and entry caps |
 | Other account on the same server | Sync, observe its own cursors | User isolation in every query, per user cursors |
 | Network attacker | Read or change plain http traffic | https only (app release builds, Android and Wear OS block cleartext), HSTS |
-| Phisher | Send a `bunnysip://connect-watch?user_code=` link, point the app at an evil server | Manual confirm on the phone, narrow watch token scope, token bound to its server |
+| Phisher | Send a `bunnysip://connect-watch?user_code=` link, point the app at an evil server | Manual confirm on the phone, narrow watch token scope, token bound to its server, store builds cannot change the server |
 | Lost or stolen watch | Use the stored token | Token encrypted with a Keystore key, watch scope (no account deletion, no pairing), sign out from the phone |
 | Other app on the phone or watch | Start exported components | Only the launcher activity and the Wear tile fallback are exported |
 | Server operator | Everything on the host | Out of scope; keep the volume and backups private |
