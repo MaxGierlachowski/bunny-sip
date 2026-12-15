@@ -106,7 +106,7 @@ test('paywall step 2: both plans, yearly preselected, billed price biggest, time
   expect(screen.getByRole('link', { name: 'Restore' })).toBeOnTheScreen()
   await fireEvent.press(screen.getByRole('link', { name: 'Terms' }))
   await fireEvent.press(screen.getByRole('link', { name: 'Privacy' }))
-  expect(open.mock.calls.map(([url]) => url)).toEqual([expect.stringContaining('stdeula'), expect.stringContaining('privacy.html')])
+  expect(open.mock.calls.map(([url]) => url)).toEqual([expect.stringContaining('terms.html'), expect.stringContaining('privacy.html')])
 
   await fireEvent.press(monthly)
   expect(monthly).toBeChecked()

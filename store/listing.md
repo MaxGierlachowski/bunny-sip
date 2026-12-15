@@ -6,6 +6,8 @@ screenshots (1080×1920, rendered from the web build with `app/e2e/screens.mjs` 
 
 - Privacy policy: https://maxgierlachowski.github.io/bunny-sip/privacy.html
 - Account deletion: https://maxgierlachowski.github.io/bunny-sip/delete-account.html
+- Terms of use: https://maxgierlachowski.github.io/bunny-sip/terms.html
+- App Store texts: `app-store.md`
 - Website: https://maxgierlachowski.github.io/bunny-sip/
 - Contact e-mail: play-store@alias.mxgi.io
 - Category: Health & Fitness. Tags: Health & Fitness, Lifestyle

@@ -1,6 +1,6 @@
 import { GlassWater, Trophy, type LucideIcon } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { Icon, Text } from '@/components/ui'
 import { t } from '@/lib/lang'
 import { ItemArt } from './item-art'
@@ -27,11 +27,11 @@ export const TileArt = ({ id, fur }: { id: string; fur?: string | null }) => (
 
 const TileIcon = ({ icon }: { icon: LucideIcon }) => <Icon as={icon} size={24} color="plus" />
 
-/** The five benefits of the paywall's first step. */
+/** The benefits of the paywall's first step. iPhone has no home screen widget, so it gets four. */
 export const benefits = (name: string, fur?: string | null) => [
   { title: t('Legendäre Outfits', 'Legendary outfits'), text: t('Jeden Monat ein neues, nur für Plus.', 'A new one every month, only with Plus.'), art: <TileArt id="rainbow-wings" fur={fur} /> },
   { title: t(`${name} reagiert auf dich`, `${name} reacts to you`), text: t('Zwinkern, Küsschen und Winken.', 'Winks, kisses and waves.'), art: <TileArt id="love" fur={fur} /> },
   { title: t('Katze, Lama oder Shiba', 'Cat, llama or Shiba'), text: t('Such dir deinen Trinkbuddy aus.', 'Pick your drink buddy.'), art: <TileArt id="llama" /> },
-  { title: t('Trinken direkt im Widget', 'Log right from the widget'), text: t('Ein Tipp auf dem Homescreen genügt.', 'One tap on the home screen is enough.'), art: <TileIcon icon={GlassWater} /> },
+  ...(Platform.OS === 'ios' ? [] : [{ title: t('Trinken direkt im Widget', 'Log right from the widget'), text: t('Ein Tipp auf dem Homescreen genügt.', 'One tap on the home screen is enough.'), art: <TileIcon icon={GlassWater} /> }]),
   { title: t('Bonuspfad und Challenges', 'Bonus path and challenges'), text: t('Mehr Münzen, Boxen und Belohnungen.', 'More coins, boxes and rewards.'), art: <TileIcon icon={Trophy} /> },
 ]
