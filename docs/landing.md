@@ -18,6 +18,13 @@ then open `http://localhost:8000/bunny-sip/`.
 - Burrow: pick a fur and an outfit, the bunny tries it on and blinks.
 - Friends: compare today or the week, pushes drop in while the card is in view, coins fly on a gift.
 - Watch: the ring fills when it scrolls into view, the button adds a glass.
+- Christmas: the section only shows from 1 December to 6 January (like the app), with carrot fairy lights and the
+  days until Christmas Eve.
+
+## Stores
+
+The App Store and Google Play badges are placeholders marked "bald" while the apps are not live. Once they are,
+turn each `<span class="store">` (hero and final call) into a link to the store page and drop the `<small>`.
 
 ## Rules
 
@@ -32,9 +39,10 @@ then open `http://localhost:8000/bunny-sip/`.
 
 ## Assets
 
-- `assets/art/`: copies of `app/assets/art` (bunny moods for every fur, all outfit overlays, scenes,
-  companions, petal). Copy again after `tools/art` repaints them.
+- `assets/art/`: copies of `app/assets/art` (bunny moods for every fur, outfit overlays, scenes,
+  companions, petal, buddies, coins and mystery box). Copy again after `tools/art` repaints them.
 - `assets/shots/`: the web export at 390×844, scale 2, demo data from Dec 7 to 10, Today, History and
-  Burrow, light and dark, as WebP.
+  Burrow, light and dark, as WebP. `plus-*.webp` are `docs/screenshots/` today-bonus-trail, burrow-plus and
+  challenges (scale 1, light only).
 - `assets/fonts/`: Latin subsets of the app's fonts (`pyftsubset … --flavor=woff2`), OFL licences next to them.
 - `favicon.png`, `apple-touch-icon.png`: from `app/assets/images/icon.png`. `assets/og.png`: 1200×630.
