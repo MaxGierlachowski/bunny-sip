@@ -274,6 +274,41 @@
     .watch button:active { transform: translateX(-50%) scale(.9); }
     .watch-wrap { padding: 110px 0; }
 
+    /* Store badges, links once the apps are live */
+    .stores { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .store { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 16px; border: 2px dashed var(--border); color: var(--muted-fg); font-weight: 700; font-size: 15px; }
+    .store small { padding: 2px 8px; border-radius: 99px; background: var(--secondary); color: var(--primary-deep); font-size: 12px; }
+    .final .stores { justify-content: center; margin: -8px 0 22px; }
+    .final .store { border-color: rgba(255, 255, 255, .3); color: #d9cdd6; }
+
+    /* Plus */
+    .tag-plus { display: inline-block; padding: 3px 10px; border-radius: 99px; background: linear-gradient(90deg, #f06e97, #b45fd8); color: #fff; font: 700 12px Nunito, sans-serif; letter-spacing: .06em; vertical-align: middle; }
+    .perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 110px; }
+    .perk { padding: 24px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+    .perk .art { height: 140px; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 14px; }
+    .perk .art img { height: 100%; width: auto; }
+    .perk .stack { position: relative; height: 100%; aspect-ratio: 4 / 5; }
+    .perk .stack img { position: absolute; inset: 0; }
+    .perk p { font-size: 16px; color: var(--muted-fg); margin-top: 6px; line-height: 1.5; }
+    .plus-note { max-width: 760px; margin: 110px auto 0; text-align: center; color: var(--muted-fg); font-size: 16px; }
+    @media (max-width: 960px) { .perks { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 620px) { .perks { grid-template-columns: 1fr; } }
+
+    /* Christmas, shown from 1 December to 6 January like in the app */
+    .xmas { position: relative; aspect-ratio: 4 / 4.3; border-radius: 40px; overflow: hidden; background: #e9eef6 center / cover; box-shadow: var(--shadow-lg); }
+    .xmas .doll { position: absolute; left: 50%; bottom: 4%; width: 62%; transform: translateX(-50%); }
+    .xmas .doll img { position: absolute; inset: 0; width: 100%; }
+    .xmas .doll img:first-child { position: relative; }
+    .xmas .advent { position: absolute; left: 18px; top: 58px; padding: 12px 16px; border-radius: 20px; background: #b8323f; color: #fff; box-shadow: var(--shadow); font-size: 14px; line-height: 1.3; }
+    .xmas .advent b { display: block; font: 700 20px Fredoka, sans-serif; }
+    .lights { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-around; border-top: 3px solid #2f6b3d; }
+    .lights i { position: relative; width: 12px; height: 20px; margin-top: 8px; border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%; background: var(--c, #ff9f43); box-shadow: 0 0 14px var(--c, #ff9f43); animation: glow 1.6s ease-in-out infinite alternate; }
+    .lights i::before { content: ''; position: absolute; left: 3px; top: -7px; width: 6px; height: 7px; border-radius: 3px 3px 0 0; background: #3f8f4f; }
+    .lights i:nth-child(4n+2) { --c: #e2384f; animation-delay: .4s; }
+    .lights i:nth-child(4n+3) { --c: #5cc98f; animation-delay: .8s; }
+    .lights i:nth-child(4n) { --c: #5ab4f5; animation-delay: 1.2s; }
+    @keyframes glow { to { opacity: .55; box-shadow: none; } }
+
     /* Trust */
     .trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
     .trust .card { padding: 26px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
@@ -334,6 +369,7 @@
         <a href="#how" data-en="How it works">So geht's</a>
         <a href="#burrow" data-en="Burrow">Hasenbau</a>
         <a href="#friends" data-en="Friends">Freunde</a>
+        <a href="#plus">Plus</a>
         <a href="#watch" data-en="Watch">Uhr</a>
         <a href="#faq">FAQ</a>
       </div>
@@ -350,7 +386,7 @@
       <div class="bubbles" aria-hidden="true"></div>
       <div class="wrap">
         <div>
-          <span class="pill reveal"><i></i><span data-en="Android and Wear OS · free · no ads">Android und Wear OS · kostenlos · ohne Werbung</span></span>
+          <span class="pill reveal"><i></i><span data-en="Android, soon iPhone · free · no ads">Android, bald auch iPhone · kostenlos · ohne Werbung</span></span>
           <h1 class="reveal" style="--d:.08s" data-en='Drink water. <span class="wave">Make a bunny<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 40 2 77 9 T 151 9 T 225 9 T 297 7"/></svg></span> happy.'>Trink Wasser. <span class="wave">Mach einen Hasen<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 40 2 77 9 T 151 9 T 225 9 T 297 7"/></svg></span> glücklich.</h1>
           <p class="lead muted reveal" style="--d:.16s" data-en="Bunny Sip is a cosy water tracker: one tap per glass, a bunny that cheers you on, and friends who keep you going.">Bunny Sip ist ein kuscheliger Trink Tracker: ein Tipp pro Glas, ein Hase, der mitfiebert, und Freunde, die dich anspornen.</p>
           <div class="cta reveal" style="--d:.24s">
@@ -360,9 +396,13 @@
             </a>
             <a class="btn btn-ghost" href="#how" data-en="See how it works">So funktioniert's</a>
           </div>
+          <div class="stores reveal" style="--d:.28s" aria-label="Stores">
+            <span class="store">App Store <small data-en="soon">bald</small></span>
+            <span class="store">Google Play <small data-en="soon">bald</small></span>
+          </div>
           <div class="facts reveal" style="--d:.32s">
             <div><b>1</b><span data-en="tap per glass">Tipp pro Glas</span></div>
-            <div><b>19</b><span data-en="outfits to collect">Outfits zum Sammeln</span></div>
+            <div><b>25</b><span data-en="outfits to collect">Outfits zum Sammeln</span></div>
             <div><b>0</b><span data-en="ads and trackers">Werbung und Tracker</span></div>
           </div>
         </div>
@@ -470,11 +510,11 @@
           </div>
           <div class="feature reveal" style="--d:.06s">
             <span class="dot" style="background:var(--secondary);color:var(--primary-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6A7 7 0 0 0 21 12z"/></svg></span>
-            <div><h3 data-en="Light and dark">Hell und dunkel</h3><p data-en="Follows your phone, with scenes from meadow to starry night.">Folgt deinem Handy, mit Welten von Blumenwiese bis Sternennacht.</p></div>
+            <div><h3 data-en="Four colour themes">Vier Farbthemen</h3><p data-en="Strawberry, lavender, sage and peach, each light and dark.">Erdbeere, Lavendel, Salbei und Pfirsich, jeweils hell und dunkel.</p></div>
           </div>
           <div class="feature reveal" style="--d:.12s">
             <span class="dot" style="background:color-mix(in srgb, var(--water) 20%, transparent);color:var(--water-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg></span>
-            <div><h3 data-en="Updates by itself">Aktualisiert sich selbst</h3><p data-en="The app finds new versions on start and installs them.">Die App findet neue Versionen beim Start und installiert sie.</p></div>
+            <div><h3 data-en="Home screen widget">Widget für Android</h3><p data-en="Your day at a glance. With Plus you log right from it.">Dein Tag auf einen Blick. Mit Plus trägst du direkt dort ein.</p></div>
           </div>
         </div>
       </div>
@@ -489,7 +529,7 @@
             <p class="muted" style="font-size:20px" data-en="Coins from the week path buy scarves, crowns and headphones. Reach your weekly goal and an epic outfit lands in the wardrobe.">Münzen vom Wochenpfad kaufen Schals, Kronen und Kopfhörer. Schaffst du dein Wochenziel, landet ein episches Outfit im Schrank.</p>
           </div>
           <ul class="checks">
-            <li class="reveal" data-en="19 painted outfits, from bow to space helmet">19 gemalte Outfits, von der Schleife bis zum Astronautenhelm</li>
+            <li class="reveal" data-en="19 painted outfits from bow to space helmet, plus a Christmas collection">19 gemalte Outfits von der Schleife bis zum Astronautenhelm, dazu eine Weihnachtskollektion</li>
             <li class="reveal" style="--d:.06s" data-en="4 fur colours, 4 little companions and 5 worlds">4 Fellfarben, 4 kleine Begleiter und 5 Welten</li>
             <li class="reveal" style="--d:.12s" data-en="Weather that floats by: blossoms, rain and snow">Wetter, das vorbeischwebt: Blüten, Regen und Schnee</li>
           </ul>
@@ -584,6 +624,90 @@
       </div>
     </section>
 
+    <section id="plus">
+      <div class="wrap">
+        <div class="head center reveal">
+          <span class="tag-plus">PLUS</span>
+          <h2 data-en="Drinking stays free. Plus makes the world bigger.">Trinken bleibt gratis. Plus macht die Welt größer.</h2>
+          <p data-en="Bunny Sip Plus is an optional subscription for everyone who wants even more burrow.">Bunny Sip Plus ist ein Abo für alle, die noch mehr Hasenbau wollen. Ganz freiwillig.</p>
+        </div>
+        <div class="perks">
+          <article class="perk reveal">
+            <div class="art"><div class="stack"><img src="assets/art/caramel-happy.webp" alt="" width="640" height="800" loading="lazy"><img src="assets/art/outfits/rainbow-wings.webp" alt="" width="640" height="800" loading="lazy"></div></div>
+            <h3 data-en="Legendary outfits">Legendäre Outfits</h3>
+            <p data-en="A new piece every month: star crown, rainbow wings, moon cape and dragon.">Jeden Monat ein neues Stück: Sternenkrone, Regenbogenflügel, Mondumhang und Drache.</p>
+          </article>
+          <article class="perk reveal" style="--d:.06s">
+            <div class="art"><img src="assets/art/buddies/cat.webp" alt="" width="640" height="800" loading="lazy"><img src="assets/art/buddies/llama.webp" alt="" width="640" height="800" loading="lazy"><img src="assets/art/buddies/shiba.webp" alt="" width="640" height="800" loading="lazy"></div>
+            <h3 data-en="Drink buddies">Trinkbuddys</h3>
+            <p data-en="A cat, a llama or a Shiba drinks with you instead of the bunny.">Katze, Lama oder Shiba trinken statt des Hasen mit dir.</p>
+          </article>
+          <article class="perk reveal" style="--d:.12s">
+            <div class="art"><img src="assets/art/mystery-box.webp" alt="" width="512" height="477" loading="lazy"></div>
+            <h3 data-en="Bonus path">Bonuspfad</h3>
+            <p data-en="Your seventh daily goal leads over five stations to a free mystery box.">Dein siebtes Tagesziel führt über fünf Stationen zu einer Mystery Box.</p>
+          </article>
+          <article class="perk reveal">
+            <div class="art"><div class="stack"><img src="assets/art/caramel-happy.webp" alt="" width="640" height="800" loading="lazy"><img src="assets/art/outfits/dragon.webp" alt="" width="640" height="800" loading="lazy"></div></div>
+            <h3 data-en="Monthly challenges">Monats Challenges</h3>
+            <p data-en="Tea week, early bird and more, with a legendary prize.">Teewoche, Frühaufsteher und mehr, mit einem legendären Preis.</p>
+          </article>
+          <article class="perk reveal" style="--d:.06s">
+            <div class="art"><img src="assets/art/coins-large.webp" alt="" width="512" height="473" loading="lazy"></div>
+            <h3 data-en="150 coins a month">150 Münzen im Monat</h3>
+            <p data-en="And 20 % more coins in every coin pack.">Dazu 20 % mehr Münzen in jedem Münzpaket.</p>
+          </article>
+          <article class="perk reveal" style="--d:.12s">
+            <div class="art"><img src="assets/art/caramel-wink.webp" alt="" width="640" height="800" loading="lazy"></div>
+            <h3 data-en="Emotes and quick add">Emotes und Schnell eintragen</h3>
+            <p data-en="Your bunny winks, blows kisses and waves. The widget logs a glass with one tap.">Dein Hase zwinkert, wirft Küsschen und winkt. Im Widget trägst du mit einem Tipp ein.</p>
+          </article>
+        </div>
+        <div class="phones">
+          <figure class="phone reveal">
+            <img src="assets/shots/plus-bonus.webp" alt="Bonuspfad" data-en-alt="Bonus path" width="390" height="844" loading="lazy">
+            <figcaption data-en="Bonus path">Bonuspfad</figcaption>
+          </figure>
+          <figure class="phone reveal" style="--d:.1s">
+            <img src="assets/shots/plus-burrow.webp" alt="Trinkbuddys und Legendäres" data-en-alt="Buddies and legendary outfits" width="390" height="844" loading="lazy">
+            <figcaption data-en="Buddies and legendary outfits">Trinkbuddys und Legendäres</figcaption>
+          </figure>
+          <figure class="phone reveal" style="--d:.2s">
+            <img src="assets/shots/plus-challenges.webp" alt="Challenges" data-en-alt="Challenges" width="390" height="844" loading="lazy">
+            <figcaption data-en="Challenges">Challenges</figcaption>
+          </figure>
+        </div>
+        <p class="plus-note reveal" data-en="Yearly with a 7 day free trial or monthly, cancel any time and keep what you own. Coin packs and mystery boxes work without a subscription: every box brings a piece you do not have yet, the odds are shown in the app. Buying works in the app from Google Play and the App Store.">Jährlich mit 7 Tagen gratis oder monatlich, jederzeit kündbar, und was du hast, bleibt dir. Münzpakete und Mystery Boxen gibt es auch ohne Abo: Jede Box bringt ein Teil, das du noch nicht hast, die Chancen stehen in der App. Gekauft wird in der App aus Google Play und dem App Store.</p>
+      </div>
+    </section>
+
+    <section id="christmas" class="band" hidden>
+      <div class="wrap split">
+        <div class="media reveal">
+          <div class="xmas" style="background-image:url(assets/art/christmas.webp)">
+            <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="advent"><span data-en="Advent">Advent</span><b id="adventDays"></b></div>
+            <div class="doll">
+              <img src="assets/art/snow-happy.webp" alt="Hase mit Weihnachtsmütze" data-en-alt="Bunny with a Santa hat" width="640" height="800" loading="lazy">
+              <img src="assets/art/outfits/santa-hat.webp" alt="" width="640" height="800" loading="lazy">
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="reveal">
+            <span class="eyebrow" data-en="Christmas">Weihnachten</span>
+            <h2 style="margin:14px 0 18px" data-en="The burrow is all lit up.">Der Hasenbau leuchtet.</h2>
+            <p class="muted" style="font-size:20px" data-en="From 1 December to 6 January, Today and the burrow dress up for the holidays. You can switch it off in Settings.">Vom 1. Dezember bis zum 6. Januar sind Heute und der Hasenbau festlich geschmückt. Wer mag, schaltet das in den Einstellungen ab.</p>
+          </div>
+          <ul class="checks">
+            <li class="reveal" data-en="A carrot fairy light string, snow and berry red">Eine Karotten Lichterkette, Schnee und Beerenrot</li>
+            <li class="reveal" style="--d:.06s" data-en="An advent card counting down to Christmas Eve">Eine Adventskarte, die bis Heiligabend zählt</li>
+            <li class="reveal" style="--d:.12s" data-en="Christmas collection: Santa hat, antlers and the Christmas Eve scene">Weihnachtskollektion: Weihnachtsmütze, Rentiergeweih und die Szene Heiligabend</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section id="trust">
       <div class="wrap">
         <div class="head center reveal">
@@ -603,8 +727,8 @@
           </div>
           <div class="card reveal" style="--d:.12s">
             <span class="dot" style="background:var(--secondary);color:var(--primary-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-            <h3 data-en="Your own server">Eigener Server</h3>
-            <p data-en="A small open source API you can host yourself.">Eine kleine Open Source API, die du selbst betreiben kannst.</p>
+            <h3 data-en="Open source server">Offener Server</h3>
+            <p data-en="The Bunny Sip API is open source. The APK from GitHub also runs on your own server.">Die Bunny Sip API ist Open Source. Die APK von GitHub läuft auch mit deinem eigenen Server.</p>
           </div>
           <div class="card reveal" style="--d:.18s">
             <span class="dot" style="background:color-mix(in srgb, var(--carrot) 20%, transparent);color:var(--carrot)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span>
@@ -622,9 +746,10 @@
           <h2 data-en="Questions, answered.">Fragen und Antworten.</h2>
         </div>
         <div class="faq">
-          <details class="reveal"><summary data-en="Does it cost anything?">Kostet das etwas?</summary><p data-en="No. Bunny Sip is free, without ads, subscriptions or in app purchases. Coins are only earned by drinking.">Nein. Bunny Sip ist kostenlos, ohne Werbung, Abo oder In App Käufe. Münzen gibt es nur fürs Trinken.</p></details>
-          <details class="reveal"><summary data-en="How do I install the APK?">Wie installiere ich die APK?</summary><p data-en="Download it on your Android phone, open it and allow installs from this source once. After that the app updates itself.">Lade sie auf deinem Android Handy, öffne sie und erlaube einmal die Installation aus dieser Quelle. Danach aktualisiert sich die App selbst.</p></details>
-          <details class="reveal"><summary data-en="Is there an iPhone version?">Gibt es eine iPhone Version?</summary><p data-en="The app is built for iOS as well, but for now it ships for Android and Wear OS.">Die App ist auch für iOS gebaut, erscheint aber vorerst für Android und Wear OS.</p></details>
+          <details class="reveal"><summary data-en="Does it cost anything?">Kostet das etwas?</summary><p data-en="No. Tracking, the burrow, friends and the watch are free and without ads, and you earn coins by drinking. Plus, coin packs and mystery boxes are optional.">Nein. Trinken, Hasenbau, Freunde und die Uhr sind kostenlos und ohne Werbung, Münzen verdienst du durchs Trinken. Plus, Münzpakete und Mystery Boxen sind freiwillig.</p></details>
+          <details class="reveal"><summary data-en="What happens when I cancel Plus?">Was passiert, wenn ich Plus kündige?</summary><p data-en="Everything you already own stays yours, including legendary outfits. Purchases belong to your account and come back when you sign in on a new phone.">Alles, was du schon hast, bleibt dir, auch legendäre Outfits. Käufe hängen an deinem Konto und kommen zurück, wenn du dich auf einem neuen Handy anmeldest.</p></details>
+          <details class="reveal"><summary data-en="How do I install the APK?">Wie installiere ich die APK?</summary><p data-en="Download it on your Android phone, open it and allow installs from this source once. After that the app updates itself. The APK cannot buy anything, for that use the version from Google Play.">Lade sie auf deinem Android Handy, öffne sie und erlaube einmal die Installation aus dieser Quelle. Danach aktualisiert sich die App selbst. Kaufen kann die APK nichts, dafür gibt es die Version aus Google Play.</p></details>
+          <details class="reveal"><summary data-en="Is there an iPhone version?">Gibt es eine iPhone Version?</summary><p data-en="Yes, Bunny Sip is coming to the App Store soon. Until then it is available for Android and Wear OS.">Ja, Bunny Sip kommt bald in den App Store. Bis dahin gibt es die App für Android und Wear OS.</p></details>
           <details class="reveal"><summary data-en="Do I need an account?">Brauche ich ein Konto?</summary><p data-en="No. Without one everything stays on your phone. An account adds sync, the watch and friends.">Nein. Ohne Konto bleibt alles auf deinem Handy. Mit Konto kommen Sync, die Uhr und Freunde dazu.</p></details>
           <details class="reveal"><summary data-en="How do I find my friends?">Wie finde ich meine Freunde?</summary><p data-en="Search for their exact email address and send a request. Nobody can browse users, and only friends see your bunny and progress.">Such nach ihrer genauen E-Mail-Adresse und schick eine Anfrage. Niemand kann Nutzer durchstöbern, und nur Freunde sehen deinen Hasen und deinen Fortschritt.</p></details>
           <details class="reveal"><summary data-en="How much should I drink?">Wie viel soll ich trinken?</summary><p data-en="Bunny Sip suggests a goal from your weight and activity. Coffee and tea count too, you can always set your own goal.">Bunny Sip schlägt ein Ziel aus Gewicht und Aktivität vor. Kaffee und Tee zählen mit, und du kannst jederzeit dein eigenes Ziel setzen.</p></details>
@@ -647,6 +772,10 @@
               <span data-en="Wear OS APK">Wear OS APK</span>
             </a>
           </div>
+          <div class="stores" aria-label="Stores">
+            <span class="store">App Store <small data-en="soon">bald</small></span>
+            <span class="store">Google Play <small data-en="soon">bald</small></span>
+          </div>
           <p class="note" data-en="Android 7 or newer. Open source on GitHub.">Android 7 oder neuer. Open Source auf GitHub.</p>
           <img class="sleepy" src="assets/art/caramel-sleepy.webp" alt="" width="640" height="800" loading="lazy">
         </div>
@@ -661,6 +790,7 @@
         <a href="https://github.com/MaxGierlachowski/bunny-sip">GitHub</a>
         <a href="https://github.com/MaxGierlachowski/bunny-sip/releases" data-en="Releases">Versionen</a>
         <a href="privacy.html" data-en="Privacy">Datenschutz</a>
+        <a href="terms.html" data-en="Terms">Nutzungsbedingungen</a>
         <a href="delete-account.html" data-en="Delete account">Konto löschen</a>
         <a href="assets/fonts/OFL-Fredoka.txt" data-en="Font licences">Schriftlizenzen</a>
       </nav>
@@ -696,6 +826,7 @@
       render()
       renderWardrobe()
       renderFriends()
+      renderAdvent()
     }
     $$('.lang button').forEach(function (b) {
       b.addEventListener('click', function () { lang = b.dataset.lang; localStorage.setItem('bunny-sip-lang', lang); applyLang() })
@@ -793,12 +924,20 @@
       }, 2600)
     }
 
+    // Christmas: shown from 1 December to 6 January, like the app.
+    var today = new Date(), month = today.getMonth()
+    $('#christmas').hidden = !(month === 11 || (month === 0 && today.getDate() <= 6))
+    function renderAdvent() {
+      var days = Math.ceil((new Date(today.getFullYear(), 11, 24) - today) / 864e5)
+      $('#adventDays').textContent = month === 11 && days > 0 ? L('Noch ' + days + ' Tage bis Heiligabend', days + ' days until Christmas Eve') : L('Frohe Weihnachten!', 'Merry Christmas!')
+    }
+
     // Wardrobe: pick a fur and an outfit, the bunny tries it on.
     var FURS = { snow: ['Schneeweiß', 'Snow', '#f7f3f5'], caramel: ['Karamell', 'Caramel', '#e2ad74'], cloud: ['Wolkengrau', 'Cloud', '#bdb5c4'], cocoa: ['Kakao', 'Cocoa', '#8d5d45'] }
     var OUTFITS = { none: ['Ohne', 'None'], scarf: ['Schal', 'Scarf'], bow: ['Schleife', 'Bow'], sunhat: ['Sonnenhut', 'Sun hat'], headphones: ['Kopfhörer', 'Headphones'],
       flower: ['Blume', 'Flower'], crown: ['Krone', 'Crown'], glasses: ['Brille', 'Glasses'], cape: ['Umhang', 'Cape'], bandana: ['Halstuch', 'Bandana'], beret: ['Baskenmütze', 'Beret'],
       'party-hat': ['Partyhut', 'Party hat'], sunglasses: ['Sonnenbrille', 'Sunglasses'], 'rain-hat': ['Regenhut', 'Rain hat'], 'flower-crown': ['Blumenkranz', 'Flower crown'],
-      snorkel: ['Taucherbrille', 'Snorkel'], unicorn: ['Einhorn Horn', 'Unicorn horn'], wizard: ['Zauberhut', 'Wizard hat'], astronaut: ['Astronautenhelm', 'Space helmet'], wings: ['Feenflügel', 'Fairy wings'] }
+      snorkel: ['Taucherbrille', 'Snorkel'], 'santa-hat': ['Weihnachtsmütze', 'Santa hat'], antlers: ['Rentiergeweih', 'Antlers'], unicorn: ['Einhorn Horn', 'Unicorn horn'], wizard: ['Zauberhut', 'Wizard hat'], astronaut: ['Astronautenhelm', 'Space helmet'], wings: ['Feenflügel', 'Fairy wings'] }
     var fur = 'caramel', outfit = 'scarf', doll = $('#doll')
     function renderWardrobe() {
       $('#furs').innerHTML = Object.keys(FURS).map(function (k) {

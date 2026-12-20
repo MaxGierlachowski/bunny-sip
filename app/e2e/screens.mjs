@@ -1,4 +1,4 @@
-// Screen tour of the web build with screenshots in light and dark mode (393 x 852, German, Reduce Motion).
+// Screen tour of the web build with screenshots in light and dark mode (393 x 852 by default, German, Reduce Motion).
 // Build first:  npx expo export -p web
 // Then:         NODE_PATH=$(npm root -g) node e2e/screens.mjs      (from app/, needs Playwright with Chromium)
 // Screenshots go to docs/screenshots/ (OUT overrides). The script serves dist/ itself on PORT (default 4173).
@@ -15,6 +15,9 @@ const here = dirname(fileURLToPath(import.meta.url))
 const DIST = resolve(here, '../dist')
 const OUT = resolve(process.env.OUT ?? join(here, '../../docs/screenshots'))
 const PORT = Number(process.env.PORT ?? 4173)
+// Store screenshots: SIZE=430x932 SCALE=3 gives 1290 x 2796 for the App Store's 6.9 inch slot.
+const [WIDTH, HEIGHT] = (process.env.SIZE ?? '393x852').split('x').map(Number)
+const SCALE = Number(process.env.SCALE ?? 1)
 let BASE = `http://localhost:${PORT}`
 // A fixed Thursday afternoon, so greeting, pace and charts are the same on every run.
 const NOW = new Date('2026-12-10T14:30:00+01:00')
@@ -51,8 +54,8 @@ const step = (text) => console.log(`✓ ${text}`)
 
 async function newPage(browser, colorScheme, storage) {
   const context = await browser.newContext({
-    viewport: { width: 393, height: 852 },
-    deviceScaleFactor: 1,
+    viewport: { width: WIDTH, height: HEIGHT },
+    deviceScaleFactor: SCALE,
     reducedMotion: 'reduce',
     colorScheme,
     locale: 'de-DE',
