@@ -11,6 +11,7 @@ import { announceActivity, friendRoutes } from './friends.ts'
 import { noPush, type PushSender } from './push.ts'
 import { Limiter, clientIp, tooMany } from './security.ts'
 import { storeRoutes, type StoreOptions } from './store.ts'
+import { supportRoutes, type SupportOptions } from './support.ts'
 import { EntryLimitError, deleteUserData, sync, syncRequestSchema } from './sync.ts'
 
 export type AppOptions = AuthOptions & {
@@ -21,6 +22,8 @@ export type AppOptions = AuthOptions & {
   push?: PushSender
   /** RevenueCat webhook secret and REST key; the webhook answers 503 without a secret. */
   store?: StoreOptions
+  /** Chatwoot support chat; the routes answer 503 without it. */
+  support?: SupportOptions
 }
 
 export type Env = { Variables: { userId: string; client: string | null } }
@@ -136,6 +139,9 @@ export async function createApp(db: Db, options: AppOptions = {}) {
   app.use('/api/store/*', bodyLimit({ maxSize: 64 * 1024, onError: tooLarge }))
   app.use('/api/shop/*', bodyLimit({ maxSize: 16 * 1024, onError: tooLarge }))
   storeRoutes(app, db, options.store ?? {}, requireUser, requirePhone)
+
+  app.use('/api/support/*', bodyLimit({ maxSize: 64 * 1024, onError: tooLarge }))
+  supportRoutes(app, db, push, options.support ?? {})
 
   app.get('/api/me', requireUser, async (c) => {
     const user = db.prepare('SELECT id, email, name FROM "user" WHERE id = ?').get(c.get('userId'))

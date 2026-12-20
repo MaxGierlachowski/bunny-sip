@@ -1,12 +1,14 @@
 import Constants from 'expo-constants'
 import { router, useIsFocused } from 'expo-router'
-import { Download, FileSpreadsheet, Info, LayoutGrid, Scale, ScrollText, UserRound, Users, Vibrate, Watch } from 'lucide-react-native'
-import { useState } from 'react'
+import { Download, FileSpreadsheet, Info, LayoutGrid, Lightbulb, MessageCircle, Scale, ScrollText, Star, UserRound, Users, Vibrate, Watch } from 'lucide-react-native'
+import { useEffect, useState } from 'react'
 import { Platform, View } from 'react-native'
 import { MAX_GOAL_ML, MIN_GOAL_ML, fromDisplay, recommendGoal, toDisplay, volumeStep, type Activity } from '@shared/index.ts'
 import { Bunny } from '@/components/bunny/Bunny'
 import { Button, ListRow, Sheet, Stepper, Text, ToggleGroup } from '@/components/ui'
 import { enableFriendPush } from '@/features/friends/push'
+import { checkSupport, useSupport } from '@/features/support/data'
+import { canOpenStorePage, openStorePage } from '@/features/support/review'
 import { SyncRow } from '@/features/sync/SyncRow'
 import { canSelfUpdate, currentRelease } from '@/lib/appUpdate'
 import { locale } from '@/features/today/format'
@@ -38,6 +40,7 @@ export function SettingsScreen() {
       <RemindersSection />
       <FriendAlertsSection />
       <AccountSection />
+      <HelpSection />
       <AppSection />
       <AboutSection />
     </Screen>
@@ -183,6 +186,26 @@ function AccountSection() {
         subtitle={t('Code von deiner Wear OS Uhr eingeben', 'Enter the code from your Wear OS watch')}
         onPress={() => router.push('/connect-watch')}
       />
+    </Section>
+  )
+}
+
+/** Support chat, feedback and the store page. Hidden on self-hosted servers without the support chat. */
+function HelpSection() {
+  const available = useSupport((s) => s.available)
+  useEffect(() => void checkSupport(), [])
+  if (!available && !canOpenStorePage) return null
+  return (
+    <Section title={t('Hilfe und Feedback', 'Help and feedback')} footer={available ? t('Wir sind ein kleines Team und lesen alles selbst.', "We're a small team and read everything ourselves.") : undefined}>
+      {available && (
+        <ListRow icon={MessageCircle} iconColor="waterDeep" title={t('Schreib uns', 'Message us')} subtitle={t('Chat mit dem Bunny Sip Team', 'Chat with the Bunny Sip team')} onPress={() => router.push('/support')} />
+      )}
+      {available && (
+        <ListRow icon={Lightbulb} iconColor="mint" title={t('Feedback geben', 'Give feedback')} subtitle={t('Idee, Problem oder Lob', 'Idea, problem or praise')} onPress={() => router.push('/feedback')} />
+      )}
+      {canOpenStorePage && (
+        <ListRow icon={Star} iconColor="carrot" title={t('Bunny Sip bewerten', 'Rate Bunny Sip')} subtitle={t('Im Play Store', 'On Google Play')} onPress={() => void openStorePage()} />
+      )}
     </Section>
   )
 }

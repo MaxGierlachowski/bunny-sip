@@ -65,6 +65,7 @@ export default function RootLayout() {
           </Stack.Protected>
           <Stack.Screen name="drink" options={sheetOptions(colors)} />
           <Stack.Screen name="entry/[id]" options={sheetOptions(colors)} />
+          <Stack.Screen name="feedback" options={sheetOptions(colors)} />
           <Stack.Screen name="day/[key]" />
           <Stack.Screen name="plus" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
           <Stack.Screen name="box" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />

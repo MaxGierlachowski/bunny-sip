@@ -1,7 +1,13 @@
 import { createSign } from 'node:crypto'
 import type { Lang, PushKind } from '../../shared/types.ts'
 
-export type PushMessage = { title: string; body: string; data: { kind: PushKind; friendId: string } }
+export type PushMessage = {
+  title: string
+  body: string
+  data: { kind: PushKind | 'support'; friendId?: string }
+  /** Android notification channel, friends by default. */
+  channel?: 'friends' | 'support'
+}
 export type PushResult = 'ok' | 'invalid' | 'error'
 export type PushSender = { send(token: string, message: PushMessage): Promise<PushResult> }
 
@@ -57,13 +63,13 @@ export function fcmSender(serviceAccountJson: string, fetchFn: typeof fetch = fe
   }
 
   return {
-    async send(token, { title, body, data }) {
+    async send(token, { title, body, data, channel = 'friends' }) {
       try {
         const res = await fetchFn(sendUrl, {
           method: 'POST',
           headers: { authorization: `Bearer ${await accessToken()}`, 'content-type': 'application/json' },
           body: JSON.stringify({
-            message: { token, notification: { title, body }, data, android: { priority: 'HIGH', notification: { channel_id: 'friends' } } },
+            message: { token, notification: { title, body }, data, android: { priority: 'HIGH', notification: { channel_id: channel } } },
           }),
         })
         if (res.ok) return 'ok'

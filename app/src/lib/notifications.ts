@@ -13,13 +13,15 @@ import { t } from './lang'
  * it when the app is in the background or killed. iOS has no such task for action taps, so there the action opens
  * the app, which logs it from the launch response (getLastNotificationResponseAsync) or the listener.
  *
- * Friend pushes come from the server through FCM on the "friends" channel (features/friends/push.ts).
+ * Friend pushes come from the server through FCM on the "friends" channel (features/friends/push.ts), support replies on
+ * the "support" channel (features/support/data.ts).
  */
 export const supported = Platform.OS !== 'web'
 export const CHANNEL_ID = 'sip-reminders'
 export const CATEGORY_ID = 'sip'
 export const LOG_ACTION = 'log-250'
 export const FRIENDS_CHANNEL_ID = 'friends'
+export const SUPPORT_CHANNEL_ID = 'support'
 
 const PUSH_KINDS: PushKind[] = ['request', 'accepted', 'drink', 'goal', 'gift', 'nudge']
 
@@ -53,7 +55,7 @@ export function setupNotifications(actionTitle: string): Promise<void> {
       handleNotification: async (n) => ({
         shouldShowBanner: true,
         shouldShowList: true,
-        shouldPlaySound: !!friendPush(notificationData(n)),
+        shouldPlaySound: !!friendPush(notificationData(n)) || notificationData(n).kind === 'support',
         shouldSetBadge: false,
       }),
     })
@@ -64,6 +66,10 @@ export function setupNotifications(actionTitle: string): Promise<void> {
     })
     await Notifications.setNotificationChannelAsync(FRIENDS_CHANNEL_ID, {
       name: t('Freunde', 'Friends'),
+      importance: AndroidImportance.HIGH,
+    })
+    await Notifications.setNotificationChannelAsync(SUPPORT_CHANNEL_ID, {
+      name: t('Antworten vom Support', 'Support replies'),
       importance: AndroidImportance.HIGH,
     })
     await Notifications.setNotificationCategoryAsync(CATEGORY_ID, [
