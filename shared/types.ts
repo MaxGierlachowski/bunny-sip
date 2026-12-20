@@ -189,3 +189,6 @@ export type PushKind = 'request' | 'accepted' | 'drink' | 'goal' | 'gift' | 'nud
 
 /** UI languages with translated copy in the shared package. */
 export type Lang = 'de' | 'en'
+
+/** One message of the support chat (server/src/support.ts, proxied from Chatwoot). */
+export type SupportMessage = { id: number; text: string; fromTeam: boolean; author: string | null; at: number }

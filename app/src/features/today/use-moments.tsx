@@ -4,6 +4,7 @@ import { AccessibilityInfo } from 'react-native'
 import { ACHIEVEMENTS, achievementById, evaluateAchievements, newlyUnlocked, type Rewards, type TodayStats, type WeekPath } from '@shared/index.ts'
 import { Button } from '@/components/ui'
 import { outfitName } from '@/features/burrow/outfits'
+import { askForReviewAfterSuccess } from '@/features/support/review'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
@@ -21,6 +22,8 @@ export function useGoalCelebration(stats: TodayStats) {
     useApp.getState().markCelebrated(stats.dayKey)
     haptic.success()
     AccessibilityInfo.announceForAccessibility(t('Tagesziel erreicht!', 'Daily goal reached!'))
+    // After the confetti: the store's rating dialog, if shared/review.ts allows it. No cleanup: marking the day re-runs this effect.
+    setTimeout(() => void askForReviewAfterSuccess(), 3500)
   }, [reached, celebratedDay, stats.dayKey])
   return celebratedDay === stats.dayKey
 }
@@ -84,6 +87,7 @@ export function useTrailMoments(path: WeekPath, rewards: Rewards) {
         return
       }
       haptic.success()
+      setTimeout(() => void askForReviewAfterSuccess(), 4000)
       const id = `epic-${path.weekKey}`
       toast(epic ? t(`Wochenziel geschafft! Epic freigeschaltet: ${outfitName(epic)}`, `Weekly goal done! Epic unlocked: ${outfitName(epic)}`) : t(`Wochenziel geschafft! +${gained} Münzen`, `Weekly goal done! +${gained} coins`), {
         id,

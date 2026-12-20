@@ -83,6 +83,14 @@ export function openDb(dataDir = process.env.DATA_DIR ?? './data') {
     CREATE INDEX IF NOT EXISTS gifts_from ON gifts (from_id, created_at);
     CREATE INDEX IF NOT EXISTS gifts_to ON gifts (to_id, created_at);
 
+    -- Support chat (server/src/support.ts): a random device id per install, its Chatwoot contact and push token.
+    CREATE TABLE IF NOT EXISTS support_devices (
+      device_id TEXT PRIMARY KEY,
+      source_id TEXT,
+      push_token TEXT,
+      updated_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS push_tokens (
       token TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,

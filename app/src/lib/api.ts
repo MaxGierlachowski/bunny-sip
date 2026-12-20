@@ -37,6 +37,7 @@ export type RequestOptions = {
   body?: unknown
   token?: string | null
   timeoutMs?: number
+  headers?: Record<string, string>
 }
 
 /** Native apps send no Origin; Better Auth's Expo plugin takes this header instead (a trusted origin on the server). */
@@ -65,7 +66,7 @@ export function isInsecureUrl(url: string) {
 }
 
 /** Sends a JSON request and returns the parsed body and the response headers. */
-export async function request<T>(baseUrl: string, path: string, { method = 'GET', body, token, timeoutMs = 15_000 }: RequestOptions = {}) {
+export async function request<T>(baseUrl: string, path: string, { method = 'GET', body, token, timeoutMs = 15_000, headers }: RequestOptions = {}) {
   if (!baseUrl) throw new ApiError('config', 0, 'No server address')
   // Release builds refuse plain http to the internet (Android blocks it too); dev builds may use any address.
   if (!__DEV__ && isInsecureUrl(baseUrl)) throw new ApiError('config', 0, 'The server address must start with https://', 'INSECURE_URL')
@@ -81,6 +82,7 @@ export async function request<T>(baseUrl: string, path: string, { method = 'GET'
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
         ...(token && { Authorization: `Bearer ${token}` }),
         ...(Platform.OS !== 'web' && { 'expo-origin': APP_ORIGIN }),
+        ...headers,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     })

@@ -10,6 +10,7 @@ export const CHANNEL_ID = 'sip-reminders'
 export const CATEGORY_ID = 'sip'
 export const LOG_ACTION = 'log-250'
 export const FRIENDS_CHANNEL_ID = 'friends'
+export const SUPPORT_CHANNEL_ID = 'support'
 
 export type PermissionState = 'granted' | 'undetermined' | 'denied' | 'unsupported'
 export type Reminder = { date: Date; title: string; body: string }

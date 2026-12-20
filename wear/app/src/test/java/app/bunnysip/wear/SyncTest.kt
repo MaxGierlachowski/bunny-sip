@@ -81,6 +81,6 @@ class PaintedArtTest {
             assertTrue(fur in blinkArt)
         }
         assertEquals(setOf("snow", "caramel", "cloud", "cocoa"), bunnyArt.keys)
-        assertEquals(19, outfitArt.size)
+        assertEquals(25, outfitArt.size)
     }
 }
