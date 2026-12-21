@@ -25,7 +25,9 @@ printf '%s\n' "$ASC_KEY_P8" > "$key"
 auth=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 archive="$RUNNER_TEMP/$scheme.xcarchive"
 
-xcodebuild "${build[@]}" "${auth[@]}" -archivePath "$archive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic archive
+# Archive unsigned: automatic signing would want a development profile, which needs a registered device.
+# The export below signs for App Store Connect with a distribution profile.
+xcodebuild "${build[@]}" -archivePath "$archive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGNING_ALLOWED=NO archive
 
 cat > "$RUNNER_TEMP/export.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
