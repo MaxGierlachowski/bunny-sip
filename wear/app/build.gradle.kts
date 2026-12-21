@@ -36,8 +36,8 @@ android {
         }
         if (uploadStore != null) create("upload") {
             storeFile = file(uploadStore)
-            storePassword = System.getenv("BUNNY_KEY_PASSWORD")
-            keyAlias = "upload"
+            storePassword = System.getenv("BUNNY_STORE_PASSWORD")
+            keyAlias = System.getenv("BUNNY_KEY_ALIAS") ?: "upload"
             keyPassword = System.getenv("BUNNY_KEY_PASSWORD")
         }
     }

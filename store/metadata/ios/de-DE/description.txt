@@ -1,0 +1,38 @@
+Bunny Sip ist ein gemütlicher Trink-Tracker: ein Tipp pro Glas, ein Hase, der mitfiebert, und kleine Belohnungen, die jeden Tag motivieren.
+
+SO FUNKTIONIERT'S
+• Tipp auf dein Glas: Deine Lieblingsgetränke liegen direkt auf dem Startbildschirm. Wasser, Tee, Kaffee, Saft und mehr.
+• Dein Hase reagiert: Morgens durstig, mittags fröhlich, Konfetti, wenn du dein Ziel erreichst.
+• Bleib dran: Jeder Zieltag bringt eine Karotte und Münzen. Ein Karotten-Joker rettet einen verpassten Tag.
+
+EIN ZIEL, DAS ZU DIR PASST
+• Vorschlag aus Gewicht und Aktivität, in ml oder oz, jederzeit änderbar
+• Sanfte Erinnerungen nur, solange du wach bist, und still, wenn du im Plan bist
+
+VERLAUF, DER MOTIVIERT
+• Wochenbalken, Karottenkalender, Serien und lustige Statistiken
+• Meilensteine wie der erste Schluck oder sieben Tage am Stück schalten Outfits frei
+
+DER HASENBAU
+• 19 gemalte Outfits vom Schal bis zum Raumhelm, dazu eine Weihnachtskollektion im Dezember
+• 4 Fellfarben, 4 kleine Begleiter und 5 Welten von der Wiese bis zur Sternennacht
+• Münzen verdienst du durchs Trinken, alles im Hasenbau ist ohne Geld erreichbar
+• 4 Farbthemen, hell und dunkel
+
+FREUNDE
+• Mit Konto: Freunde per E-Mail finden, Fortschritt vergleichen, Münzen schenken und anstupsen
+
+BUNNY SIP PLUS (OPTIONAL)
+• Legendäre Outfits, Trinkbuddys (Katze, Lama, Shiba) und Emotes
+• Bonuspfad, Monats-Challenges und jeden Monat 150 Münzen
+• Jahresabo mit 7 Tagen gratis oder monatlich. Das Abo verlängert sich automatisch und lässt sich jederzeit in den Abo Einstellungen kündigen, spätestens 24 Stunden vor Ablauf. Trinken bleibt immer gratis.
+
+DEINE DATEN
+• Zuerst lokal: Alles liegt auf deinem iPhone und funktioniert ohne Internet
+• Kein Konto nötig, keine Werbung, keine Analyse, kein Tracking
+• Optional: Konto für Sync und Freunde über den Bunny Sip Server. Der Server ist Open Source.
+
+Bunny Sip ist kostenlos. Plus, Münzpakete und Mystery Boxen sind optional, die Chancen stehen in der App. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.
+
+Nutzungsbedingungen: https://maxgierlachowski.github.io/bunny-sip/terms.html
+Datenschutz: https://maxgierlachowski.github.io/bunny-sip/privacy.html
