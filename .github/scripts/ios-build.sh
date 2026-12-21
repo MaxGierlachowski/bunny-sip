@@ -26,7 +26,15 @@ keychain="$RUNNER_TEMP/signing.keychain-db"
 security create-keychain -p "" "$keychain"
 security set-keychain-settings -lut 3600 "$keychain"
 security unlock-keychain -p "" "$keychain"
-printf '%s' "$IOS_DIST_P12" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+printf '%s' "$IOS_DIST_P12" | base64 --decode > "$RUNNER_TEMP/shared.p12"
+# macOS `security` only reads the legacy PKCS12 format, OpenSSL 3 exports AES/SHA-256 by default. Repack it.
+openssl=$(brew --prefix openssl@3)/bin/openssl
+if ! "$openssl" pkcs12 -in "$RUNNER_TEMP/shared.p12" -passin env:IOS_DIST_PASSWORD -nodes -out "$RUNNER_TEMP/dist.pem"; then
+  echo "::error::IOS_DIST_P12 cannot be opened with IOS_DIST_PASSWORD"
+  exit 1
+fi
+"$openssl" pkcs12 -export -legacy -in "$RUNNER_TEMP/dist.pem" -passout env:IOS_DIST_PASSWORD -out "$RUNNER_TEMP/dist.p12"
+rm "$RUNNER_TEMP/shared.p12" "$RUNNER_TEMP/dist.pem"
 security import "$RUNNER_TEMP/dist.p12" -k "$keychain" -P "$IOS_DIST_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
 security set-key-partition-list -S apple-tool:,apple: -s -k "" "$keychain" > /dev/null
 security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
