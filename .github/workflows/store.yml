@@ -1,0 +1,41 @@
+name: Store listings
+
+# Uploads the store texts and graphics from store/ (metadata, graphics, screenshots) to App Store Connect and Google Play.
+# Creates the App Store version if needed, but never submits for review and never touches a Play track or release.
+# Uses the shared secrets ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 and PLAY_SERVICE_ACCOUNT_JSON. Started by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      store:
+        description: Which store to update
+        type: choice
+        options: [both, app-store, google-play]
+        default: both
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: App Store Connect
+        if: inputs.store != 'google-play'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node store/scripts/upload-ios.mjs
+
+      - name: Google Play
+        if: inputs.store != 'app-store'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node store/scripts/upload-play.mjs

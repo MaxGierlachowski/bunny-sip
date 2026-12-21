@@ -3,7 +3,7 @@
 // Then:         NODE_PATH=$(npm root -g) node e2e/screens.mjs      (from app/, needs Playwright with Chromium)
 // Screenshots go to docs/screenshots/ (OUT overrides). The script serves dist/ itself on PORT (default 4173).
 import { execSync } from 'node:child_process'
-import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { dirname, extname, join, resolve } from 'node:path'
@@ -190,6 +190,8 @@ try {
   await page.getByRole('tab', { name: 'Heute' }).click()
   await tabs(page)
   const storage = await page.evaluate(() => localStorage.getItem('bunny-sip'))
+  // STORAGE_OUT keeps the finished state for e2e/store-shots.mjs.
+  if (process.env.STORAGE_OUT) writeFileSync(process.env.STORAGE_OUT, storage)
 
   const dark = await newPage(browser, 'dark', storage)
   await dark.goto(BASE)
