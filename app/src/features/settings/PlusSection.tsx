@@ -18,7 +18,7 @@ import { useApp } from '@/store'
 import { useThemeColors } from '@/theme/colors'
 import { Section } from './parts'
 
-const SUBSCRIPTIONS = Platform.OS === 'ios' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions?package=app.bunnysip'
+const SUBSCRIPTIONS = Platform.OS === 'ios' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions?package=io.mxgi.bunnysip'
 const dateLabel = (iso: string, year = true) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(year && { year: 'numeric' }) })
 
 /** The status the device or the server knows, whichever is active. */

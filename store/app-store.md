@@ -8,7 +8,7 @@ needs screenshots too, or turn `supportsTablet` off before the first upload.
 
 The iPhone app has no home screen widget, no watch app and no friend notifications yet, so this listing promises none.
 
-- Bundle ID: `app.bunnysip`, SKU: `bunnysip`
+- Bundle ID: `io.mxgi.bunnysip`, SKU: `bunnysip`
 - Privacy policy: https://maxgierlachowski.github.io/bunny-sip/privacy.html
 - Terms of use (EULA field: "custom" with this URL, or keep Apple's standard EULA): https://maxgierlachowski.github.io/bunny-sip/terms.html
 - Support URL and marketing URL: https://maxgierlachowski.github.io/bunny-sip/

@@ -8,14 +8,14 @@
     "scheme": "bunnysip",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "app.bunnysip",
+      "bundleIdentifier": "io.mxgi.bunnysip",
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "app.bunnysip",
+      "package": "io.mxgi.bunnysip",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#FFD6E2",
