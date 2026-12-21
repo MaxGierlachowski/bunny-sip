@@ -8,6 +8,7 @@ name: iOS
 #   secret   ASC_KEY_ID        App Store Connect team key with the Admin role
 #   secret   ASC_ISSUER_ID
 #   secret   ASC_KEY_P8        content of AuthKey_<id>.p8
+#   secret   IOS_DIST_P12      the shared Apple Distribution certificate (.p12, base64), with IOS_DIST_PASSWORD
 #   variable RC_IOS_KEY        RevenueCat's public App Store SDK key (appl_...). Without it the build sells nothing.
 # The app record (bundle id io.mxgi.bunnysip) has to exist in App Store Connect before the first upload.
 
@@ -36,7 +37,7 @@ jobs:
         working-directory: app
     env:
       RELEASE: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-      UPLOAD: ${{ (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') && secrets.ASC_KEY_P8 != '' && vars.APPLE_TEAM_ID != '' }}
+      UPLOAD: ${{ (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') && secrets.ASC_KEY_P8 != '' && secrets.IOS_DIST_P12 != '' && vars.APPLE_TEAM_ID != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,4 +67,6 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          IOS_DIST_P12: ${{ secrets.IOS_DIST_P12 }}
+          IOS_DIST_PASSWORD: ${{ secrets.IOS_DIST_PASSWORD }}
         run: ../.github/scripts/ios-build.sh upload

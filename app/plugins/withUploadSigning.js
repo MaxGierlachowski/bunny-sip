@@ -1,12 +1,13 @@
 const { withAppBuildGradle } = require('expo/config-plugins')
 
 // Release builds are signed with a stable key so a newer APK installs over the old one.
-// CI passes BUNNY_STORE_FILE and BUNNY_KEY_PASSWORD from repository secrets; without them the debug key is used.
+// CI passes BUNNY_STORE_FILE, BUNNY_STORE_PASSWORD, BUNNY_KEY_ALIAS and BUNNY_KEY_PASSWORD from repository secrets;
+// without them the debug key is used. The shared upload key is a PKCS12 keystore with alias "upload".
 const UPLOAD = `
         upload {
             storeFile file(System.getenv('BUNNY_STORE_FILE') ?: 'debug.keystore')
-            storePassword System.getenv('BUNNY_KEY_PASSWORD')
-            keyAlias 'upload'
+            storePassword System.getenv('BUNNY_STORE_PASSWORD')
+            keyAlias System.getenv('BUNNY_KEY_ALIAS') ?: 'upload'
             keyPassword System.getenv('BUNNY_KEY_PASSWORD')
         }`
 

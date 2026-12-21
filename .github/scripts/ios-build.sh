@@ -4,8 +4,9 @@
 #   ios-build.sh check    unsigned Release build, only checks that the app compiles
 #   ios-build.sh upload   signed archive, uploaded to App Store Connect for TestFlight
 #
-# upload needs APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 (content of the .p8 file of an
-# App Store Connect team key with the Admin role, so Xcode may create certificates and profiles itself).
+# upload needs APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 (content of the .p8 file of the shared
+# App Store Connect team key with the Admin role, so Xcode may create the App Store profile itself), plus
+# IOS_DIST_P12 (base64) and IOS_DIST_PASSWORD, the shared Apple Distribution certificate.
 # BUILD_NUMBER becomes CFBundleVersion and has to grow with every upload.
 set -euo pipefail
 cd "$(dirname "$0")/../../app/ios"
@@ -19,6 +20,17 @@ if [ "${1:-check}" = check ]; then
   xcodebuild "${build[@]}" CODE_SIGNING_ALLOWED=NO build
   exit
 fi
+
+# Import the shared distribution certificate into a throwaway keychain, so the export signs with it.
+keychain="$RUNNER_TEMP/signing.keychain-db"
+security create-keychain -p "" "$keychain"
+security set-keychain-settings -lut 3600 "$keychain"
+security unlock-keychain -p "" "$keychain"
+printf '%s' "$IOS_DIST_P12" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+security import "$RUNNER_TEMP/dist.p12" -k "$keychain" -P "$IOS_DIST_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+security set-key-partition-list -S apple-tool:,apple: -s -k "" "$keychain" > /dev/null
+security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+rm "$RUNNER_TEMP/dist.p12"
 
 key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
 printf '%s\n' "$ASC_KEY_P8" > "$key"
@@ -38,6 +50,7 @@ cat > "$RUNNER_TEMP/export.plist" <<EOF
   <key>destination</key><string>upload</string>
   <key>teamID</key><string>$APPLE_TEAM_ID</string>
   <key>signingStyle</key><string>automatic</string>
+  <key>signingCertificate</key><string>Apple Distribution</string>
   <key>manageAppVersionAndBuildNumber</key><false/>
 </dict>
 </plist>

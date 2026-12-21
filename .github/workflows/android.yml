@@ -3,7 +3,7 @@ name: Android APKs
 # Builds the phone APK (Expo, no Expo account needed) and the Wear OS APK on every change to main.
 # Pushing a numeric tag (001, 002, ...) or starting the workflow with a release number also publishes
 # one GitHub release with both APKs. Installed phone apps find it and update themselves (app/src/lib/appUpdate.ts).
-# Optional secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEY_PASSWORD sign both APKs with an upload key,
+# Optional secrets ANDROID_KEYSTORE_BASE64 (PKCS12), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD sign both APKs with an upload key,
 # the variable API_URL (default: the official server on Dokploy) is baked in as the server.
 
 on:
@@ -58,7 +58,7 @@ jobs:
         # A release signed with the public debug key could be replaced by anyone. Test builds may use it.
         if: env.RELEASE != '' && env.KEYSTORE == ''
         run: |
-          echo "::error::Set the secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEY_PASSWORD before publishing a release (see README)."
+          echo "::error::Set the secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD before publishing a release (see README)."
           exit 1
 
       - name: Signing key
@@ -66,6 +66,8 @@ jobs:
         run: |
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
           echo "BUNNY_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          echo "BUNNY_STORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+          echo "BUNNY_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}" >> "$GITHUB_ENV"
           echo "BUNNY_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}" >> "$GITHUB_ENV"
 
       - name: Build release APK
@@ -105,7 +107,7 @@ jobs:
         # A release signed with the public debug key could be replaced by anyone. Test builds may use it.
         if: env.RELEASE != '' && env.KEYSTORE == ''
         run: |
-          echo "::error::Set the secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEY_PASSWORD before publishing a release (see README)."
+          echo "::error::Set the secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD before publishing a release (see README)."
           exit 1
 
       - name: Signing key
@@ -113,6 +115,8 @@ jobs:
         run: |
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
           echo "BUNNY_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          echo "BUNNY_STORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+          echo "BUNNY_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}" >> "$GITHUB_ENV"
           echo "BUNNY_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}" >> "$GITHUB_ENV"
 
       - name: Build and test

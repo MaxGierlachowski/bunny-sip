@@ -4,8 +4,10 @@ name: Google Play
 # service account is set up, uploads it to the internal test track. Started by hand under Actions.
 #
 # Secrets (Settings, Secrets and variables, Actions):
-#   ANDROID_KEYSTORE_BASE64     the upload key (.jks, alias "upload") as base64, same as for the APKs
-#   ANDROID_KEY_PASSWORD        its password
+#   ANDROID_KEYSTORE_BASE64     the shared upload key (PKCS12) as base64, same as for the APKs
+#   ANDROID_KEYSTORE_PASSWORD   its store password
+#   ANDROID_KEY_ALIAS           its alias (upload)
+#   ANDROID_KEY_PASSWORD        its key password (the same as the store password)
 #   PLAY_SERVICE_ACCOUNT_JSON   optional: JSON key of a service account with release rights in the Play Console.
 #                               Without it the bundle is only kept as an artifact, for the first upload by hand.
 #
@@ -45,21 +47,29 @@ jobs:
       EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}
       EXPO_PUBLIC_RC_ANDROID_KEY: ${{ vars.RC_ANDROID_KEY }}
       HAS_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+      # SHA-256 of the shared upload key (alias upload), the same for all apps of the account.
+      UPLOAD_KEY_SHA256: B1:89:55:61:EE:04:8A:97:46:43:99:C8:E5:62:08:DE:4B:1A:B0:1F:50:EF:C3:C9:E1:92:57:F8:66:C7:B9:15
     steps:
       - uses: actions/checkout@v4
 
       - name: Upload key
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
-            echo "::error::ANDROID_KEYSTORE_BASE64 and ANDROID_KEY_PASSWORD are missing in the repository secrets"
+          if [ -z "$KEYSTORE" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_PASSWORD are missing in the repository secrets"
             exit 1
           fi
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          echo "BUNNY_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
-          echo "BUNNY_KEY_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.p12"
+          {
+            echo "BUNNY_STORE_FILE=$RUNNER_TEMP/upload.p12"
+            echo "BUNNY_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "BUNNY_KEY_ALIAS=${KEY_ALIAS:-upload}"
+            echo "BUNNY_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v4
         with:
@@ -83,9 +93,12 @@ jobs:
       - name: Check bundle
         run: |
           aab=android/app/build/outputs/bundle/release/app-release.aab
-          signer=$(keytool -printcert -jarfile "$aab" | grep -m1 'Owner:')
-          echo "Signed by $signer, $(du -h "$aab" | cut -f1)"
-          case "$signer" in *"Android Debug"*) echo "::error::Bundle is signed with the debug key"; exit 1 ;; esac
+          fingerprint=$(keytool -printcert -jarfile "$aab" | grep -m1 'SHA256:' | awk '{print $2}')
+          echo "Signed with $fingerprint, $(du -h "$aab" | cut -f1)"
+          if [ "$fingerprint" != "$UPLOAD_KEY_SHA256" ]; then
+            echo "::error::Bundle is not signed with the shared upload key ($UPLOAD_KEY_SHA256)"
+            exit 1
+          fi
           mv "$aab" "android/BunnySip-${{ inputs.release }}.aab"
 
       - uses: actions/upload-artifact@v4
