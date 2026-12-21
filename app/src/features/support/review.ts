@@ -14,7 +14,7 @@ const useReview = create<{ asks: number[] }>()(persist(() => ({ asks: [] as numb
 
 let askedThisSession = false
 
-export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=app.bunnysip'
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=io.mxgi.bunnysip'
 
 export async function askForReviewAfterSuccess(now = Date.now()) {
   const entries = useApp.getState().entries.filter((e) => !e.deletedAt)

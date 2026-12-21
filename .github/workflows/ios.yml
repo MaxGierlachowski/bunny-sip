@@ -9,7 +9,7 @@ name: iOS
 #   secret   ASC_ISSUER_ID
 #   secret   ASC_KEY_P8        content of AuthKey_<id>.p8
 #   variable RC_IOS_KEY        RevenueCat's public App Store SDK key (appl_...). Without it the build sells nothing.
-# The app record (bundle id app.bunnysip) has to exist in App Store Connect before the first upload.
+# The app record (bundle id io.mxgi.bunnysip) has to exist in App Store Connect before the first upload.
 
 on:
   push:
