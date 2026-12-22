@@ -29,7 +29,7 @@ BUNNY SIP PLUS (OPTIONAL)
 
 DEINE DATEN
 • Zuerst lokal: Alles liegt auf deinem iPhone und funktioniert ohne Internet
-• Kein Konto nötig, keine Werbung, keine Analyse, kein Tracking
+• Kein Konto nötig, keine Werbung, Nutzungsdaten nur mit deinem Ja
 • Optional: Konto für Sync und Freunde über den Bunny Sip Server. Der Server ist Open Source.
 
 Bunny Sip ist kostenlos. Plus, Münzpakete und Mystery Boxen sind optional, die Chancen stehen in der App. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.

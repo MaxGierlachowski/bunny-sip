@@ -5,6 +5,7 @@ import { ACHIEVEMENTS, achievementById, evaluateAchievements, newlyUnlocked, typ
 import { Button } from '@/components/ui'
 import { outfitName } from '@/features/burrow/outfits'
 import { askForReviewAfterSuccess } from '@/features/support/review'
+import { track } from '@/lib/analytics'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
@@ -20,6 +21,7 @@ export function useGoalCelebration(stats: TodayStats) {
   useEffect(() => {
     if (!reached || celebratedDay === stats.dayKey) return
     useApp.getState().markCelebrated(stats.dayKey)
+    track('goal_reached')
     haptic.success()
     AccessibilityInfo.announceForAccessibility(t('Tagesziel erreicht!', 'Daily goal reached!'))
     // After the confetti: the store's rating dialog, if shared/review.ts allows it. No cleanup: marking the day re-runs this effect.

@@ -18,6 +18,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { Toaster } from '@/components/ui/toaster'
 import { useHydrated } from '@/features/onboarding/use-hydrated'
 import { AppServices } from '@/features/services'
+import { useAnalytics } from '@/lib/analytics'
 import { useApp } from '@/store'
 import { useColorThemeVariables, useThemeColors, type ThemeColors } from '@/theme/colors'
 
@@ -40,12 +41,13 @@ const fonts = {
 
 export default function RootLayout() {
   const [loaded, error] = useFonts(fonts)
-  const hydrated = useHydrated()
+  const appHydrated = useHydrated(useApp)
+  const analyticsHydrated = useHydrated(useAnalytics)
   const onboarded = useApp((s) => s.onboarded)
   const colors = useThemeColors()
   useColorThemeVariables()
   const dark = useColorScheme() === 'dark'
-  const ready = (loaded || !!error) && hydrated
+  const ready = (loaded || !!error) && appHydrated && analyticsHydrated
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => undefined)

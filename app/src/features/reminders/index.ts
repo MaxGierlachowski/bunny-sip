@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { AppState } from 'react-native'
 import { create } from 'zustand'
 import { formatVolume, planReminders, reminderCopy, todayStats } from '@shared/index.ts'
+import { track } from '@/lib/analytics'
 import { lang, t } from '@/lib/lang'
 import * as notify from '@/lib/notifications'
 import { useApp, whenHydrated } from '@/store'
@@ -66,6 +67,7 @@ export async function handleReminderAction(action: string, notificationId: strin
   await whenHydrated()
   if (!useApp.getState().markReminderHandled(notificationId)) return false
   useApp.getState().logDrink({ drink: 'water', amountMl: LOG_ML })
+  track('drink_logged', { source: 'reminder' })
   const { entries, settings } = useApp.getState()
   const today = formatVolume(todayStats(entries, settings, new Date()).drankMl, settings.units, lang)
   await notify

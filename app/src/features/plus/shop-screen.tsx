@@ -8,6 +8,7 @@ import { PRODUCTS, closedBoxes, packCoins, paidBoxesAllowed, type ProductId } fr
 import { Coin } from '@/components/bunny/Coin'
 import { Button, Card, Text } from '@/components/ui'
 import { locale } from '@/features/today/format'
+import { track } from '@/lib/analytics'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import * as purchases from '@/lib/purchases'
@@ -15,6 +16,7 @@ import type { ProductOffer } from '@/lib/purchases'
 import { toast } from '@/lib/toast'
 import { useApp, useWallet } from '@/store'
 import { BoxArt, BoxOffer } from './box-offer'
+import { buyTracked } from './buy'
 import { CoinPack } from './coin-pack'
 import { storeName } from './legal'
 import { OddsTable } from './odds'
@@ -50,6 +52,8 @@ export function ShopScreen() {
   const waiting = closedBoxes(settings, store).length
   const restoring = useRestore()
 
+  useEffect(() => track('shop_viewed'), [])
+
   useEffect(() => {
     if (canBuy) purchases.products().then((list) => setOffers(new Map(list.map((o) => [o.id, o]))), () => undefined)
     if (official) refreshStore().catch(() => undefined)
@@ -67,7 +71,7 @@ export function ShopScreen() {
         toast.error(t('Dein Konto ist gerade nicht erreichbar. Versuch es gleich noch einmal.', 'Your account cannot be reached right now. Please try again in a moment.'))
         return
       }
-      if (!(await purchases.buy(offer))) return
+      if (!(await buyTracked(offer, 'shop'))) return
       haptic.success()
       toast(t('Danke! Dein Kauf wird gutgeschrieben …', 'Thank you! Your purchase is on its way …'), { id: 'shop-credit' })
       const after = await awaitCredit(before)

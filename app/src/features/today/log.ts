@@ -1,5 +1,6 @@
 import { AccessibilityInfo } from 'react-native'
 import { dayKey, todayStats, type DrinkEntry, type DrinkId } from '@shared/index.ts'
+import { track } from '@/lib/analytics'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { toast, undoToast } from '@/lib/toast'
@@ -22,6 +23,7 @@ function showUndo(message: string, onUndo: () => void) {
 export function logWithUndo(input: { drink: DrinkId; amountMl: number; loggedAt?: Date }): DrinkEntry {
   const { logDrink, settings } = useApp.getState()
   const entry = logDrink(input)
+  track('drink_logged', { source: 'app' })
   haptic.tap()
 
   const title = entryTitle(entry.amountMl, entry.drink, settings.units)

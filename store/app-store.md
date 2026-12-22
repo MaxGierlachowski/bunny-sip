@@ -75,7 +75,7 @@ BUNNY SIP PLUS (OPTIONAL)
 
 DEINE DATEN
 • Zuerst lokal: Alles liegt auf deinem iPhone und funktioniert ohne Internet
-• Kein Konto nötig, keine Werbung, keine Analyse, kein Tracking
+• Kein Konto nötig, keine Werbung, Nutzungsdaten nur mit deinem Ja
 • Optional: Konto für Sync und Freunde über den Bunny Sip Server. Der Server ist Open Source.
 
 Bunny Sip ist kostenlos. Plus, Münzpakete und Mystery Boxen sind optional, die Chancen stehen in der App. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.
@@ -150,7 +150,7 @@ BUNNY SIP PLUS (OPTIONAL)
 
 YOUR DATA
 • Local first: everything lives on your iPhone and works offline
-• No account needed, no ads, no analytics, no tracking
+• No account needed, no ads, usage data only if you say yes
 • Optional: an account for sync and friends through the Bunny Sip server. The server is open source.
 
 Bunny Sip is free. Plus, coin packs and mystery boxes are optional, the odds are shown in the app. Goal suggestions are meant for healthy adults and are not medical advice.
@@ -193,7 +193,15 @@ Tracking: no. Data linked to the user, used only for App Functionality, collecte
 - Purchases: Purchase History (through RevenueCat)
 - Identifiers: User ID (account id, RevenueCat app user id)
 
-Not collected: location, contacts, usage data, diagnostics, advertising data. No push token on iPhone yet.
+Also linked to the user (RevenueCat keeps the analytics id next to its user id), used only for Analytics, collected only
+after the user agrees in the app (own OpenPanel server, `docs/analytics.md`; no App Tracking Transparency prompt, nothing is shared or combined with
+other companies' data):
+
+- Usage Data: Product Interaction
+- Purchases: Purchase History
+- Identifiers: Device ID (random analytics id)
+
+Not collected: location, contacts, diagnostics, advertising data. No push token on iPhone yet.
 
 ## Age rating
 

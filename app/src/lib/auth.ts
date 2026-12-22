@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store'
 import { Platform } from 'react-native'
 import { create } from 'zustand'
 import { useApp } from '@/store'
+import { track } from './analytics'
 import { ApiError, normalizeUrl, request, type RequestOptions } from './api'
 
 /**
@@ -108,14 +109,16 @@ async function startSession(path: string, body: object, email: string) {
   save({ token, email: data?.user?.email ?? email, serverUrl })
 }
 
-export function signUp(email: string, password: string, name: string) {
+export async function signUp(email: string, password: string, name: string) {
   const address = email.trim().toLowerCase()
-  return startSession('/api/auth/sign-up/email', { email: address, password, name: name.trim() || address.split('@')[0] }, address)
+  await startSession('/api/auth/sign-up/email', { email: address, password, name: name.trim() || address.split('@')[0] }, address)
+  track('signed_up')
 }
 
-export function signIn(email: string, password: string) {
+export async function signIn(email: string, password: string) {
   const address = email.trim().toLowerCase()
-  return startSession('/api/auth/sign-in/email', { email: address, password }, address)
+  await startSession('/api/auth/sign-in/email', { email: address, password }, address)
+  track('signed_in')
 }
 
 /** Work that needs the session one last time before a sign out, e.g. dropping this device's push token. */

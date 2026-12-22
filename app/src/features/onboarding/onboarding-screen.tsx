@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button, EdgeFade } from '@/components/ui'
 import { Paywall } from '@/features/plus/paywall'
 import { requestReminders } from '@/features/reminders'
+import { track } from '@/lib/analytics'
 import { t } from '@/lib/lang'
 import * as purchases from '@/lib/purchases'
 import { toast } from '@/lib/toast'
@@ -19,6 +20,8 @@ import { ReminderStep } from './reminder-step'
 import { RhythmStep } from './rhythm-step'
 
 const STEPS = [HelloStep, GoalStep, RhythmStep, ReminderStep, PlanStep]
+/** Step names in the analytics funnel. */
+const STEP_NAMES = ['hello', 'goal', 'rhythm', 'reminders', 'plan']
 const REMINDERS = STEPS.indexOf(ReminderStep)
 
 /**
@@ -41,7 +44,8 @@ export function OnboardingScreen() {
   const next = () => go(Math.min(step + 1, STEPS.length - 1))
 
   const save = () => useApp.getState().updateSettings(draftSettings(draft))
-  const finish = () => {
+  const finish = (skipped = false) => {
+    track('onboarding_completed', { skipped })
     save()
     useApp.getState().completeOnboarding()
   }
@@ -59,11 +63,19 @@ export function OnboardingScreen() {
     setBusy(true)
     const granted = await requestReminders().catch(() => false)
     setBusy(false)
+    track('reminders_answered', { granted })
     if (!granted && Platform.OS !== 'web') {
       toast(t('Kein Problem, du kannst Erinnerungen später in den Einstellungen einschalten.', 'No problem, you can turn on reminders later in Settings.'))
     }
     next()
   }
+
+  const notNow = () => {
+    track('reminders_answered', { granted: false })
+    next()
+  }
+
+  useEffect(() => track('onboarding_step', { step: STEP_NAMES[step] }), [step])
 
   // Android back goes one step back instead of leaving the app.
   useEffect(() => {
@@ -78,7 +90,7 @@ export function OnboardingScreen() {
   const Step = STEPS[step]
   const last = step === STEPS.length - 1
 
-  if (paywall) return <Paywall placement="onboarding" onClose={finish} />
+  if (paywall) return <Paywall placement="onboarding" onClose={() => finish()} />
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} className="flex-1 bg-background">
@@ -89,7 +101,7 @@ export function OnboardingScreen() {
         <Dots step={step} count={STEPS.length} />
         <View className="flex-1 items-end">
           {step > 0 && !last && (
-            <Button variant="ghost" size="sm" onPress={finish} haptic="select">
+            <Button variant="ghost" size="sm" onPress={() => finish(true)} haptic="select">
               {t('Überspringen', 'Skip')}
             </Button>
           )}
@@ -112,7 +124,7 @@ export function OnboardingScreen() {
             <Button size="lg" icon={Bell} loading={busy} onPress={() => void remind()}>
               {t('Erinnere mich', 'Remind me')}
             </Button>
-            <Button variant="ghost" onPress={next} disabled={busy} haptic="select">
+            <Button variant="ghost" onPress={notNow} disabled={busy} haptic="select">
               {t('Nicht jetzt', 'Not now')}
             </Button>
           </>

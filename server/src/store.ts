@@ -9,6 +9,7 @@ import { challengeReward, monthOf } from '../../shared/challenges.ts'
 import { addDays, weekday } from '../../shared/day.ts'
 import { PLUS_ENTITLEMENT, PLUS_MONTHLY_COINS, PRODUCTS, closedBoxes, packCoins, rollBox, type ProductId } from '../../shared/shop.ts'
 import type { BoxResult, PlusStatus, Settings, StoreState } from '../../shared/types.ts'
+import { trackPurchase, type AnalyticsOptions } from './analytics.ts'
 import type { Env } from './app.ts'
 import { transaction, type Db } from './db.ts'
 import { Limiter, tooMany } from './security.ts'
@@ -22,6 +23,8 @@ export type StoreOptions = {
    */
   apiKey?: string
   fetch?: typeof fetch
+  /** OpenPanel, purchases are not tracked without it. */
+  analytics?: AnalyticsOptions
   /** Box rolls, Math.random when missing. */
   random?: () => number
 }
@@ -60,8 +63,16 @@ const eventSchema = z.object({
   environment: z.string().nullish(),
   expiration_at_ms: z.number().nullish(),
   grace_period_expiration_at_ms: z.number().nullish(),
+  // Only for analytics: an unexpected value must never refuse a purchase.
+  price: z.number().nullish().catch(null),
+  store: z.string().nullish().catch(null),
+  country_code: z.string().nullish().catch(null),
+  cancel_reason: z.string().nullish().catch(null),
+  expiration_reason: z.string().nullish().catch(null),
+  is_trial_conversion: z.boolean().nullish().catch(null),
+  subscriber_attributes: z.object({ analytics_id: z.object({ value: z.string().max(64) }).nullish() }).nullish().catch(null),
 })
-type StoreEvent = z.infer<typeof eventSchema>
+export type StoreEvent = z.infer<typeof eventSchema>
 const webhookSchema = z.object({ event: eventSchema })
 
 function parseEvent(raw: string): StoreEvent | null {
@@ -77,7 +88,7 @@ const boxSchema = z.object({ source: z.string().min(1).max(80), owned: z.array(z
 const iso = (ms: number | null | undefined) => (ms == null ? null : new Date(ms).toISOString())
 const productOf = (id: string | null | undefined) => (id && Object.hasOwn(PRODUCTS, id) ? PRODUCTS[id as ProductId] : undefined)
 /** Plan from a product id: "plus:yearly" (Play), "plus_yearly" (App Store). */
-const planOf = (product: string): PlusStatus['plan'] => (/year|annual/i.test(product) ? 'yearly' : /month/i.test(product) ? 'monthly' : null)
+export const planOf = (product: string): PlusStatus['plan'] => (/year|annual/i.test(product) ? 'yearly' : /month/i.test(product) ? 'monthly' : null)
 const isPlus = (e: StoreEvent) => !!e.entitlement_ids?.includes(PLUS_ENTITLEMENT) || !!e.product_id?.startsWith('plus')
 
 /** The first of `ids` that is one of our accounts; anonymous RevenueCat ids are not. */
@@ -256,6 +267,7 @@ export function storeRoutes(app: Hono<Env>, db: Db, options: StoreOptions, user:
       const from = e.type === 'TRANSFER' ? knownUser(db, e.transferred_from ?? []) : null
       for (const id of new Set([userId, from])) if (id) await refreshPlus(db, id, options)
     }
+    if (isNew && options.analytics) void trackPurchase(e, isPlus(e), options.analytics)
     return c.json({ ok: true })
   })
 

@@ -56,6 +56,11 @@ export async function appUserId(): Promise<string | null> {
   return configured ? Purchases.getAppUserID() : null
 }
 
+/** Lets the server connect renewals and cancellations to the analytics id. Only set with consent, null removes it. */
+export async function setAnalyticsId(id: string | null) {
+  if (configured) await Purchases.setAttributes({ analytics_id: id })
+}
+
 const DAYS = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 } as Record<string, number>
 
 /** Free trial length of a subscription: the Play free phase or the App Store intro price of 0. */

@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { useApp } from '@/store'
 
-/** True once the persisted store has been read from disk, so the onboarding gate never flashes. */
-export function useHydrated(): boolean {
-  return useSyncExternalStore(useApp.persist.onFinishHydration, useApp.persist.hasHydrated, () => true)
+type PersistedStore = { persist: { onFinishHydration: (listener: () => void) => () => void; hasHydrated: () => boolean } }
+
+/** True once a persisted store has been read from disk, so the onboarding gate and the analytics question never flash. */
+export function useHydrated(store: PersistedStore): boolean {
+  return useSyncExternalStore(store.persist.onFinishHydration, store.persist.hasHydrated, () => true)
 }

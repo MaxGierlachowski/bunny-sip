@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { startAnalytics, useScreenViews } from '@/features/analytics'
+import { ConsentSheet } from '@/features/analytics/consent-sheet'
 import { startFriends } from '@/features/friends/data'
 import { startPush } from '@/features/friends/push'
 import { startPurchases } from '@/features/plus/service'
@@ -10,7 +12,7 @@ import { startAutoSync } from '@/lib/sync'
 import { startWidgetUpdates } from '@/widgets/update'
 
 /**
- * Background services, mounted once in the root layout. Renders nothing.
+ * Background services, mounted once in the root layout. Renders only the analytics question, until it is answered.
  * - sync: on start, sign in, foreground, 3 s after local changes, retries with backoff while offline
  * - reminders: rescheduled on start, after every log or settings change, on foreground; handles the "Log 250 ml" action
  * - friends: loaded on start, sign in, foreground and friend pushes; a tapped friend push opens the Friends tab
@@ -18,11 +20,14 @@ import { startWidgetUpdates } from '@/widgets/update'
  * - support: a tapped reply opens the chat, the push token stays registered once the user wrote to us
  * - purchases: the store SDK reports Plus, follows sign in and out (RevenueCat app user id)
  * - widgets (Android): redrawn after logs, goal, cup or Plus changes and on foreground
+ * - analytics: app opens and screens, sent only with consent (lib/analytics.ts)
  * - app update: on start (Android release builds), cleans up the last APK and offers a newer release
  */
 export function AppServices() {
   // Subscribing loads the persisted haptics preference.
   usePrefs((s) => s.haptics)
+  useScreenViews()
+  useEffect(() => startAnalytics(), [])
   useEffect(() => startAutoSync(), [])
   useEffect(() => startReminders(), [])
   useEffect(() => startFriends(), [])
@@ -33,5 +38,5 @@ export function AppServices() {
   useEffect(() => {
     void offerUpdateOnStart()
   }, [])
-  return null
+  return <ConsentSheet />
 }

@@ -96,6 +96,11 @@ cosmetics, comfort and extra rewards on top.
 - **Feedback** sheet (Idee, Problem, Lob, optional e-mail): lands in the same conversation, prefixed with kind and app version.
 - **Store ratings**: only the stores' own dialogs (`expo-store-review`), no own rating UI or filter (Apple 5.6.1, Google In-App Review rules). Asked after the goal celebration or a finished weekly trail, from the 3rd active day and 5 drinks on, at most once a session, once in 30 days and three times a year (`shared/review.ts`). "Bunny Sip bewerten" in Settings opens the Play Store page.
 
+### 2.6 v0.3: Product analytics
+
+Own OpenPanel on Dokploy, opt-in in the app, funnels for onboarding, paywall, trial and shop. Events, dashboards and
+setup: `docs/analytics.md`.
+
 ### 2.3 Later (not in v1, the architecture leaves room)
 
 Apple Watch (SwiftUI via `@bacons/apple-targets`, needs a macOS runner), iOS home screen widgets (Android has them since v0.2),

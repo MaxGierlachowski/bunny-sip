@@ -1,9 +1,10 @@
 import { ChevronLeft, X } from 'lucide-react-native'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Linking, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button, Card, Text } from '@/components/ui'
 import { locale } from '@/features/today/format'
+import { track } from '@/lib/analytics'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import * as purchases from '@/lib/purchases'
@@ -12,6 +13,7 @@ import { toast } from '@/lib/toast'
 import { useApp } from '@/store'
 import { useThemeColors } from '@/theme/colors'
 import { BenefitRow, benefits } from './benefits'
+import { buyTracked } from './buy'
 import { Gradient } from './gradient'
 import { ItemArt } from './item-art'
 import { PLAY_URL, PRIVACY_URL, TERMS_URL, storeName } from './legal'
@@ -36,6 +38,12 @@ export function Paywall({ placement, step: initialStep = 1, onClose }: Props) {
   const insets = useSafeAreaInsets()
   const colors = useThemeColors()
   const [step, setStep] = useState(initialStep)
+  const dismiss = () => {
+    track('paywall_closed', { placement, step: step === 1 ? 'benefits' : 'plans' })
+    onClose()
+  }
+
+  useEffect(() => track(step === 1 ? 'paywall_viewed' : 'paywall_plans_viewed', { placement }), [step, placement])
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
@@ -47,9 +55,9 @@ export function Paywall({ placement, step: initialStep = 1, onClose }: Props) {
           <Text className="pl-2 font-sans-bold text-[14px] text-muted-foreground">{t('1 von 2', '1 of 2')}</Text>
         )}
         {step === 2 && <Text className="font-sans-bold text-[14px] text-muted-foreground">{t('2 von 2', '2 of 2')}</Text>}
-        <Button variant="ghost" size="icon" icon={X} accessibilityLabel={t('Schließen', 'Close')} haptic="select" className="bg-card" onPress={onClose} />
+        <Button variant="ghost" size="icon" icon={X} accessibilityLabel={t('Schließen', 'Close')} haptic="select" className="bg-card" onPress={dismiss} />
       </View>
-      {step === 1 ? <Benefits onNext={() => setStep(2)} onClose={onClose} /> : <Plans placement={placement} onClose={onClose} />}
+      {step === 1 ? <Benefits onNext={() => setStep(2)} onClose={dismiss} /> : <Plans placement={placement} onClose={onClose} />}
     </View>
   )
 }
@@ -103,11 +111,16 @@ function Plans({ placement, onClose }: { placement: PlusPlacement; onClose: () =
   const remindOn = reminderDay(trial)
   const after = selected && (selected.plan === 'yearly' ? t(`${selected.price} im Jahr`, `${selected.price} a year`) : t(`${selected.price} im Monat`, `${selected.price} a month`))
 
+  const choose = (next: PlanOffer['plan']) => {
+    track('paywall_plan_selected', { placement, plan: next })
+    setPlan(next)
+  }
+
   const buy = async () => {
     if (!selected) return
     setBusy(true)
     try {
-      if (await purchases.buy(selected)) {
+      if (await buyTracked(selected, placement)) {
         haptic.success()
         toast(t('Willkommen bei Plus!', 'Welcome to Plus!'), { id: `plus-${placement}` })
         void awaitPlus()
@@ -155,7 +168,7 @@ function Plans({ placement, onClose }: { placement: PlusPlacement; onClose: () =
             {offers === null && <Text className="text-center text-muted-foreground">{t('Preise werden geladen …', 'Loading prices …')}</Text>}
             {offers?.length === 0 && <Text className="text-center text-muted-foreground">{t('Der Store ist gerade nicht erreichbar.', 'The store cannot be reached right now.')}</Text>}
             {offers?.map((o) => (
-              <PlanOption key={o.plan} offer={o} selected={o.plan === selected?.plan} badge={o.plan === 'yearly' ? saveBadge(offers) : undefined} onPress={() => setPlan(o.plan)} />
+              <PlanOption key={o.plan} offer={o} selected={o.plan === selected?.plan} badge={o.plan === 'yearly' ? saveBadge(offers) : undefined} onPress={() => choose(o.plan)} />
             ))}
           </View>
         ) : (
