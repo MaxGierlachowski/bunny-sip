@@ -23,7 +23,11 @@ const app = await createApp(db, {
     hmacToken: env.CHATWOOT_HMAC_TOKEN,
     webhookSecret: env.CHATWOOT_WEBHOOK_SECRET,
   },
-  store: { webhookSecret: env.REVENUECAT_WEBHOOK_SECRET || undefined, apiKey: env.REVENUECAT_API_KEY || undefined },
+  store: {
+    webhookSecret: env.REVENUECAT_WEBHOOK_SECRET || undefined,
+    apiKey: env.REVENUECAT_API_KEY || undefined,
+    analytics: { url: env.ANALYTICS_URL, secret: env.ANALYTICS_SECRET },
+  },
 })
 
 purgeExpired(db)

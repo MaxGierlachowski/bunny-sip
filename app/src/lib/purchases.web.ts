@@ -49,6 +49,8 @@ export async function appUserId(): Promise<string | null> {
   return userId
 }
 
+export async function setAnalyticsId() {}
+
 export async function plans(): Promise<PlanOffer[]> {
   return [
     { kind: 'plan', plan: 'yearly', price: '29,99 €', value: 29.99, perMonth: '2,50 €', trialDays: 7, ref: null },

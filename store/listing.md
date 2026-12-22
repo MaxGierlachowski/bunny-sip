@@ -62,7 +62,7 @@ BUNNY SIP PLUS (OPTIONAL)
 
 DEINE DATEN
 • Zuerst lokal: Alles liegt auf deinem Handy und funktioniert ohne Internet
-• Kein Konto nötig, keine Werbung, keine Analyse, kein Tracking
+• Kein Konto nötig, keine Werbung, Nutzungsdaten nur mit deinem Ja
 • Optional: Konto für Sync und Freunde über den Bunny Sip Server. Der Server ist Open Source.
 
 Bunny Sip ist kostenlos. Plus, Münzpakete und Mystery Boxen sind optional, die Chancen stehen in der App. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.
@@ -85,7 +85,7 @@ Bunny Sip: Water Tracker
 Short description (max 80):
 
 ```text
-Drink enough water with a cute bunny: one tap per glass, no ads, no tracking.
+Drink enough water with a cute bunny: one tap per glass and no ads.
 ```
 
 Full description (max 4000):
@@ -120,7 +120,7 @@ BUNNY SIP PLUS (OPTIONAL)
 
 YOUR DATA
 • Local first: everything lives on your phone and works offline
-• No account needed, no ads, no analytics, no tracking
+• No account needed, no ads, usage data only if you say yes
 • Optional: an account for sync and friends through the Bunny Sip server. The server is open source.
 
 Bunny Sip is free. Plus, coin packs and mystery boxes are optional, the odds are shown in the app. Goal suggestions are meant for healthy adults and are not medical advice.
@@ -152,6 +152,10 @@ New: Bunny Sip Plus with legendary outfits, drink buddies, emotes, a bonus trail
   - Financial info → Purchase history: collected (Plus, coins, boxes; through RevenueCat as a service provider, which
     counts as not shared), required for buyers only, app functionality. Payment details stay with Google Play.
   - Device or other IDs → RevenueCat app user id: collected, not shared, app functionality (purchases).
+  - App activity → App interactions: collected only after the user agrees in the app, not shared, optional, analytics
+    (own OpenPanel server, `docs/analytics.md`).
+  - Device or other IDs → random analytics id: collected only after the user agrees, not shared, optional, analytics.
+  - Financial info → Purchase history: additionally "analytics".
   - Encrypted in transit: yes. Users can request deletion: yes (in app and the deletion URL above).
   - Account creation: "username/email and password"; deletion URL above.
 - **Health apps declaration:** "Nutrition and weight management" / hydration tracking, no medical features.

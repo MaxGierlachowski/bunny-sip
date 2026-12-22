@@ -8,6 +8,7 @@ import { Coin } from '@/components/bunny/Coin'
 import { PlusBadge } from '@/features/plus/plus-badge'
 import { Button, Icon, Input, ScreenScroll, Sheet, Text } from '@/components/ui'
 import { ChristmasCollection, FairyLights, ScreenSnow, Snowfall, useChristmas, ownedChristmasOnly } from '@/features/christmas'
+import { track } from '@/lib/analytics'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
@@ -187,6 +188,7 @@ function BuySheet({ id, opts, balance, outfit, fur, onClose, onBought }: { id: s
   const missing = item.price - balance
   const buy = () => {
     if (!useApp.getState().buy(id, opts)) return
+    track('item_bought', { item: id })
     haptic.success()
     toast(t(`${name} gehört jetzt dir!`, `${name} is yours now!`))
     onBought()

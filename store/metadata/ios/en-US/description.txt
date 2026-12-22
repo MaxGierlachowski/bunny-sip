@@ -29,7 +29,7 @@ BUNNY SIP PLUS (OPTIONAL)
 
 YOUR DATA
 • Local first: everything lives on your iPhone and works offline
-• No account needed, no ads, no analytics, no tracking
+• No account needed, no ads, usage data only if you say yes
 • Optional: an account for sync and friends through the Bunny Sip server. The server is open source.
 
 Bunny Sip is free. Plus, coin packs and mystery boxes are optional, the odds are shown in the app. Goal suggestions are meant for healthy adults and are not medical advice.

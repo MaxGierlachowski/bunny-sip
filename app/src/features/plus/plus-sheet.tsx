@@ -1,8 +1,9 @@
 import { GlassWater, Map as MapIcon, Trophy, type LucideIcon } from 'lucide-react-native'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { PLUS_MONTHLY_COINS, rarityOf, shopItem } from '@shared/index.ts'
 import { Icon, Sheet, Text } from '@/components/ui'
+import { track } from '@/lib/analytics'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import * as purchases from '@/lib/purchases'
@@ -10,6 +11,7 @@ import { toast } from '@/lib/toast'
 import { useApp } from '@/store'
 import { useThemeColors } from '@/theme/colors'
 import { BenefitRow, TileArt } from './benefits'
+import { buyTracked } from './buy'
 import { Gradient, mix } from './gradient'
 import { ItemArt } from './item-art'
 import { outfitName } from '@/features/burrow/outfits'
@@ -62,12 +64,14 @@ export function PlusSheet({ placement, item, onClose, onAllPlans }: { placement:
   const legendary = !!item && rarityOf(item) === 'legendary'
   const colors = useThemeColors()
 
+  useEffect(() => track('plus_sheet_viewed', { placement, item }), [placement, item])
+
   /** `close` slides the sheet away, then onOpenChange(false) leaves the route. */
   const buy = async (close: () => void) => {
     if (!yearly) return onAllPlans()
     setBusy(true)
     try {
-      if (await purchases.buy(yearly)) {
+      if (await buyTracked(yearly, placement)) {
         haptic.success()
         toast(t('Willkommen bei Plus!', 'Welcome to Plus!'), { id: `plus-${placement}` })
         void awaitPlus()

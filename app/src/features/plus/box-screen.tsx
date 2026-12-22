@@ -11,6 +11,7 @@ import { itemArt } from '@/components/bunny/art'
 import { Button, Icon, Text } from '@/components/ui'
 import { locale } from '@/features/today/format'
 import { ApiError } from '@/lib/api'
+import { track } from '@/lib/analytics'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
@@ -82,6 +83,7 @@ export function BoxScreen() {
       const next = await openBox(box)
       setOpened((n) => n + 1)
       setResult(next)
+      track('box_opened', { rarity: next.rarity, source: box.split(':')[0] })
       haptic.success()
     } catch (error) {
       const code = error instanceof ApiError ? error.code : undefined

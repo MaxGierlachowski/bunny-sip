@@ -1,5 +1,6 @@
 import type { WidgetTaskHandlerProps } from 'react-native-android-widget'
 import { isPlusActive, usePlusStore } from '@/features/plus/state'
+import { track } from '@/lib/analytics'
 import { syncNow } from '@/lib/sync'
 import { useApp, whenHydrated } from '@/store'
 import { drawWidget, refreshWidgets } from './update'
@@ -27,6 +28,7 @@ export async function widgetTaskHandler({ widgetInfo, widgetAction, clickAction,
   const cup = useApp.getState().settings.cups.find((c) => c.id === clickActionData?.cupId)
   if (widgetAction === 'WIDGET_CLICK' && clickAction === ADD_CUP && cup && isPlusActive()) {
     useApp.getState().logDrink({ drink: cup.drink, amountMl: cup.amountMl })
+    track('drink_logged', { source: 'widget' })
     await refreshWidgets()
     await syncNow().catch(() => false)
     return

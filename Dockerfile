@@ -14,4 +14,5 @@ EXPOSE 8787
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD wget -qO- http://localhost:8787/api/health || exit 1
 USER node
 # Requires BETTER_AUTH_SECRET (refuses to start without it) and PUBLIC_URL.
-CMD ["node", "src/index.ts"]
+# analytics.env (ANALYTICS_URL, ANALYTICS_SECRET) is an optional Dokploy file mount, see docs/analytics.md.
+CMD ["node", "--env-file-if-exists=/app/analytics.env", "src/index.ts"]

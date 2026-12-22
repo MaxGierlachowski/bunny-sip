@@ -1,6 +1,6 @@
 import Constants from 'expo-constants'
 import { router, useIsFocused } from 'expo-router'
-import { Download, FileSpreadsheet, Info, LayoutGrid, Lightbulb, MessageCircle, Scale, ScrollText, Star, UserRound, Users, Vibrate, Watch } from 'lucide-react-native'
+import { ChartNoAxesColumn, Download, FileSpreadsheet, Info, LayoutGrid, Lightbulb, MessageCircle, Scale, ScrollText, Star, UserRound, Users, Vibrate, Watch } from 'lucide-react-native'
 import { useEffect, useState } from 'react'
 import { Platform, View } from 'react-native'
 import { MAX_GOAL_ML, MIN_GOAL_ML, fromDisplay, recommendGoal, toDisplay, volumeStep, type Activity } from '@shared/index.ts'
@@ -10,6 +10,7 @@ import { enableFriendPush } from '@/features/friends/push'
 import { checkSupport, useSupport } from '@/features/support/data'
 import { canOpenStorePage, openStorePage } from '@/features/support/review'
 import { SyncRow } from '@/features/sync/SyncRow'
+import { analyticsAvailable, useAnalytics } from '@/lib/analytics'
 import { canSelfUpdate, currentRelease } from '@/lib/appUpdate'
 import { locale } from '@/features/today/format'
 import { useSession } from '@/lib/auth'
@@ -213,6 +214,8 @@ function HelpSection() {
 function AppSection() {
   const haptics = usePrefs((s) => s.haptics)
   const setHaptics = usePrefs((s) => s.setHaptics)
+  const consent = useAnalytics((s) => s.consent)
+  const setConsent = useAnalytics((s) => s.setConsent)
   const exportData = async () => {
     try {
       if (!(await exportCsv())) toast(t('Teilen ist auf diesem Gerät nicht möglich.', 'Sharing is not available on this device.'))
@@ -230,6 +233,15 @@ function AppSection() {
         subtitle={t('Sanftes Vibrieren beim Eintragen', 'Gentle vibration when you log')}
         toggle={{ value: haptics, onValueChange: setHaptics }}
       />
+      {analyticsAvailable && (
+        <ListRow
+          icon={ChartNoAxesColumn}
+          iconColor="primary"
+          title={t('Nutzungsdaten teilen', 'Share usage data')}
+          subtitle={t('Hilft uns, Bunny Sip besser zu machen', 'Helps us make Bunny Sip better')}
+          toggle={{ value: consent === true, onValueChange: setConsent }}
+        />
+      )}
       {Platform.OS === 'android' && (
         <ListRow
           icon={LayoutGrid}
