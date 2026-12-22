@@ -1,7 +1,8 @@
 # Product analytics (OpenPanel)
 
-Dashboard: https://bunny-sip-analytics.hosting.home.mxgi.io (login: `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the Dokploy
-environment of "Bunny Sip Analytics"). OpenPanel 2.3 is the newest version with public Docker images.
+Dashboard: https://analytics.hosting.home.mxgi.io, project "Bunny Sip". The instance is shared by all our apps and has its
+own Dokploy project "Analytics"; its compose file lives there, not in this repository. The first login is `ADMIN_EMAIL`
+and `ADMIN_PASSWORD` in the environment of that service.
 
 ## How it works
 
@@ -44,17 +45,17 @@ Every app event also has `release`, `country` (device setting), system and devic
 
 ## Dashboards
 
-`analytics/dashboards.ts` creates "Überblick", "Funnels", "Umsatz und Abos" and "Nutzung" once. Change them in
-OpenPanel afterwards; a new dashboard file only applies to an empty project.
+"Überblick", "Funnels", "Umsatz und Abos" and "Nutzung", edited in OpenPanel.
 
-## Setup on Dokploy
+## Connections
 
-1. Compose service from this repository, path `analytics/docker-compose.yml`, watch path `analytics/**`.
-2. Environment: `DASHBOARD_URL` (no trailing slash), `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `CLICKHOUSE_PASSWORD`,
-   `COOKIE_SECRET`, `ENCRYPTION_KEY` (64 hex characters), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SERVER_CLIENT_SECRET`. Only letters
-   and digits in the passwords, they end up in URLs.
-3. Domains, same host: `/` to `op-dashboard` port 3000, `/api` to `op-api` port 3000 with "strip path".
-4. Bunny Sip API: add `ANALYTICS_URL=https://<host>/api` and `ANALYTICS_SECRET=<SERVER_CLIENT_SECRET>` to its environment,
-   then deploy.
+- App: `EXPO_PUBLIC_ANALYTICS_URL` in the release workflows and the public client id in `app/src/lib/analytics.ts`.
+- Bunny Sip API: `ANALYTICS_URL=https://analytics.hosting.home.mxgi.io/api` and `ANALYTICS_SECRET`, the value of
+  `SERVER_CLIENT_SECRET` in the environment of the OpenPanel service.
+- iOS build 29 and Android 005 still send to `https://bunny-sip-analytics.hosting.home.mxgi.io/api`. Keep that domain in
+  Dokploy while they are in use.
 
-`setup.ts` creates the login, project and clients before the API is reachable, so nobody else can register first.
+## Another app
+
+Create a project in OpenPanel (same organization) and give it two clients: a public one for the app and one with a secret
+for its server. Both use the same API address; events, dashboards and funnels stay separate per project.

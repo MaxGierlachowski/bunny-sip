@@ -13,7 +13,7 @@ import { storage } from '@/store/storage'
  * (development, tests, self-hosted builds). Never track drink amounts, body data, names or addresses.
  */
 const API = process.env.EXPO_PUBLIC_ANALYTICS_URL
-/** Public, may only send events (analytics/setup.ts). */
+/** Public, the "App" client in OpenPanel, may only send events. */
 const CLIENT_ID = '7b0a52c6-3f0e-4c55-9d1c-5a2f1f7f6a01'
 const MAX_QUEUE = 300
 

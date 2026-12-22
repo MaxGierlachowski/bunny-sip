@@ -6,7 +6,7 @@ import { planOf, type StoreEvent } from './store.ts'
 
 export type AnalyticsOptions = { url?: string; secret?: string; fetch?: typeof fetch }
 
-/** Must match analytics/setup.ts. */
+/** The "Server" client of the Bunny Sip project in OpenPanel. */
 const CLIENT_ID = '7b0a52c6-3f0e-4c55-9d1c-5a2f1f7f6a02'
 
 function eventName(e: StoreEvent, isPlus: boolean) {
