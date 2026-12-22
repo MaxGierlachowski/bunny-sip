@@ -23,12 +23,14 @@ Ein Tag wie `001` baut die APK und veröffentlicht sie als GitHub Release. Insta
 
 ## Deployment (Dokploy)
 
-Läuft in Dokploy im Projekt **Bunny Sip** als Application **api**:
+Läuft in Dokploy im Projekt **Bunny Sip** als Application **API**:
 
 * Quelle: GitHub (`MaxGierlachowski/bunny-sip`), Build per `Dockerfile`, Auto Deploy bei jedem Push.
   Neu gebaut wird nur bei Änderungen in `server/`, `shared/` oder am `Dockerfile` (Watch Paths).
 * Daten: Volume `bunny-sip-data` auf `/data` (SQLite).
-* Umgebung: `BETTER_AUTH_SECRET`, `PUBLIC_URL`, `TRUST_PROXY=true`.
+* Umgebung: `BETTER_AUTH_SECRET`, `PUBLIC_URL`, `TRUST_PROXY=true`, `CHATWOOT_*` für das gemeinsame Chatwoot
+  (https://support.hosting.home.mxgi.io) und `ANALYTICS_URL`/`ANALYTICS_SECRET` für das gemeinsame OpenPanel
+  (https://analytics.hosting.home.mxgi.io/api), siehe `server/README.md`.
 * Domain mit Let's Encrypt auf Port 8787, Health Check unter `/api/health`.
 
 Nach dem Merge nach `main` in Dokploy unter Provider den Branch auf `main` umstellen.

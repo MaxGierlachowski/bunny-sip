@@ -1,7 +1,13 @@
 # Product analytics (OpenPanel)
 
-Dashboard: https://bunny-sip-analytics.hosting.home.mxgi.io (login: `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the Dokploy
-environment of "Bunny Sip Analytics"). OpenPanel 2.3 is the newest version with public Docker images.
+Bunny Sip sends to the shared OpenPanel that all apps use: dashboard https://analytics.hosting.home.mxgi.io, API
+https://analytics.hosting.home.mxgi.io/api. OpenPanel itself runs directly in Dokploy and is not part of this repository.
+Bunny Sip has its own project "Bunny Sip" there with two write clients:
+
+| Client | Id | Used by |
+| --- | --- | --- |
+| App | `7b0a52c6-3f0e-4c55-9d1c-5a2f1f7f6a01` | `app/src/lib/analytics.ts`, public, may only send events (no secret, CORS off) |
+| Server | `7b0a52c6-3f0e-4c55-9d1c-5a2f1f7f6a02` | `server/src/analytics.ts`, with secret, sends purchases and revenue |
 
 ## How it works
 
@@ -14,7 +20,9 @@ environment of "Bunny Sip Analytics"). OpenPanel 2.3 is the newest version with 
   Without consent they carry no id.
 - **Never send** drink types or amounts, body data, names, e-mail addresses, account ids or free text. A new kind of data
   needs an update of `site/privacy.html` and the store privacy answers (`store/app-store.md`, `store/listing.md`).
-- Only builds with `EXPO_PUBLIC_ANALYTICS_URL` track (the release workflows set it). Development, tests and web do not.
+- Only builds with `EXPO_PUBLIC_ANALYTICS_URL` track. The release workflows (`android.yml`, `play.yml`, `ios.yml`) take the
+  repository variable `ANALYTICS_URL`, default `https://analytics.hosting.home.mxgi.io/api`. Development, tests and web do
+  not track.
 
 ## Events
 
@@ -42,19 +50,20 @@ environment of "Bunny Sip Analytics"). OpenPanel 2.3 is the newest version with 
 
 Every app event also has `release`, `country` (device setting), system and device model.
 
+## Server
+
+The Dokploy application "API" in the project "Bunny Sip" has `ANALYTICS_URL=https://analytics.hosting.home.mxgi.io/api`
+and `ANALYTICS_SECRET` (the secret of the "Server" client). Without them the server sends nothing.
+
 ## Dashboards
 
-`analytics/dashboards.ts` creates "Überblick", "Funnels", "Umsatz und Abos" and "Nutzung" once. Change them in
-OpenPanel afterwards; a new dashboard file only applies to an empty project.
+`analytics/dashboards.ts` describes "Überblick", "Funnels", "Umsatz und Abos" and "Nutzung" and creates them once in an
+empty project. Run it inside the API container of the shared OpenPanel (the project id is in the dashboard URL, default
+`bunny-sip`):
 
-## Setup on Dokploy
+```sh
+docker cp analytics/dashboards.ts <openpanel-api-container>:/app/packages/db/bunny-sip-dashboards.ts
+docker exec -w /app/packages/db -e PROJECT_ID=<project id> <openpanel-api-container> ./node_modules/.bin/jiti bunny-sip-dashboards.ts
+```
 
-1. Compose service from this repository, path `analytics/docker-compose.yml`, watch path `analytics/**`.
-2. Environment: `DASHBOARD_URL` (no trailing slash), `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `CLICKHOUSE_PASSWORD`,
-   `COOKIE_SECRET`, `ENCRYPTION_KEY` (64 hex characters), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SERVER_CLIENT_SECRET`. Only letters
-   and digits in the passwords, they end up in URLs.
-3. Domains, same host: `/` to `op-dashboard` port 3000, `/api` to `op-api` port 3000 with "strip path".
-4. Bunny Sip API: add `ANALYTICS_URL=https://<host>/api` and `ANALYTICS_SECRET=<SERVER_CLIENT_SECRET>` to its environment,
-   then deploy.
-
-`setup.ts` creates the login, project and clients before the API is reachable, so nobody else can register first.
+Change the dashboards in OpenPanel afterwards; the script does nothing for a project that has dashboards.

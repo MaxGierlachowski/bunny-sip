@@ -1,4 +1,9 @@
-/** The dashboards setup.ts creates once. Changes made in OpenPanel afterwards stay. Events: docs/analytics.md. */
+/**
+ * Bunny Sip's dashboards in the shared OpenPanel. Events: docs/analytics.md. Run once inside the API container of the
+ * shared OpenPanel, see docs/analytics.md. Does nothing when the project has dashboards, so changes made in OpenPanel stay.
+ */
+import { db } from './src/prisma-client'
+
 type Filter = { name: string; operator: 'is' | 'isNot'; value: string[] }
 type Series = { type: 'event'; name: string; displayName: string; segment: string; property?: string; filters: Filter[] }
 type Report = {
@@ -54,7 +59,7 @@ const chart = (name: string, chartType: Report['chartType'], series: Series[], m
 const step = (name: string, label: string) => event('onboarding_step', label, { step: name })
 const revenue = event('revenue', 'Umsatz (US Cent)', {}, 'property_sum', 'revenue')
 
-export const DASHBOARDS: Record<string, Report[]> = {
+const DASHBOARDS: Record<string, Report[]> = {
   Überblick: [
     metric('Neue Nutzer', users('app_installed', 'Neue Nutzer')),
     metric('Aktive Nutzer', users('app_opened', 'Aktive Nutzer')),
@@ -140,3 +145,25 @@ export const DASHBOARDS: Record<string, Report[]> = {
     chart('Konten', 'linear', [event('signed_up', 'Registriert'), event('signed_in', 'Angemeldet')]),
   ],
 }
+
+const PROJECT = process.env.PROJECT_ID || 'bunny-sip'
+const { organizationId } = await db.project.findUniqueOrThrow({ where: { id: PROJECT } })
+
+if (await db.dashboard.count({ where: { projectId: PROJECT } })) {
+  console.log(`${PROJECT} has dashboards already`)
+  process.exit(0)
+}
+for (const [name, reports] of Object.entries(DASHBOARDS)) {
+  const dashboard = await db.dashboard.create({ data: { name, organizationId, projectId: PROJECT } })
+  let [x, y, rowHeight] = [0, 0, 0]
+  for (const { w, h, series, breakdowns = [], interval = 'day', range = '30d', ...report } of reports) {
+    if (x + w > 12) [x, y, rowHeight] = [0, y + rowHeight, 0]
+    const events = series.map((s, i) => ({ ...s, id: String.fromCharCode(65 + i) }))
+    const layout = { create: { x, y, w, h, minW: 3, minH: 2 } }
+    await db.report.create({ data: { ...report, events, breakdowns, interval, range, projectId: PROJECT, dashboardId: dashboard.id, layout } })
+    x += w
+    rowHeight = Math.max(rowHeight, h)
+  }
+}
+console.log(`Dashboards created for ${PROJECT}`)
+process.exit(0)

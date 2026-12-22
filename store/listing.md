@@ -153,7 +153,7 @@ New: Bunny Sip Plus with legendary outfits, drink buddies, emotes, a bonus trail
     counts as not shared), required for buyers only, app functionality. Payment details stay with Google Play.
   - Device or other IDs → RevenueCat app user id: collected, not shared, app functionality (purchases).
   - App activity → App interactions: collected only after the user agrees in the app, not shared, optional, analytics
-    (own OpenPanel server, `docs/analytics.md`).
+    (own OpenPanel server at analytics.hosting.home.mxgi.io, `docs/analytics.md`).
   - Device or other IDs → random analytics id: collected only after the user agrees, not shared, optional, analytics.
   - Financial info → Purchase history: additionally "analytics".
   - Encrypted in transit: yes. Users can request deletion: yes (in app and the deletion URL above).

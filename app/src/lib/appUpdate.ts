@@ -3,7 +3,7 @@ import * as IntentLauncher from 'expo-intent-launcher'
 import { Platform } from 'react-native'
 
 /**
- * Self updates from GitHub releases, the same way BurrowCinema does it:
+ * Self updates from GitHub releases, the same way Burrow Cinema does it:
  * compare the release number baked into this build with the newest release,
  * download its APK and hand it to the Android installer.
  */
@@ -28,10 +28,11 @@ export async function findUpdate(): Promise<AppRelease | null> {
   const tag = res.url.split('/tag/')[1]
   // Releases are numbered (001, 002, ...); anything else never ends up in a download URL.
   if (!tag || !/^\d+$/.test(tag) || !isNewer(tag)) return null
+  // The release asset keeps its old name: builds already installed look for exactly this file.
   return { tag, apkUrl: `${RELEASES}/download/${tag}/BunnySip-${tag}.apk` }
 }
 
-const apkFile = () => new File(Paths.cache, 'BunnySip-update.apk')
+const apkFile = () => new File(Paths.cache, 'bunny-sip-update.apk')
 
 /** Removes the APK of the last update, it is installed by now. */
 export function cleanupUpdate() {

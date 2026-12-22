@@ -57,7 +57,7 @@ cosmetics, comfort and extra rewards on top.
    - Reminders: on/off, active window, interval (60, 90, 120, 180 min), smart behaviour (skip right after a log, stop after the goal).
    - Account and sync: sign up / sign in / sign out, last synced time, "Sync now".
    - Connect watch: enter the code shown on the watch.
-   - App update card (self updates from GitHub releases, BurrowCinema style), export CSV, about and licences.
+   - App update card (self updates from GitHub releases, Burrow Cinema style), export CSV, about and licences.
    - Appearance follows the system (HIG: no in-app dark mode toggle).
 6. **Reminders** (local notifications, expo-notifications)
    - Scheduled inside the active window at the chosen interval, rescheduled after every log so none fires right after drinking,
@@ -92,13 +92,13 @@ cosmetics, comfort and extra rewards on top.
 
 ### 2.5 v0.3: Support chat, feedback and store ratings
 
-- **Support chat** (Settings, Hilfe und Feedback, "Schreib uns"): own chat screen in the Bunny Sip design. The server proxies a self-hosted Chatwoot (Dokploy, `bunny-sip-support.hosting.home.mxgi.io`, API inbox with identity validation). The app only knows a random device id; agents answer in Chatwoot, the account webhook turns replies into a push on the "support" channel and a tap opens the chat. The chat reloads every 6 s while open.
+- **Support chat** (Settings, Hilfe und Feedback, "Schreib uns"): own chat screen in the Bunny Sip design. The server proxies the shared self-hosted Chatwoot (https://support.hosting.home.mxgi.io, Bunny Sip API inbox with identity validation). The app only knows a random device id; agents answer in Chatwoot, the account webhook turns replies into a push on the "support" channel and a tap opens the chat. The chat reloads every 6 s while open.
 - **Feedback** sheet (Idee, Problem, Lob, optional e-mail): lands in the same conversation, prefixed with kind and app version.
 - **Store ratings**: only the stores' own dialogs (`expo-store-review`), no own rating UI or filter (Apple 5.6.1, Google In-App Review rules). Asked after the goal celebration or a finished weekly trail, from the 3rd active day and 5 drinks on, at most once a session, once in 30 days and three times a year (`shared/review.ts`). "Bunny Sip bewerten" in Settings opens the Play Store page.
 
 ### 2.6 v0.3: Product analytics
 
-Own OpenPanel on Dokploy, opt-in in the app, funnels for onboarding, paywall, trial and shop. Events, dashboards and
+Shared OpenPanel for all apps (https://analytics.hosting.home.mxgi.io, project "Bunny Sip"), opt-in in the app, funnels for onboarding, paywall, trial and shop. Events, dashboards and
 setup: `docs/analytics.md`.
 
 ### 2.3 Later (not in v1, the architecture leaves room)
@@ -153,7 +153,7 @@ Rules from `02-ui-guidelines.md` apply. Highlights:
   **Reduce Motion**: no loops, no confetti, fades only.
 - **Haptics** (`expo-haptics`): light impact on log, selection on stepper ticks, success notification on goal reached, never on scroll.
 - **Components**: uniwind (Tailwind for React Native) with react-native-reusables components in `app/src/components/ui`
-  (button, card, text, input, switch, dialog, tabs, progress, separator, toggle group), the same approach as BurrowCinema.
+  (button, card, text, input, switch, dialog, tabs, progress, separator, toggle group), the same approach as Burrow Cinema.
   Bottom sheet via `@gorhom/bottom-sheet` or the reusables sheet. Icons: `lucide-react-native`. Toasts: `sonner-native`.
 - **Mascot and world**: original painted art made with OpenAI's image API (`tools/art`, see its scripts): one master
   bunny, mood faces as masked edits pasted back onto the master so every layer lines up, fur colours recoloured in code,

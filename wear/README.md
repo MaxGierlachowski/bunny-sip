@@ -29,14 +29,14 @@ into `local.properties` or set `ANDROID_HOME`.
 The APK lands in `app/build/outputs/apk/release/app-release.apk`. Release builds use R8 and are signed with the debug key,
 or with the phone's upload key when `BUNNY_STORE_FILE` and `BUNNY_KEY_PASSWORD` are set (key alias `upload`).
 `BUNNY_RELEASE=002` sets `versionName` 002 and `versionCode` 1000002 (watch codes never collide with the phone's).
-CI: `.github/workflows/wear.yml` builds on changes to `wear/` and attaches `BunnySip-Wear-<tag>.apk` to tagged releases.
+CI: `.github/workflows/wear.yml` builds on changes to `wear/` and attaches `bunny-sip-wear-<tag>.apk` to tagged releases.
 
 ## Install on a watch
 
 1. On the watch: Settings, System, About, tap the build number 7 times. Then Developer options: ADB debugging and
    Debug over Wi-Fi on (note the address shown).
 2. `adb connect <watch-ip>:<port>` (newer watches: Wireless debugging, `adb pair <ip>:<pair-port>` with the shown code first).
-3. `adb install -r BunnySip-Wear-<version>.apk`
+3. `adb install -r bunny-sip-wear-<version>.apk`
 4. Add the tile (swipe to the tiles, long press, +) and the complication (long press the watch face, Edit).
 
 ## Connect an account (device code)
