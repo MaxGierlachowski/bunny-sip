@@ -75,9 +75,10 @@ jobs:
         env:
           EXPO_PUBLIC_RELEASE: ${{ env.RELEASE }}
           EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}
-          EXPO_PUBLIC_ANALYTICS_URL: ${{ vars.ANALYTICS_URL || 'https://bunny-sip-analytics.hosting.home.mxgi.io/api' }}
+          EXPO_PUBLIC_ANALYTICS_URL: ${{ vars.ANALYTICS_URL || 'https://analytics.hosting.home.mxgi.io/api' }}
         run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon
 
+      # Keeps the old name on purpose: installed apps download BunnySip-<tag>.apk (app/src/lib/appUpdate.ts).
       - name: Name the APK
         run: cp android/app/build/outputs/apk/release/app-release.apk "../BunnySip-${RELEASE:-main-${{ github.run_number }}}.apk"
 
@@ -126,12 +127,12 @@ jobs:
         run: ./gradlew assembleRelease testReleaseUnitTest -PbunnyApiUrl="${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}" --no-daemon
 
       - name: Name the APK
-        run: cp app/build/outputs/apk/release/app-release.apk "../BunnySip-Wear-${RELEASE:-main-${{ github.run_number }}}.apk"
+        run: cp app/build/outputs/apk/release/app-release.apk "../bunny-sip-wear-${RELEASE:-main-${{ github.run_number }}}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: wear-apk
-          path: BunnySip-Wear-*.apk
+          path: bunny-sip-wear-*.apk
 
   release:
     if: inputs.release != '' || github.ref_type == 'tag'
@@ -146,11 +147,13 @@ jobs:
           tag_name: ${{ env.RELEASE }}
           target_commitish: ${{ github.sha }}
           name: Bunny Sip ${{ env.RELEASE }}
-          files: BunnySip-*.apk
+          files: |
+            BunnySip-*.apk
+            bunny-sip-wear-*.apk
           body: |
             Android Apps zum direkten Installieren.
 
             * `BunnySip-${{ env.RELEASE }}.apk` fürs Handy: herunterladen, öffnen, Installation aus dieser Quelle erlauben.
-            * `BunnySip-Wear-${{ env.RELEASE }}.apk` für die Wear OS Uhr: per `adb install` auf die Uhr.
+            * `bunny-sip-wear-${{ env.RELEASE }}.apk` für die Wear OS Uhr: per `adb install` auf die Uhr.
 
             Die Handy App sucht beim Start selbst nach neuen Versionen und installiert sie direkt.

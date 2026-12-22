@@ -1,7 +1,7 @@
 # Landing page
 
 `site/` is the product page at <https://maxgierlachowski.github.io/bunny-sip/>. It follows the pages of
-hermes-ui and agentbox (one self-contained `index.html`, reveal on scroll, light and dark), with the app's
+hermes-ui and Agentbox (one self-contained `index.html`, reveal on scroll, light and dark), with the app's
 own look: Fredoka and Nunito, the pink, water and carrot colours and the painted art.
 
 `.github/workflows/pages.yml` checks and publishes `site/` on every push to the default branch that touches

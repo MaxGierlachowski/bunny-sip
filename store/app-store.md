@@ -8,7 +8,8 @@ needs screenshots too, or turn `supportsTablet` off before the first upload.
 
 The iPhone app has no home screen widget, no watch app and no friend notifications yet, so this listing promises none.
 
-- Bundle ID: `io.mxgi.bunnysip`, SKU: `bunnysip`
+- Bundle ID: `io.mxgi.bunnysip`, SKU: `bunnysip` (both stay as they are, exceptions to the `bunny-sip` naming: Apple never
+  changes them after the record exists)
 - Privacy policy: https://maxgierlachowski.github.io/bunny-sip/privacy.html
 - Terms of use (EULA field: "custom" with this URL, or keep Apple's standard EULA): https://maxgierlachowski.github.io/bunny-sip/terms.html
 - Support URL and marketing URL: https://maxgierlachowski.github.io/bunny-sip/
@@ -194,7 +195,7 @@ Tracking: no. Data linked to the user, used only for App Functionality, collecte
 - Identifiers: User ID (account id, RevenueCat app user id)
 
 Also linked to the user (RevenueCat keeps the analytics id next to its user id), used only for Analytics, collected only
-after the user agrees in the app (own OpenPanel server, `docs/analytics.md`; no App Tracking Transparency prompt, nothing is shared or combined with
+after the user agrees in the app (own OpenPanel server at analytics.hosting.home.mxgi.io, `docs/analytics.md`; no App Tracking Transparency prompt, nothing is shared or combined with
 other companies' data):
 
 - Usage Data: Product Interaction

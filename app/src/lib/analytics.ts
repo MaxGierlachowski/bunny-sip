@@ -8,12 +8,12 @@ import { persist } from 'zustand/middleware'
 import { storage } from '@/store/storage'
 
 /**
- * Product analytics for our own OpenPanel (docs/analytics.md lists every event). Opt-in: nothing leaves the phone
+ * Product analytics through the shared OpenPanel (docs/analytics.md lists every event). Opt-in: nothing leaves the phone
  * before the user agrees, and a "no" drops what was collected. Off in builds without EXPO_PUBLIC_ANALYTICS_URL
  * (development, tests, self-hosted builds). Never track drink amounts, body data, names or addresses.
  */
 const API = process.env.EXPO_PUBLIC_ANALYTICS_URL
-/** Public, may only send events (analytics/setup.ts). */
+/** The "App" client of the Bunny Sip project in the shared OpenPanel: public, may only send events. */
 const CLIENT_ID = '7b0a52c6-3f0e-4c55-9d1c-5a2f1f7f6a01'
 const MAX_QUEUE = 300
 
@@ -63,7 +63,7 @@ const device: Props = {
 }
 /** OpenPanel takes senders without an operating system for servers. */
 const userAgent =
-  Platform.OS === 'ios' ? `BunnySip (iPhone; CPU iPhone OS ${Device.osVersion?.replaceAll('.', '_')} like Mac OS X)` : `BunnySip (Linux; Android ${Device.osVersion})`
+  Platform.OS === 'ios' ? `bunny-sip (iPhone; CPU iPhone OS ${Device.osVersion?.replaceAll('.', '_')} like Mac OS X)` : `bunny-sip (Linux; Android ${Device.osVersion})`
 
 /** Records an event and sends it as soon as the user agreed and the phone is online. */
 export function track(name: string, properties: Props = {}) {

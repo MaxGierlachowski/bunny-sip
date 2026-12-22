@@ -13,7 +13,7 @@ import { Limiter, tooMany } from './security.ts'
  * contact identifier with the inbox HMAC token and turns agent replies (account webhook) into pushes.
  */
 export type SupportOptions = {
-  /** Chatwoot base URL, e.g. https://bunny-sip-support.hosting.home.mxgi.io */
+  /** Chatwoot base URL, the shared https://support.hosting.home.mxgi.io */
   url?: string
   /** Inbox identifier of the API inbox. */
   inbox?: string

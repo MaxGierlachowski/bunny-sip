@@ -163,7 +163,7 @@ Sources are official docs fetched on the research date unless marked [3rd party]
   - Dependencies: `jsonwebtoken`, `jsrsasign`, `node-fetch@2`. CommonJS with type definitions. It works from Node 24 ESM: `import { SignedDataVerifier, AppStoreServerAPIClient, Environment } from '@apple/app-store-server-library'`.
 - **Required secrets and config:**
   - **In-App Purchase key** (`SubscriptionKey_<KEYID>.p8`): App Store Connect > Users and Access > Integrations > In-App Purchase. Needs the Admin role. The same page shows the **Issuer ID**. You need the **Key ID** too.
-  - **Bundle ID**, for example `de.bunnysip.app`.
+  - **Bundle ID**, for example `io.mxgi.bunnysip`.
   - **App Apple ID** (numeric, App Store Connect > App Information > Apple ID). **Required for `Environment.PRODUCTION`** in `SignedDataVerifier`; the constructor throws without it.
   - **Apple root CAs** (`AppleRootCA-G3.cer`, `AppleRootCA-G2.cer`, ...) from https://www.apple.com/certificateauthority/, passed as `Buffer[]`.
 - **API (verified from `dist/*.d.ts`):**
@@ -330,7 +330,7 @@ const { data: sub } = await play.purchases.subscriptionsv2.get({ packageName: PK
   3. In Play Console > Monetize > Monetization setup > Real-time developer notifications, enter the topic `projects/{project}/topics/{topic}` and click **Send Test Message**.
   4. Choose **"Get all notifications for subscriptions and one-time products"**. The default sends only subscriptions and voided purchases, and we need `ONE_TIME_PRODUCT_*` for coins and boxes.
 - **Push subscription with auth** (https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions):
-  - Create the push subscription with endpoint `https://api.bunnysip…/webhooks/google`, `--push-auth-service-account=<sa>` and `--push-auth-token-audience=<our endpoint URL>`.
+  - Create the push subscription with endpoint `https://bunny-sip.hosting.home.mxgi.io/webhooks/google`, `--push-auth-service-account=<sa>` and `--push-auth-token-audience=<our endpoint URL>`.
   - The Pub/Sub service agent `service-{PROJECT_NUMBER}@gcp-sa-pubsub.iam.gserviceaccount.com` needs `roles/iam.serviceAccountTokenCreator` (or `iam.serviceAccounts.getOpenIdToken`) on that service account.
   - The creator needs `iam.serviceAccounts.actAs` (for example `roles/iam.serviceAccountUser`).
   - Each push carries `Authorization: Bearer <Google-signed OIDC JWT>`. Tokens may be up to 1 hour old.
@@ -644,7 +644,7 @@ await requestPurchase({ type: 'in-app', request: {
 - If the server consumes or acknowledges on Android, don't call `finishTransaction` there. If you call it anyway, ignore the "already consumed or acknowledged" error. expo-iap also exports `acknowledgePurchaseAndroid` and `consumePurchaseAndroid`.
 - `getAvailablePurchases({ includeSuspendedAndroid?, onlyIncludeActiveItemsIOS? })` reads silently. `restorePurchases()` shows the iOS auth prompt (`AppStore.sync`). `subscriptionBillingIssueListener` is available for billing-issue UI.
 - Product ID naming:
-  - Apple product IDs are globally unique per app and can't be reused after deletion, for example `de.bunnysip.plus.yearly`.
+  - Apple product IDs are globally unique per app and can't be reused after deletion, for example `io.mxgi.bunnysip.plus.yearly`.
   - Google subscription `plus` with base plans `yearly` and `monthly`; one-time products `coins_250` and so on.
   - Map both in `shared/` as one catalog (pure TS) used by app and server.
 
