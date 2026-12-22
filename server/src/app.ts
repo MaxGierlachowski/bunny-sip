@@ -59,7 +59,7 @@ export async function createApp(db: Db, options: AppOptions = {}) {
     cors({
       origin: trustedOrigins(options.origins),
       credentials: true,
-      allowHeaders: ['Content-Type', 'Authorization', 'expo-origin'],
+      allowHeaders: ['Content-Type', 'Authorization', 'expo-origin', 'x-support-device'],
       allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
       exposeHeaders: ['set-auth-token', 'X-Retry-After'],
       maxAge: 600,

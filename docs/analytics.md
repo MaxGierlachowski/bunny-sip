@@ -54,7 +54,7 @@ OpenPanel afterwards; a new dashboard file only applies to an empty project.
    `COOKIE_SECRET`, `ENCRYPTION_KEY` (64 hex characters), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SERVER_CLIENT_SECRET`. Only letters
    and digits in the passwords, they end up in URLs.
 3. Domains, same host: `/` to `op-dashboard` port 3000, `/api` to `op-api` port 3000 with "strip path".
-4. Bunny Sip API: file mount `/app/analytics.env` with `ANALYTICS_URL=https://<host>/api` and
-   `ANALYTICS_SECRET=<SERVER_CLIENT_SECRET>`, then deploy.
+4. Bunny Sip API: add `ANALYTICS_URL=https://<host>/api` and `ANALYTICS_SECRET=<SERVER_CLIENT_SECRET>` to its environment,
+   then deploy.
 
 `setup.ts` creates the login, project and clients before the API is reachable, so nobody else can register first.
