@@ -31,6 +31,11 @@ Cute, bunny themed hydration tracker. Expo app (Android, iOS, web for tests), We
 - Support: shared Chatwoot at https://support.hosting.home.mxgi.io. Analytics: shared OpenPanel at
   https://analytics.hosting.home.mxgi.io/api. Both run in Dokploy outside this repository.
 
+## Purchases
+
+Off by default (`EXPO_PUBLIC_PURCHASES`), see `docs/purchases.md`. Anything that sells or advertises Plus checks `PURCHASES`
+or `usePlusShown()`.
+
 ## Releases
 
 Pushing a numeric tag (`001`, `002`, ...) builds the APK in `.github/workflows/android.yml` and publishes a GitHub release.

@@ -1,6 +1,7 @@
 import { Platform } from 'react-native'
 import Purchases, { type CustomerInfo, type PurchasesPackage, type PurchasesStoreProduct } from 'react-native-purchases'
 import { PLUS_ENTITLEMENT, PRODUCTS, type PlusStatus, type ProductId } from '@shared/index.ts'
+import { PURCHASES } from './flags'
 
 /**
  * RevenueCat (react-native-purchases 11): Plus subscription and the coin and box packs. The web build uses
@@ -23,8 +24,8 @@ const KEY =
 
 export const NO_PLUS: PlusStatus = { active: false, until: null, plan: null, trial: false }
 
-/** False in the GitHub build without a test key: the app then explains that Plus is bought through Google Play. */
-export const available = () => !!KEY
+/** False while purchases are off (flags.ts) and in the GitHub build without a test key. */
+export const available = () => PURCHASES && !!KEY
 
 /** Plus as the store sees it. */
 export function plusFrom(info: CustomerInfo): PlusStatus {
@@ -38,7 +39,7 @@ let configured = false
 
 /** Configures the SDK once (anonymous until identify) and reports every Plus change. Never restores on its own. */
 export function configure(onPlus: (status: PlusStatus) => void) {
-  if (!KEY || configured) return
+  if (!PURCHASES || !KEY || configured) return
   configured = true
   Purchases.configure({ apiKey: KEY, ...(TEST_KEY && { dangerousSettings: { forceAllowTestStoreInReleaseBuilds: true } }) })
   Purchases.addCustomerInfoUpdateListener((info) => onPlus(plusFrom(info)))

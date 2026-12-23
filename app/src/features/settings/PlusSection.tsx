@@ -12,6 +12,7 @@ import { PlusBadge } from '@/features/plus/plus-badge'
 import { PlusButton } from '@/features/plus/plus-button'
 import { openPlus, usePlus, usePlusStore } from '@/features/plus/state'
 import { locale } from '@/features/today/format'
+import { PURCHASES } from '@/lib/flags'
 import { t } from '@/lib/lang'
 import * as purchases from '@/lib/purchases'
 import { useApp } from '@/store'
@@ -28,7 +29,7 @@ function usePlusStatus(): PlusStatus | null {
   return usePlus() ? (device.active ? device : (server ?? null)) : null
 }
 
-/** Settings: Plus status card, manage and restore, and the shop (frame Einstellungen · Plus). */
+/** Settings: Plus status card, manage and restore, and the shop (frame Einstellungen · Plus). Gone while purchases are off, except the status for who has Plus. */
 export function PlusSection() {
   const status = usePlusStatus()
   const restoring = useRestore()
@@ -36,6 +37,7 @@ export function PlusSection() {
   const manage = async () => void Linking.openURL((await purchases.manageUrl().catch(() => null)) ?? SUBSCRIPTIONS)
   const nextMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString()
 
+  if (!PURCHASES && !status) return null
   return (
     <>
       <StatusCard status={status} />
@@ -56,18 +58,20 @@ export function PlusSection() {
           {canBuy && <ListRow icon={RefreshCw} iconColor="plus" title={t('Käufe wiederherstellen', 'Restore purchases')} onPress={restoring.restore} trailing={false} />}
         </Section>
       )}
-      <Section title="Shop">
-        <ListRow
-          icon={Gift}
-          iconColor="plus"
-          title={t('Münzen und Mystery Boxen', 'Coins and mystery boxes')}
-          subtitle={
-            status
-              ? t(`Plus Bonus: ${PLUS_COIN_BONUS * 100} % mehr Münzen`, `Plus bonus: ${PLUS_COIN_BONUS * 100}% more coins`)
-              : t('Für Outfits, Fell, Begleiter und Szenen', 'For outfits, fur, companions and scenes')
-          }
-          onPress={() => router.push('/shop')}
-        />
+      <Section title={PURCHASES ? 'Shop' : t('Münzen', 'Coins')}>
+        {PURCHASES && (
+          <ListRow
+            icon={Gift}
+            iconColor="plus"
+            title={t('Münzen und Mystery Boxen', 'Coins and mystery boxes')}
+            subtitle={
+              status
+                ? t(`Plus Bonus: ${PLUS_COIN_BONUS * 100} % mehr Münzen`, `Plus bonus: ${PLUS_COIN_BONUS * 100}% more coins`)
+                : t('Für Outfits, Fell, Begleiter und Szenen', 'For outfits, fur, companions and scenes')
+            }
+            onPress={() => router.push('/shop')}
+          />
+        )}
         {status && (
           <ListRow
             icon={Coins}

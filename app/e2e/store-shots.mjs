@@ -1,5 +1,5 @@
 // Store screenshots in German and English from the web build, using the state that e2e/screens.mjs left behind.
-// From app/, after `npx expo export -p web`:
+// From app/, after `npx expo export -p web` (with EXPO_PUBLIC_PURCHASES=on the Plus screen is added):
 //   STORAGE_OUT=/tmp/bunny-state.json NODE_PATH=$(npm root -g) OUT=/tmp/tour node e2e/screens.mjs
 //   STATE=/tmp/bunny-state.json NODE_PATH=$(npm root -g) node e2e/store-shots.mjs
 // Writes ../store/screenshots/{ios,android}/<locale>/NN-<screen>.png:
@@ -16,6 +16,9 @@ const here = dirname(fileURLToPath(import.meta.url))
 const DIST = resolve(here, '../dist')
 const OUT = resolve(here, '../../store/screenshots')
 const STATE = readFileSync(process.env.STATE, 'utf8')
+// The tour runs in German; its cup names in English for the English screenshots.
+const CUPS = { Glas: 'Glass', Tasse: 'Mug', Flasche: 'Bottle' }
+const stateFor = (locale) => (locale === 'en-US' ? STATE.replace(/\b(Glas|Tasse|Flasche)\b/g, (name) => CUPS[name]) : STATE)
 const NOW = new Date('2026-12-10T14:30:00+01:00')
 
 const DEVICES = {
@@ -29,7 +32,7 @@ const SCREENS = [
   ['/drink', 'drink-sheet', 'light'],
   ['/history', 'history', 'light'],
   ['/burrow', 'burrow', 'light'],
-  ['/plus', 'plus', 'light'],
+  ...(process.env.EXPO_PUBLIC_PURCHASES === 'on' ? [['/plus', 'plus', 'light']] : []),
   ['/', 'today-dark', 'dark'],
 ]
 
@@ -69,7 +72,7 @@ try {
           locale,
           timezoneId: 'Europe/Berlin',
         })
-        await context.addInitScript((value) => localStorage.setItem('bunny-sip', value), STATE)
+        await context.addInitScript((value) => localStorage.setItem('bunny-sip', value), stateFor(locale))
         const page = await context.newPage()
         await page.clock.setFixedTime(NOW)
         await page.goto(base + path)

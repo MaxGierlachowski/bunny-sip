@@ -1,5 +1,5 @@
 // Screen tour of the web build with screenshots in light and dark mode (393 x 852 by default, German, Reduce Motion).
-// Build first:  npx expo export -p web
+// Build first:  npx expo export -p web   (EXPO_PUBLIC_PURCHASES=on for the selling app, for the build and this script)
 // Then:         NODE_PATH=$(npm root -g) node e2e/screens.mjs      (from app/, needs Playwright with Chromium)
 // Screenshots go to docs/screenshots/ (OUT overrides). The script serves dist/ itself on PORT (default 4173).
 import { execSync } from 'node:child_process'
@@ -109,10 +109,12 @@ async function onboarding(page) {
   await shot(page, 'onboarding-5')
   await button(page, 'Weiter').click()
 
-  // The web build sells through the fake store, so the Plus paywall follows once; "Nicht jetzt" ends onboarding.
-  await page.getByText('Mümmel hat noch mehr drauf').waitFor()
-  await shot(page, 'paywall')
-  await button(page, 'Nicht jetzt').click()
+  // The selling web build has a fake store, so the Plus paywall follows once; "Nicht jetzt" ends onboarding.
+  if (process.env.EXPO_PUBLIC_PURCHASES === 'on') {
+    await page.getByText('Mümmel hat noch mehr drauf').waitFor()
+    await shot(page, 'paywall')
+    await button(page, 'Nicht jetzt').click()
+  }
   await page.getByTestId('today-total').waitFor()
   step('onboarding done')
 }

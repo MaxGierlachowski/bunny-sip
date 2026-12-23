@@ -1,5 +1,5 @@
 import type { WidgetTaskHandlerProps } from 'react-native-android-widget'
-import { isPlusActive, usePlusStore } from '@/features/plus/state'
+import { quickAddUnlocked, usePlusStore } from '@/features/plus/state'
 import { track } from '@/lib/analytics'
 import { syncNow } from '@/lib/sync'
 import { useApp, whenHydrated } from '@/store'
@@ -19,14 +19,14 @@ function plusHydrated(): Promise<void> {
 
 /**
  * Runs for every widget event, also headless when the app is killed (registered in ./index.ts). A tapped cup logs
- * the drink for Plus users only (checked again here, a stale widget may still show cups), redraws all widgets and
+ * the drink when quick add is unlocked (checked again here, a stale widget may still show cups), redraws all widgets and
  * tries a sync; without a connection the next app start pushes the entry.
  */
 export async function widgetTaskHandler({ widgetInfo, widgetAction, clickAction, clickActionData, renderWidget }: WidgetTaskHandlerProps) {
   if (widgetAction === 'WIDGET_DELETED') return
   await Promise.all([whenHydrated(), plusHydrated()])
   const cup = useApp.getState().settings.cups.find((c) => c.id === clickActionData?.cupId)
-  if (widgetAction === 'WIDGET_CLICK' && clickAction === ADD_CUP && cup && isPlusActive()) {
+  if (widgetAction === 'WIDGET_CLICK' && clickAction === ADD_CUP && cup && quickAddUnlocked()) {
     useApp.getState().logDrink({ drink: cup.drink, amountMl: cup.amountMl })
     track('drink_logged', { source: 'widget' })
     await refreshWidgets()

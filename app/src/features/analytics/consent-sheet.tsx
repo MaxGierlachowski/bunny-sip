@@ -3,6 +3,7 @@ import { Linking, Pressable, View } from 'react-native'
 import { Button, Sheet, Text } from '@/components/ui'
 import { PRIVACY_URL } from '@/features/plus/legal'
 import { analyticsAvailable, useAnalytics } from '@/lib/analytics'
+import { PURCHASES } from '@/lib/flags'
 import { t } from '@/lib/lang'
 import { useApp } from '@/store'
 
@@ -39,8 +40,8 @@ export function ConsentSheet() {
     >
       <Text className="font-sans-semibold text-[15px] leading-[21px] text-muted-foreground">
         {t(
-          'Dürfen wir sehen, welche Seiten und Funktionen du nutzt und ob du Plus hast? Die Daten laufen unter einer Zufallsnummer, liegen nur auf unserem eigenen Server und werden nie verkauft. Was und wie viel du trinkst, dein Name und deine Mail sind nicht dabei.',
-          'May we see which screens and features you use and whether you have Plus? The data runs under a random number, stays on our own server and is never sold. What and how much you drink, your name and your email are not included.',
+          `Dürfen wir sehen, welche Seiten und Funktionen du nutzt${PURCHASES ? ' und ob du Plus hast' : ''}? Die Daten laufen unter einer Zufallsnummer, liegen nur auf unserem eigenen Server und werden nie verkauft. Was und wie viel du trinkst, dein Name und deine Mail sind nicht dabei.`,
+          `May we see which screens and features you use${PURCHASES ? ' and whether you have Plus' : ''}? The data runs under a random number, stays on our own server and is never sold. What and how much you drink, your name and your email are not included.`,
         )}
       </Text>
       <Text className="font-sans-semibold text-[15px] leading-[21px] text-muted-foreground">

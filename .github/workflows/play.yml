@@ -13,6 +13,7 @@ name: Google Play
 #
 # Variables:
 #   API_URL                     the server address, default the official server on Dokploy (fixed in store builds)
+#   PURCHASES                   `on` sells Plus, coins and boxes; unset (default) hides them all.
 #   RC_ANDROID_KEY              RevenueCat's public Google Play SDK key (goog_...). Without it the build sells nothing.
 
 on:
@@ -46,6 +47,7 @@ jobs:
       EXPO_PUBLIC_RELEASE: ${{ inputs.release }}
       EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}
       EXPO_PUBLIC_ANALYTICS_URL: ${{ vars.ANALYTICS_URL || 'https://analytics.hosting.home.mxgi.io/api' }}
+      EXPO_PUBLIC_PURCHASES: ${{ vars.PURCHASES }}
       EXPO_PUBLIC_RC_ANDROID_KEY: ${{ vars.RC_ANDROID_KEY }}
       HAS_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
       # SHA-256 of the shared upload key (alias upload), the same for all apps of the account.

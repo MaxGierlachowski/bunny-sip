@@ -1,3 +1,6 @@
+// Tests cover the selling app; __tests__/purchases-off.test.tsx covers the default without purchases.
+process.env.EXPO_PUBLIC_PURCHASES = 'on'
+
 module.exports = {
   preset: 'jest-expo',
   // Reanimated and Worklets resolve to their web implementation in tests (Reanimated testing guide).

@@ -1,12 +1,12 @@
 import { AppState, Platform } from 'react-native'
 import { requestWidgetUpdate } from 'react-native-android-widget'
-import { isPlusActive, usePlusStore } from '@/features/plus/state'
+import { quickAddUnlocked, usePlusStore } from '@/features/plus/state'
 import { useApp } from '@/store'
 import { widgetData } from './data'
 import { QUICK, renderBunnySip, SMALL } from './widgets'
 
 /** A widget drawn from the current store. */
-export const drawWidget = (name: string, now = new Date()) => renderBunnySip(name, widgetData(useApp.getState(), isPlusActive(now.getTime()), now))
+export const drawWidget = (name: string, now = new Date()) => renderBunnySip(name, widgetData(useApp.getState(), quickAddUnlocked(now.getTime()), now))
 
 /** Redraws every placed Bunny Sip widget. */
 export async function refreshWidgets(): Promise<void> {

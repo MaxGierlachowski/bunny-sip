@@ -5,6 +5,9 @@
 // permission to install APKs are left out (Play does not allow apps to update themselves).
 // Home screen widgets: the react-native-android-widget plugin writes each widget's picker description as one
 // untranslatable string, so the descriptions in app.json carry German and English ("Deutsch · English").
+// EXPO_PUBLIC_PURCHASES=on builds a version that sells (src/lib/flags.ts). Without it the Play Billing permission of the
+// purchases SDK is left out and the quick add widget is not called Plus.
+const BILLING = 'com.android.vending.BILLING'
 const INSTALL_PACKAGES = 'android.permission.REQUEST_INSTALL_PACKAGES'
 
 module.exports = ({ config }) => {
@@ -15,5 +18,10 @@ module.exports = ({ config }) => {
     android.permissions = android.permissions.filter((p) => p !== INSTALL_PACKAGES)
     android.blockedPermissions = [...android.blockedPermissions, INSTALL_PACKAGES]
   }
-  return { ...config, android, plugins: [...config.plugins, './plugins/withUploadSigning'] }
+  let plugins = config.plugins
+  if (process.env.EXPO_PUBLIC_PURCHASES !== 'on') {
+    android.blockedPermissions = [...android.blockedPermissions, BILLING]
+    plugins = JSON.parse(JSON.stringify(plugins).replaceAll('Bunny Sip Plus', 'Bunny Sip Quick').replaceAll(' (Plus)', ''))
+  }
+  return { ...config, android, plugins: [...plugins, './plugins/withUploadSigning'] }
 }
