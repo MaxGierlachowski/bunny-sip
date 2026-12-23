@@ -6,6 +6,7 @@ import { PressableScale, Text } from '@/components/ui'
 import { BunnyThumb } from '@/features/burrow/bunny-thumb'
 import { outfitName } from '@/features/burrow/outfits'
 import { openPlus } from '@/features/plus/state'
+import { PURCHASES } from '@/lib/flags'
 import { t } from '@/lib/lang'
 import { cn } from '@/lib/utils'
 
@@ -54,7 +55,7 @@ export function useEmotes(plus: boolean, logKey = 0) {
   const tapBunny = () => {
     if (plus) return setPicker((open) => !open)
     setHops((h) => h + 1)
-    setHint(true)
+    setHint(PURCHASES)
   }
   return { emote, hops, picker, hint, play, tapBunny, closePicker: () => setPicker(false) }
 }

@@ -63,23 +63,18 @@ VERLAUF, DER MOTIVIERT
 DER HASENBAU
 • 19 gemalte Outfits vom Schal bis zum Raumhelm, dazu eine Weihnachtskollektion im Dezember
 • 4 Fellfarben, 4 kleine Begleiter und 5 Welten von der Wiese bis zur Sternennacht
-• Münzen verdienst du durchs Trinken, alles im Hasenbau ist ohne Geld erreichbar
+• Münzen verdienst du durchs Trinken und gibst sie im Hasenbau aus
 • 4 Farbthemen, hell und dunkel
 
 FREUNDE
 • Mit Konto: Freunde per E-Mail finden, Fortschritt vergleichen, Münzen schenken und anstupsen
-
-BUNNY SIP PLUS (OPTIONAL)
-• Legendäre Outfits, Trinkbuddys (Katze, Lama, Shiba) und Emotes
-• Bonuspfad, Monats-Challenges und jeden Monat 150 Münzen
-• Jahresabo mit 7 Tagen gratis oder monatlich. Das Abo verlängert sich automatisch und lässt sich jederzeit in den Abo Einstellungen kündigen, spätestens 24 Stunden vor Ablauf. Trinken bleibt immer gratis.
 
 DEINE DATEN
 • Zuerst lokal: Alles liegt auf deinem iPhone und funktioniert ohne Internet
 • Kein Konto nötig, keine Werbung, Nutzungsdaten nur mit deinem Ja
 • Optional: Konto für Sync und Freunde über den Bunny Sip Server. Der Server ist Open Source.
 
-Bunny Sip ist kostenlos. Plus, Münzpakete und Mystery Boxen sind optional, die Chancen stehen in der App. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.
+Bunny Sip ist kostenlos, ohne Werbung und ohne Käufe. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.
 
 Nutzungsbedingungen: https://maxgierlachowski.github.io/bunny-sip/terms.html
 Datenschutz: https://maxgierlachowski.github.io/bunny-sip/privacy.html
@@ -88,7 +83,7 @@ Datenschutz: https://maxgierlachowski.github.io/bunny-sip/privacy.html
 Neu in dieser Version (max. 4000):
 
 ```text
-Die erste Version für das iPhone: Bunny Sip Plus mit legendären Outfits, Trinkbuddys, Emotes, Bonuspfad und Challenges, vier Farbthemen für alle und ein Weihnachtslook bis zum 6. Januar mit Karotten-Lichterkette und Weihnachtskollektion. Trinken bleibt immer gratis.
+Die erste Version für das iPhone: ein Tipp pro Glas, der Hasenbau mit 19 Outfits, Freunde, vier Farbthemen und ein Weihnachtslook bis zum 6. Januar mit Karotten-Lichterkette und Weihnachtskollektion.
 ```
 
 ## English (en-US)
@@ -138,23 +133,18 @@ HISTORY THAT MOTIVATES
 THE BURROW
 • 19 painted outfits, from a scarf to a space helmet, plus a Christmas collection in December
 • 4 fur colours, 4 little companions and 5 worlds, from meadow to starry night
-• Coins are earned by drinking, everything in the Burrow can be reached without money
+• Earn coins by drinking and spend them on anything in the Burrow
 • 4 colour themes, light and dark
 
 FRIENDS
 • With an account: find friends by e-mail, compare progress, gift coins and send a nudge
-
-BUNNY SIP PLUS (OPTIONAL)
-• Legendary outfits, drink buddies (cat, llama, Shiba) and emotes
-• Bonus trail, monthly challenges and 150 coins every month
-• Yearly with a 7 day free trial or monthly. The subscription renews automatically and can be cancelled any time in your subscription settings, at least 24 hours before the period ends. Drinking stays free forever.
 
 YOUR DATA
 • Local first: everything lives on your iPhone and works offline
 • No account needed, no ads, usage data only if you say yes
 • Optional: an account for sync and friends through the Bunny Sip server. The server is open source.
 
-Bunny Sip is free. Plus, coin packs and mystery boxes are optional, the odds are shown in the app. Goal suggestions are meant for healthy adults and are not medical advice.
+Bunny Sip is free, without ads or purchases. Goal suggestions are meant for healthy adults and are not medical advice.
 
 Terms of use: https://maxgierlachowski.github.io/bunny-sip/terms.html
 Privacy: https://maxgierlachowski.github.io/bunny-sip/privacy.html
@@ -163,10 +153,12 @@ Privacy: https://maxgierlachowski.github.io/bunny-sip/privacy.html
 What's new (max 4000):
 
 ```text
-The first version for iPhone: Bunny Sip Plus with legendary outfits, drink buddies, emotes, a bonus trail and challenges, four colour themes for everyone and a Christmas look until 6 January with carrot fairy lights and a Christmas collection. Drinking stays free forever.
+The first version for iPhone: one tap per glass, the Burrow with 19 outfits, friends, four colour themes and a Christmas look until 6 January with carrot fairy lights and a Christmas collection.
 ```
 
 ## In App Purchases
+
+Created in App Store Connect but attached to no version while purchases are off (`docs/purchases.md`).
 
 Subscription group `Bunny Sip Plus` (level 1 for both, so switching is a crossgrade):
 
@@ -208,11 +200,11 @@ Not collected: location, contacts, diagnostics, advertising data. No push token 
 
 Answer "none" for violence, sexual content, profanity, horror, drugs, medical or treatment information and real
 gambling. Yes for: unrestricted web access no; user generated content no (no free text, friends only see progress);
-messaging or chat no; in app purchases yes, including random items (mystery boxes, odds shown). Aim for 13+, like
+messaging or chat no; in app purchases no while they are off (`docs/purchases.md`), then yes, including random items. Aim for 13+, like
 Google Play's target audience in `listing.md`.
 
 ## App Review notes
 
 ```text
-No login is needed; every feature except friends and sync works offline. The optional account (sync, friends) uses our server https://bunny-sip.hosting.home.mxgi.io; you can create an account in the app under Settings > Account. Plus, coin packs and mystery boxes are sold through StoreKit (RevenueCat). Restore purchases, terms and privacy are linked under every buy button and in Settings > Plus. Mystery box odds are shown next to every box in the shop; paid boxes are hidden in Belgium. Account deletion: Settings > Account > Delete account.
+No login is needed; every feature except friends and sync works offline. The optional account (sync, friends) uses our server https://bunny-sip.hosting.home.mxgi.io; you can create an account in the app under Settings > Account. This version sells nothing: there are no in-app purchases or subscriptions, coins are only earned by drinking. Account deletion: Settings > Account > Delete account.
 ```

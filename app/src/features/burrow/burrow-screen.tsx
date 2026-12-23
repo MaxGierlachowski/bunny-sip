@@ -9,11 +9,12 @@ import { PlusBadge } from '@/features/plus/plus-badge'
 import { Button, Icon, Input, ScreenScroll, Sheet, Text } from '@/components/ui'
 import { ChristmasCollection, FairyLights, ScreenSnow, Snowfall, useChristmas, ownedChristmasOnly } from '@/features/christmas'
 import { track } from '@/lib/analytics'
+import { PURCHASES } from '@/lib/flags'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
 import { useApp, useWallet } from '@/store'
-import { usePlus } from '@/features/plus/state'
+import { usePlus, usePlusShown } from '@/features/plus/state'
 import { useEmotes } from '@/features/today/emote-picker'
 import { useNow } from '@/features/today/use-now'
 import { useBuddy } from './buddy'
@@ -36,6 +37,7 @@ export function BurrowScreen() {
   const christmas = useChristmas(now)
 
   const plus = usePlus()
+  const plusShown = usePlusShown()
   const buddy = useBuddy()
   const todayKey = dayKey(now, settings.dayStart)
   const progress = evaluateAchievements(entries, settings, now)
@@ -103,7 +105,9 @@ export function BurrowScreen() {
 
       {christmas.season && <ChristmasCollection outfit={settings.outfit} scene={settings.scene} fur={settings.fur} statusOf={statusOf} onWear={wear} onBuy={setBuying} />}
 
-      <PlusSections name={name} fur={settings.fur} plus={plus} todayKey={todayKey} statusOf={statusOf} onBuy={setBuying} onWear={wear} emote={emotes.emote ?? 'hop'} onEmote={emotes.play} />
+      {plusShown && (
+        <PlusSections name={name} fur={settings.fur} plus={plus} todayKey={todayKey} statusOf={statusOf} onBuy={setBuying} onWear={wear} emote={emotes.emote ?? 'hop'} onEmote={emotes.play} />
+      )}
 
       <View className="gap-3">
         <Text variant="headline" accessibilityRole="header" className="text-[20px] leading-[26px]">
@@ -123,9 +127,11 @@ export function BurrowScreen() {
         />
       </View>
 
-      <Button variant="secondary" icon={Gift} onPress={() => router.push('/shop')}>
-        {t('Münzen und Mystery Boxen', 'Coins and mystery boxes')}
-      </Button>
+      {PURCHASES && (
+        <Button variant="secondary" icon={Gift} onPress={() => router.push('/shop')}>
+          {t('Münzen und Mystery Boxen', 'Coins and mystery boxes')}
+        </Button>
+      )}
 
       {PERKS.map(({ kind, title, caption, items }) => (
         <View key={kind} className="gap-3">

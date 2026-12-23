@@ -16,23 +16,18 @@ HISTORY THAT MOTIVATES
 THE BURROW
 • 19 painted outfits, from a scarf to a space helmet, plus a Christmas collection in December
 • 4 fur colours, 4 little companions and 5 worlds, from meadow to starry night
-• Coins are earned by drinking, everything in the Burrow can be reached without money
+• Earn coins by drinking and spend them on anything in the Burrow
 • 4 colour themes, light and dark
 
 FRIENDS
 • With an account: find friends by e-mail, compare progress, gift coins and send a nudge
-
-BUNNY SIP PLUS (OPTIONAL)
-• Legendary outfits, drink buddies (cat, llama, Shiba) and emotes
-• Bonus trail, monthly challenges and 150 coins every month
-• Yearly with a 7 day free trial or monthly. The subscription renews automatically and can be cancelled any time in your subscription settings, at least 24 hours before the period ends. Drinking stays free forever.
 
 YOUR DATA
 • Local first: everything lives on your iPhone and works offline
 • No account needed, no ads, usage data only if you say yes
 • Optional: an account for sync and friends through the Bunny Sip server. The server is open source.
 
-Bunny Sip is free. Plus, coin packs and mystery boxes are optional, the odds are shown in the app. Goal suggestions are meant for healthy adults and are not medical advice.
+Bunny Sip is free, without ads or purchases. Goal suggestions are meant for healthy adults and are not medical advice.
 
 Terms of use: https://maxgierlachowski.github.io/bunny-sip/terms.html
 Privacy: https://maxgierlachowski.github.io/bunny-sip/privacy.html

@@ -14,13 +14,13 @@ export type WidgetData = {
   percent: number
   /** The first three favourite cups, as on Heute. */
   cups: (Cup & { label: string; icon: string; tint: string; a11y: string })[]
-  /** The quick add widget needs Plus; free users get the locked preview. */
+  /** Without quick add (quickAddUnlocked) the widget shows the locked preview. */
   locked: boolean
   /** The colour theme from Settings, so the widget matches the app. */
   theme: ColorTheme
 }
 
-export function widgetData({ entries, settings }: Pick<AppState, 'entries' | 'settings'>, plus: boolean, now = new Date()): WidgetData {
+export function widgetData({ entries, settings }: Pick<AppState, 'entries' | 'settings'>, unlocked: boolean, now = new Date()): WidgetData {
   const today = todayStats(entries, settings, now)
   const goal = amountLabel(today.goalMl, settings.units)
   return {
@@ -34,7 +34,7 @@ export function widgetData({ entries, settings }: Pick<AppState, 'entries' | 'se
       tint: `${drinkInfo(cup.drink).color}40`,
       a11y: t(`${entryTitle(cup.amountMl, cup.drink, settings.units)} eintragen`, `Add ${entryTitle(cup.amountMl, cup.drink, settings.units)}`),
     })),
-    locked: !plus,
+    locked: !unlocked,
     theme: themeOf(settings.colorTheme),
   }
 }

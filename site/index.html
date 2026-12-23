@@ -369,7 +369,7 @@
         <a href="#how" data-en="How it works">So geht's</a>
         <a href="#burrow" data-en="Burrow">Hasenbau</a>
         <a href="#friends" data-en="Friends">Freunde</a>
-        <a href="#plus">Plus</a>
+        <a href="#plus" hidden>Plus</a>
         <a href="#watch" data-en="Watch">Uhr</a>
         <a href="#faq">FAQ</a>
       </div>
@@ -514,7 +514,7 @@
           </div>
           <div class="feature reveal" style="--d:.12s">
             <span class="dot" style="background:color-mix(in srgb, var(--water) 20%, transparent);color:var(--water-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg></span>
-            <div><h3 data-en="Home screen widget">Widget für Android</h3><p data-en="Your day at a glance. With Plus you log right from it.">Dein Tag auf einen Blick. Mit Plus trägst du direkt dort ein.</p></div>
+            <div><h3 data-en="Home screen widget">Widget für Android</h3><p data-en="Your day at a glance. Log a glass right from it.">Dein Tag auf einen Blick. Gläser trägst du direkt dort ein.</p></div>
           </div>
         </div>
       </div>
@@ -624,7 +624,8 @@
       </div>
     </section>
 
-    <section id="plus">
+    <!-- Hidden while the app sells nothing, see docs/purchases.md -->
+    <section id="plus" hidden>
       <div class="wrap">
         <div class="head center reveal">
           <span class="tag-plus">PLUS</span>
@@ -746,9 +747,9 @@
           <h2 data-en="Questions, answered.">Fragen und Antworten.</h2>
         </div>
         <div class="faq">
-          <details class="reveal"><summary data-en="Does it cost anything?">Kostet das etwas?</summary><p data-en="No. Tracking, the burrow, friends and the watch are free and without ads, and you earn coins by drinking. Plus, coin packs and mystery boxes are optional.">Nein. Trinken, Hasenbau, Freunde und die Uhr sind kostenlos und ohne Werbung, Münzen verdienst du durchs Trinken. Plus, Münzpakete und Mystery Boxen sind freiwillig.</p></details>
-          <details class="reveal"><summary data-en="What happens when I cancel Plus?">Was passiert, wenn ich Plus kündige?</summary><p data-en="Everything you already own stays yours, including legendary outfits. Purchases belong to your account and come back when you sign in on a new phone.">Alles, was du schon hast, bleibt dir, auch legendäre Outfits. Käufe hängen an deinem Konto und kommen zurück, wenn du dich auf einem neuen Handy anmeldest.</p></details>
-          <details class="reveal"><summary data-en="How do I install the APK?">Wie installiere ich die APK?</summary><p data-en="Download it on your Android phone, open it and allow installs from this source once. After that the app updates itself. The APK cannot buy anything, for that use the version from Google Play.">Lade sie auf deinem Android Handy, öffne sie und erlaube einmal die Installation aus dieser Quelle. Danach aktualisiert sich die App selbst. Kaufen kann die APK nichts, dafür gibt es die Version aus Google Play.</p></details>
+          <details class="reveal"><summary data-en="Does it cost anything?">Kostet das etwas?</summary><p data-en="No. Bunny Sip is free, without ads or purchases, and you earn coins by drinking.">Nein. Trinken, Hasenbau, Freunde und die Uhr sind kostenlos und ohne Werbung, Münzen verdienst du durchs Trinken.</p></details>
+          <details class="reveal" hidden><summary data-en="What happens when I cancel Plus?">Was passiert, wenn ich Plus kündige?</summary><p data-en="Everything you already own stays yours, including legendary outfits. Purchases belong to your account and come back when you sign in on a new phone.">Alles, was du schon hast, bleibt dir, auch legendäre Outfits. Käufe hängen an deinem Konto und kommen zurück, wenn du dich auf einem neuen Handy anmeldest.</p></details>
+          <details class="reveal"><summary data-en="How do I install the APK?">Wie installiere ich die APK?</summary><p data-en="Download it on your Android phone, open it and allow installs from this source once. After that the app updates itself.">Lade sie auf deinem Android Handy, öffne sie und erlaube einmal die Installation aus dieser Quelle. Danach aktualisiert sich die App selbst.</p></details>
           <details class="reveal"><summary data-en="Is there an iPhone version?">Gibt es eine iPhone Version?</summary><p data-en="Yes, Bunny Sip is coming to the App Store soon. Until then it is available for Android and Wear OS.">Ja, Bunny Sip kommt bald in den App Store. Bis dahin gibt es die App für Android und Wear OS.</p></details>
           <details class="reveal"><summary data-en="Do I need an account?">Brauche ich ein Konto?</summary><p data-en="No. Without one everything stays on your phone. An account adds sync, the watch and friends.">Nein. Ohne Konto bleibt alles auf deinem Handy. Mit Konto kommen Sync, die Uhr und Freunde dazu.</p></details>
           <details class="reveal"><summary data-en="How do I find my friends?">Wie finde ich meine Freunde?</summary><p data-en="Search for their exact email address and send a request. Nobody can browse users, and only friends see your bunny and progress.">Such nach ihrer genauen E-Mail-Adresse und schick eine Anfrage. Niemand kann Nutzer durchstöbern, und nur Freunde sehen deinen Hasen und deinen Fortschritt.</p></details>

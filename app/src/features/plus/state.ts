@@ -2,6 +2,7 @@ import { router } from 'expo-router'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { PlusStatus } from '@shared/index.ts'
+import { PURCHASES } from '@/lib/flags'
 import { useApp } from '@/store'
 import { storage } from '@/store/storage'
 
@@ -43,7 +44,14 @@ export function usePlus(): boolean {
   return device || server
 }
 
+/** Whether Plus content is shown at all: always while it is sold, otherwise only to who has it. */
+export const usePlusShown = () => usePlus() || PURCHASES
+
+/** The quick add widget comes with Plus, and is free while Plus cannot be bought. */
+export const quickAddUnlocked = (now = Date.now()) => !PURCHASES || isPlusActive(now)
+
 /** Opens the Plus sheet for a tapped item, or the full paywall when no item is given. */
 export function openPlus(placement: PlusPlacement, item?: string) {
+  if (!PURCHASES) return
   router.push({ pathname: '/plus', params: item ? { placement, item } : { placement } })
 }

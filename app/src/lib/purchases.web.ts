@@ -1,4 +1,5 @@
 import { PRODUCTS, type PlusStatus, type ProductId } from '@shared/index.ts'
+import { PURCHASES } from './flags'
 import type { PlanOffer, ProductOffer } from './purchases'
 
 /**
@@ -35,7 +36,7 @@ function save(status: PlusStatus) {
   listener?.(status)
 }
 
-export const available = () => true
+export const available = () => PURCHASES
 
 export function configure(onPlus: (status: PlusStatus) => void) {
   listener = onPlus

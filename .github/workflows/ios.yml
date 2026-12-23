@@ -9,6 +9,7 @@ name: iOS
 #   secret   ASC_ISSUER_ID
 #   secret   ASC_KEY_P8        content of AuthKey_<id>.p8
 #   secret   IOS_DIST_P12      the shared Apple Distribution certificate (.p12, base64), with IOS_DIST_PASSWORD
+#   variable PURCHASES         `on` sells Plus, coins and boxes; unset (default) hides them all.
 #   variable RC_IOS_KEY        RevenueCat's public App Store SDK key (appl_...). Without it the build sells nothing.
 # The app record (bundle id io.mxgi.bunnysip) has to exist in App Store Connect before the first upload.
 
@@ -62,6 +63,7 @@ jobs:
           EXPO_PUBLIC_RELEASE: ${{ env.RELEASE }}
           EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}
           EXPO_PUBLIC_ANALYTICS_URL: ${{ vars.ANALYTICS_URL || 'https://analytics.hosting.home.mxgi.io/api' }}
+          EXPO_PUBLIC_PURCHASES: ${{ vars.PURCHASES }}
           EXPO_PUBLIC_RC_IOS_KEY: ${{ vars.RC_IOS_KEY }}
           BUILD_NUMBER: ${{ github.run_number }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}

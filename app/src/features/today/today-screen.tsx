@@ -10,7 +10,7 @@ import { useBuddy } from '@/features/burrow/buddy'
 import { AdventBanner, FairyLights, ScreenSnow, SnowCap, christmasGreeting, christmasMood, christmasScene, useChristmas } from '@/features/christmas'
 import { FriendsToday } from '@/features/friends/friends-today'
 import { WeeklyUpsell } from '@/features/plus/upsell-card'
-import { usePlus } from '@/features/plus/state'
+import { usePlus, usePlusShown } from '@/features/plus/state'
 import { t } from '@/lib/lang'
 import { useApp, useWallet } from '@/store'
 import { BonusPath, bonusWalked } from './bonus-path'
@@ -46,6 +46,7 @@ export function TodayScreen() {
   const path = weekPath(entries, settings, stats.dayKey)
   const wallet = useWallet()
   const plus = usePlus()
+  const plusShown = usePlusShown()
   const buddy = useBuddy()
   const emotes = useEmotes(plus, logKey)
   const totalMl = activeEntries(entries).reduce((sum, e) => sum + effectiveMl(e), 0)
@@ -148,7 +149,9 @@ export function TodayScreen() {
         walkerOnBonus={bonusWalked(path, settings, plus) > 0}
       />
 
-      <BonusPath path={path} plus={plus} balance={wallet.balance} goalMl={settings.goalMl} units={settings.units} name={name} outfit={settings.outfit} fur={settings.fur} buddy={buddy} />
+      {plusShown && (
+        <BonusPath path={path} plus={plus} balance={wallet.balance} goalMl={settings.goalMl} units={settings.units} name={name} outfit={settings.outfit} fur={settings.fur} buddy={buddy} />
+      )}
       {isChristmasLook && <ScreenSnow paused={!focused} />}
     </ScreenScroll>
   )

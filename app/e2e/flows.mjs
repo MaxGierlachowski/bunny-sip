@@ -1,6 +1,6 @@
 // End to end flows of the web build against the real API (Node 24 + Playwright, no test runner).
 // 1. Server:  cd server && DATA_DIR=/tmp/bunny-qa PORT=8787 REVENUECAT_WEBHOOK_SECRET=test node src/index.ts
-// 2. Build:   EXPO_PUBLIC_API_URL=http://127.0.0.1:8787 npx expo export -p web       (from app/)
+// 2. Build:   EXPO_PUBLIC_PURCHASES=on EXPO_PUBLIC_API_URL=http://127.0.0.1:8787 npx expo export -p web       (from app/)
 // 3. Run:     NODE_PATH=$(npm root -g) node e2e/flows.mjs                             (or: npm run e2e)
 // Env: API_URL (default http://127.0.0.1:8787, must match the build), DIST (default dist/), OUT (failure screenshots),
 // WEBHOOK_SECRET (default test, the server's REVENUECAT_WEBHOOK_SECRET; flow 19 credits store purchases through it).

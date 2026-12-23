@@ -2,6 +2,7 @@ import { X } from 'lucide-react-native'
 import { useEffect, type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 import { Icon, Text } from '@/components/ui'
+import { PURCHASES } from '@/lib/flags'
 import { t } from '@/lib/lang'
 import { useApp } from '@/store'
 import { useThemeColors } from '@/theme/colors'
@@ -54,7 +55,7 @@ export function WeeklyUpsell({ weekKey, dayKey, success }: { weekKey: string; da
   const seen = usePlusStore((s) => s.upsell)
   const setUpsell = usePlusStore((s) => s.setUpsell)
   const fresh = seen?.week !== weekKey
-  const visible = !plus && (fresh ? success : seen.day === dayKey && !seen.closed)
+  const visible = PURCHASES && !plus && (fresh ? success : seen.day === dayKey && !seen.closed)
 
   useEffect(() => {
     if (visible && fresh) setUpsell({ week: weekKey, day: dayKey, closed: false })

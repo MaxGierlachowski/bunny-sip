@@ -1,12 +1,14 @@
 // Creates the in-app products of shared/shop.ts and the Plus subscription in Google Play as they are in App Store
 // Connect: same ids, texts and euro prices, other currencies converted by Google. Existing products are left alone, so a
-// price is never changed here. Without --create it only prints both stores.
+// price is never changed here. --deactivate takes all of them off sale, --activate puts them back (docs/purchases.md).
+// Without an option it only prints both stores.
 // Needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 and PLAY_SERVICE_ACCOUNT_JSON. Node 24: node store/scripts/play-products.mjs
 import { createPrivateKey, createSign, sign } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { PRODUCTS } from '../../shared/shop.ts'
 
 const create = process.argv.includes('--create')
+const sell = process.argv.includes('--activate') ? true : process.argv.includes('--deactivate') ? false : null
 const app = JSON.parse(readFileSync(new URL('../../app/app.json', import.meta.url), 'utf8')).expo
 const LOCALES = ['de-DE', 'en-US']
 /** Base plan on Play → subscription in the App Store. */
@@ -177,5 +179,19 @@ if (create) {
     }
     if (offer.state === 'DRAFT') await play('POST', `${path}/trial:activate`, {})
   }
+  await show()
+}
+
+/** Puts every pack and Plus plan on sale or takes them off; texts, prices and the trial stay. */
+if (sell !== null) {
+  const [verb, target] = sell ? ['activate', 'ACTIVE'] : ['deactivate', 'INACTIVE']
+  for (const { productId, purchaseOptions } of (await play('GET', 'oneTimeProducts'))?.oneTimeProducts ?? []) {
+    const requests = purchaseOptions
+      .filter((o) => o.state !== target)
+      .map((o) => ({ [`${verb}PurchaseOptionRequest`]: { packageName: app.android.package, productId, purchaseOptionId: o.purchaseOptionId } }))
+    if (requests.length) await play('POST', `oneTimeProducts/${productId}/purchaseOptions:batchUpdateStates`, { requests })
+  }
+  for (const s of (await play('GET', 'subscriptions'))?.subscriptions ?? [])
+    for (const b of (s.basePlans ?? []).filter((b) => b.state !== target)) await play('POST', `subscriptions/${s.productId}/basePlans/${b.basePlanId}:${verb}`, {})
   await show()
 }
