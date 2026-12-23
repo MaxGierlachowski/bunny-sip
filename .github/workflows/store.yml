@@ -2,6 +2,8 @@ name: Store listings
 
 # Uploads the store texts and graphics from store/ (metadata, graphics, screenshots) to App Store Connect and Google Play.
 # Creates the App Store version if needed, but never submits for review and never touches a Play track or release.
+# play-products creates missing in-app products and the Plus subscription in Google Play from App Store Connect
+# (play-products-check only lists both); it never changes an existing one.
 # Uses the shared secrets ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 and PLAY_SERVICE_ACCOUNT_JSON. Started by hand.
 
 on:
@@ -10,7 +12,7 @@ on:
       store:
         description: Which store to update
         type: choice
-        options: [both, app-store, google-play]
+        options: [both, app-store, google-play, play-products-check, play-products]
         default: both
 
 permissions:
@@ -27,7 +29,7 @@ jobs:
           node-version: 24
 
       - name: App Store Connect
-        if: inputs.store != 'google-play'
+        if: inputs.store == 'both' || inputs.store == 'app-store'
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -35,7 +37,16 @@ jobs:
         run: node store/scripts/upload-ios.mjs
 
       - name: Google Play
-        if: inputs.store != 'app-store'
+        if: inputs.store == 'both' || inputs.store == 'google-play'
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: node store/scripts/upload-play.mjs
+
+      - name: Google Play products
+        if: startsWith(inputs.store, 'play-products')
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node store/scripts/play-products.mjs ${{ inputs.store == 'play-products' && '--create' || '' }}
