@@ -16,7 +16,7 @@ import {
 import type { Env } from './app.ts'
 import { transaction, type Db } from './db.ts'
 import { background, pushBody, type PushSender } from './push.ts'
-import { Limiter, tooMany } from './security.ts'
+import { Limiter, tooMany } from '@mxgi/app-kit/server'
 import { storeState } from './store.ts'
 import type { SyncActivity } from './sync.ts'
 
@@ -133,7 +133,7 @@ function notify(db: Db, push: PushSender, toId: string, fromId: string, kind: Pu
     const message = { title, body: pushBody(kind, lang, n), data: { kind, friendId: fromId } }
     background(
       push.send(token, message).then((result) => {
-        if (result === 'invalid') db.prepare('DELETE FROM push_tokens WHERE token = ?').run(token)
+        if (result === 'gone') db.prepare('DELETE FROM push_tokens WHERE token = ?').run(token)
       }),
     )
   }

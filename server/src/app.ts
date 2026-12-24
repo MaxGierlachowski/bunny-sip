@@ -9,7 +9,7 @@ import { CLIENT_IP_HEADER, WATCH_CLIENT, createAuth, migrateAuth, trustedOrigins
 import type { Db } from './db.ts'
 import { announceActivity, friendRoutes } from './friends.ts'
 import { noPush, type PushSender } from './push.ts'
-import { Limiter, clientIp, tooMany } from './security.ts'
+import { Limiter, clientIp, tooMany } from '@mxgi/app-kit/server'
 import { storeRoutes, type StoreOptions } from './store.ts'
 import { supportRoutes, type SupportOptions } from './support.ts'
 import { EntryLimitError, deleteUserData, sync, syncRequestSchema } from './sync.ts'

@@ -23,5 +23,7 @@ module.exports = ({ config }) => {
     android.blockedPermissions = [...android.blockedPermissions, BILLING]
     plugins = JSON.parse(JSON.stringify(plugins).replaceAll('Bunny Sip Plus', 'Bunny Sip Quick').replaceAll(' (Plus)', ''))
   }
-  return { ...config, android, plugins: [...plugins, ['@mxgi/app-kit/app.plugin.js', { androidSigning: true }]] }
+  // The same as App Privacy in App Store Connect (store/app-store.md). app.json adds purchases, which analytics uses too.
+  const privacy = { analytics: 'linked', linked: ['EmailAddress', 'Name', 'Health', 'PurchaseHistory', 'UserID', 'CustomerSupport'] }
+  return { ...config, android, plugins: [...plugins, ['@mxgi/app-kit/app.plugin.js', { androidSigning: true, privacy }]] }
 }

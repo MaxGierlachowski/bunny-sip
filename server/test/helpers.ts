@@ -14,14 +14,14 @@ export async function testApp(options: AppOptions = {}) {
   return { app, db }
 }
 
-/** A push sender that records messages; tokens in `invalid` answer 'invalid' like FCM for an uninstalled app. */
+/** A push sender that records messages; tokens in `invalid` answer 'gone' like FCM for an uninstalled app. */
 export function fakePush() {
   const sent: { token: string; message: PushMessage }[] = []
   const invalid = new Set<string>()
   const sender: PushSender = {
     send: async (token, message) => {
       sent.push({ token, message })
-      return invalid.has(token) ? 'invalid' : 'ok'
+      return invalid.has(token) ? 'gone' : 'ok'
     },
   }
   return { sender, sent, invalid }

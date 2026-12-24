@@ -12,7 +12,7 @@ import type { BoxResult, PlusStatus, Settings, StoreState } from '../../shared/t
 import { trackPurchase, type AnalyticsOptions } from './analytics.ts'
 import type { Env } from './app.ts'
 import { transaction, type Db } from './db.ts'
-import { Limiter, tooMany } from './security.ts'
+import { Limiter, tooMany } from '@mxgi/app-kit/server'
 
 export type StoreOptions = {
   /** REVENUECAT_WEBHOOK_SECRET: the Authorization value set for the webhook in RevenueCat. Without it the webhook answers 503. */

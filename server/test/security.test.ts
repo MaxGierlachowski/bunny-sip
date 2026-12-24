@@ -6,12 +6,10 @@ import { test } from 'node:test'
 import { createApp } from '../src/app.ts'
 import { DEV_ORIGINS, resolveSecret, trustedOrigins } from '../src/auth.ts'
 import { openDb, purgeExpired } from '../src/db.ts'
-import { clientIp, isPrivateAddress, Limiter } from '../src/security.ts'
 import { MAX_ENTRIES_PER_USER } from '../src/sync.ts'
 import { emptyStore, entry, get, pairWatch, post, signUp, syncAs, testApp, type App } from './helpers.ts'
 
 const SECRET = 'test-secret-that-is-long-enough-1234567890'
-const headers = (h: Record<string, string>) => new Headers(h)
 
 /** A request as if it came over a socket from `peer` (app.request() alone has no socket). */
 function from(app: App, peer: string, path: string, body: unknown, extra: Record<string, string> = {}) {
@@ -29,20 +27,6 @@ function withEnv<T>(name: string, value: string, fn: () => T): T {
     else process.env[name] = old
   }
 }
-
-test('private addresses', () => {
-  for (const ip of ['10.0.1.2', '172.18.0.5', '192.168.1.1', '127.0.0.1', '::1', '::ffff:10.0.0.3', 'fd00::1']) assert.ok(isPrivateAddress(ip), ip)
-  for (const ip of ['203.0.113.5', '172.32.0.1', '2001:db8::1', '::ffff:8.8.8.8', 'garbage', '']) assert.ok(!isPrivateAddress(ip), ip)
-})
-
-test('proxy headers only count with TRUST_PROXY and a proxy on a private network', () => {
-  const spoofed = headers({ 'x-real-ip': '198.51.100.7', 'x-forwarded-for': '1.1.1.1, 198.51.100.8' })
-  assert.equal(clientIp('172.18.0.2', spoofed, true), '198.51.100.7')
-  assert.equal(clientIp('172.18.0.2', headers({ 'x-forwarded-for': '1.1.1.1, 198.51.100.8' }), true), '198.51.100.8', 'last hop, not the client supplied one')
-  assert.equal(clientIp('203.0.113.5', spoofed, true), '203.0.113.5', 'port exposed directly: ignore the headers')
-  assert.equal(clientIp('172.18.0.2', spoofed, false), '172.18.0.2')
-  assert.equal(clientIp('172.18.0.2', headers({ 'x-real-ip': 'not-an-ip' }), true), '172.18.0.2')
-})
 
 test('a directly exposed port cannot dodge the sign in limit with X-Real-IP', async () => {
   const app = await createApp(openDb(':memory:'), { secret: SECRET, log: false, trustProxy: true })
@@ -66,18 +50,6 @@ test('an account is locked for a while after 10 failed sign ins, even from many 
   // Other accounts are not affected.
   const other = await signUp(app)
   assert.equal((await from(app, '172.18.0.2', '/api/auth/sign-in/email', { email: other.email, password: other.password }, { 'x-real-ip': '198.51.100.99' })).status, 200)
-})
-
-test('limiter: counts per key, resets after the window', () => {
-  const limiter = new Limiter(2, 1000)
-  limiter.hit('a', 0)
-  assert.equal(limiter.retryAfter('a', 10), 0)
-  limiter.hit('a', 10)
-  assert.equal(limiter.retryAfter('a', 10), 1)
-  assert.equal(limiter.retryAfter('b', 10), 0)
-  assert.equal(limiter.retryAfter('a', 1000), 0)
-  limiter.reset('a')
-  assert.equal(limiter.retryAfter('a', 20), 0)
 })
 
 test('API routes are rate limited per account', async () => {

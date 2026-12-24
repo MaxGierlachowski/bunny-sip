@@ -1,22 +1,9 @@
-import { chmodSync, mkdirSync } from 'node:fs'
-import { join } from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import { openSqlite } from '@mxgi/app-kit/sqlite'
 
 /** Opens the SQLite database in DATA_DIR (":memory:" in tests) and applies the sync schema. Better Auth adds its own tables. */
 export function openDb(dataDir = process.env.DATA_DIR ?? './data') {
-  let file = ':memory:'
-  if (dataDir !== ':memory:') {
-    mkdirSync(dataDir, { recursive: true, mode: 0o700 })
-    file = join(dataDir, 'bunny-sip.db')
-  }
-  const db = new DatabaseSync(file)
-  // Password hashes and session tokens: readable by the server user only (WAL files inherit this mode).
-  if (file !== ':memory:') chmodSync(file, 0o600)
+  const db = openSqlite(dataDir, 'bunny-sip.db')
   db.exec(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA foreign_keys = ON;
-    PRAGMA busy_timeout = 5000;
-
     CREATE TABLE IF NOT EXISTS entries (
       user_id TEXT NOT NULL,
       id TEXT NOT NULL,
