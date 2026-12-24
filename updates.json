@@ -1,0 +1,12 @@
+{
+  "id": "io.mxgi.bunnysip",
+  "appId": "6849896880",
+  "testflight": {
+    "ios": {
+      "version": "0.2.0",
+      "build": "43",
+      "minOs": "16.4",
+      "expires": "2027-03-24T05:05:23-07:00"
+    }
+  }
+}
