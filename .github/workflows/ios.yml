@@ -11,6 +11,8 @@ name: iOS
 #   secret   IOS_DIST_P12      the shared Apple Distribution certificate (.p12, base64), with IOS_DIST_PASSWORD
 #   variable PURCHASES         `on` sells Plus, coins and boxes; unset (default) hides them all.
 #   variable RC_IOS_KEY        RevenueCat's public App Store SDK key (appl_...). Without it the build sells nothing.
+# After an upload the job "testflight" waits until testers can install the build and publishes its number in
+# testflight.json on the branch testflight, where installed TestFlight copies look for updates (docs/updates.md).
 # The app record (bundle id io.mxgi.bunnysip) has to exist in App Store Connect before the first upload.
 
 on:
@@ -25,14 +27,17 @@ on:
 permissions:
   contents: read
 
+# An upload started by hand has a group of its own: a merge to main must not cancel it while it waits for Apple.
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   ios:
     runs-on: macos-26
     timeout-minutes: 90
+    outputs:
+      uploaded: ${{ env.UPLOAD }}
     defaults:
       run:
         working-directory: app
@@ -73,3 +78,34 @@ jobs:
           IOS_DIST_P12: ${{ secrets.IOS_DIST_P12 }}
           IOS_DIST_PASSWORD: ${{ secrets.IOS_DIST_PASSWORD }}
         run: ../.github/scripts/ios-build.sh upload
+
+  testflight:
+    needs: ios
+    if: needs.ios.outputs.uploaded == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Wait until testers can install the build
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node .github/scripts/testflight-build.mjs > "$RUNNER_TEMP/testflight.json"
+      # A branch with this one file and no history. No workflow listens to it, and pushes with GITHUB_TOKEN start none.
+      - name: Publish the build number
+        run: |
+          cat "$RUNNER_TEMP/testflight.json"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --orphan testflight
+          cp "$RUNNER_TEMP/testflight.json" testflight.json
+          git add testflight.json
+          git commit -m "TestFlight build ${{ github.run_number }}"
+          git push --force origin testflight

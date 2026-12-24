@@ -298,6 +298,7 @@ const LICENCES = [
   ['React Native, Expo, Expo Router', 'MIT'],
   ['React Native Reanimated, Gesture Handler, Screens, SVG', 'MIT'],
   ['React Native Skia', 'MIT'],
+  ['expo-in-app-updates', 'MIT'],
   ['Zustand, sonner-native, Uniwind, Tailwind CSS', 'MIT'],
   ['Lucide Icons', 'ISC'],
   ['Nunito, Fredoka', 'SIL Open Font License 1.1'],
