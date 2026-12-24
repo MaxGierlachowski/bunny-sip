@@ -12,16 +12,16 @@ name: iOS
 #   variable PURCHASES         `on` sells Plus, coins and boxes; unset (default) hides them all.
 #   variable RC_IOS_KEY        RevenueCat's public App Store SDK key (appl_...). Without it the build sells nothing.
 # After an upload the job "testflight" waits until testers can install the build and publishes its number in
-# testflight.json on the branch testflight, where installed TestFlight copies look for updates (docs/updates.md).
+# updates.json on the branch app-updates, where installed TestFlight copies look for updates (docs/updates.md).
 # The app record (bundle id io.mxgi.bunnysip) has to exist in App Store Connect before the first upload.
 
 on:
   push:
     branches: [main]
-    paths: [app/**, shared/**, .github/workflows/ios.yml, .github/scripts/ios-build.sh]
+    paths: [app/**, shared/**, .github/workflows/ios.yml]
     tags: ['[0-9]*']
   pull_request:
-    paths: [app/**, shared/**, .github/workflows/ios.yml, .github/scripts/ios-build.sh]
+    paths: [app/**, shared/**, .github/workflows/ios.yml]
   workflow_dispatch:
 
 permissions:
@@ -42,8 +42,12 @@ jobs:
       run:
         working-directory: app
     env:
-      RELEASE: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
       UPLOAD: ${{ (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') && secrets.ASC_KEY_P8 != '' && secrets.IOS_DIST_P12 != '' && vars.APPLE_TEAM_ID != '' }}
+      EXPO_PUBLIC_RELEASE: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+      EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}
+      EXPO_PUBLIC_ANALYTICS_URL: ${{ vars.ANALYTICS_URL || 'https://analytics.hosting.home.mxgi.io/api' }}
+      EXPO_PUBLIC_PURCHASES: ${{ vars.PURCHASES }}
+      EXPO_PUBLIC_RC_IOS_KEY: ${{ vars.RC_IOS_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,28 +60,17 @@ jobs:
       - run: npm run typecheck
       - run: npx expo prebuild --platform ios
 
-      - name: Compile check (unsigned)
-        if: env.UPLOAD != 'true'
-        env:
-          EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}
-        run: ../.github/scripts/ios-build.sh check
-
-      - name: Sign and upload to TestFlight
-        if: env.UPLOAD == 'true'
-        env:
-          EXPO_PUBLIC_RELEASE: ${{ env.RELEASE }}
-          EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://bunny-sip.hosting.home.mxgi.io' }}
-          EXPO_PUBLIC_ANALYTICS_URL: ${{ vars.ANALYTICS_URL || 'https://analytics.hosting.home.mxgi.io/api' }}
-          EXPO_PUBLIC_PURCHASES: ${{ vars.PURCHASES }}
-          EXPO_PUBLIC_RC_IOS_KEY: ${{ vars.RC_IOS_KEY }}
-          BUILD_NUMBER: ${{ github.run_number }}
-          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          IOS_DIST_P12: ${{ secrets.IOS_DIST_P12 }}
-          IOS_DIST_PASSWORD: ${{ secrets.IOS_DIST_PASSWORD }}
-        run: ../.github/scripts/ios-build.sh upload
+      - name: Compile check, or sign and upload to TestFlight
+        uses: MaxGierlachowski/app-kit/actions/ios-build@v0.1.0
+        with:
+          mode: ${{ env.UPLOAD == 'true' && 'upload' || 'check' }}
+          build-number: ${{ github.run_number }}
+          team-id: ${{ vars.APPLE_TEAM_ID }}
+          asc-key-id: ${{ secrets.ASC_KEY_ID }}
+          asc-issuer-id: ${{ secrets.ASC_ISSUER_ID }}
+          asc-key: ${{ secrets.ASC_KEY_P8 }}
+          certificate: ${{ secrets.IOS_DIST_P12 }}
+          certificate-password: ${{ secrets.IOS_DIST_PASSWORD }}
 
   testflight:
     needs: ios
@@ -88,24 +81,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Wait until testers can install the build
-        env:
-          BUILD_NUMBER: ${{ github.run_number }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: node .github/scripts/testflight-build.mjs > "$RUNNER_TEMP/testflight.json"
       # A branch with this one file and no history. No workflow listens to it, and pushes with GITHUB_TOKEN start none.
-      - name: Publish the build number
-        run: |
-          cat "$RUNNER_TEMP/testflight.json"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch --orphan testflight
-          cp "$RUNNER_TEMP/testflight.json" testflight.json
-          git add testflight.json
-          git commit -m "TestFlight build ${{ github.run_number }}"
-          git push --force origin testflight
+      - uses: MaxGierlachowski/app-kit/actions/update-feed@v0.1.0
+        with:
+          bundle-id: io.mxgi.bunnysip
+          wait-for: ${{ github.run_number }}
+          asc-key-id: ${{ secrets.ASC_KEY_ID }}
+          asc-issuer-id: ${{ secrets.ASC_ISSUER_ID }}
+          asc-key: ${{ secrets.ASC_KEY_P8 }}

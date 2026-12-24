@@ -11,10 +11,7 @@
       "bundleIdentifier": "io.mxgi.bunnysip",
       "supportsTablet": false,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false,
-        "LSApplicationQueriesSchemes": [
-          "itms-beta"
-        ]
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {

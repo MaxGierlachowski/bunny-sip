@@ -9,7 +9,7 @@ const SECRET = 'webhook-secret'
 
 /** A tiny in-memory Chatwoot client API: contacts, conversations and messages. */
 function fakeChatwoot() {
-  const contacts = new Map<string, { identifier: string; email?: string }>()
+  const contacts = new Map<string, { identifier: string; email?: string; custom_attributes?: Record<string, string> }>()
   const conversations: { id: number; source: string; status: string; messages: object[] }[] = []
   const calls: string[] = []
   const fetchFn = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -27,7 +27,7 @@ function fakeChatwoot() {
       return json({ source_id: source })
     }
     if ((m = path.match(/^\/contacts\/([^/]+)$/)) && method === 'PATCH') {
-      contacts.get(m[1])!.email = body.email
+      Object.assign(contacts.get(m[1])!, body)
       return json({})
     }
     if ((m = path.match(/^\/contacts\/([^/]+)\/conversations$/))) {
@@ -88,7 +88,10 @@ test('a message creates a signed contact and a conversation, the next one reuses
   assert.equal(messages[0].fromTeam, false)
   assert.equal(chatwoot.contacts.size, 1)
   assert.equal(chatwoot.conversations.length, 1)
-  assert.equal([...chatwoot.contacts.values()][0].email, 'lena@example.com')
+  // Never the real e-mail field: Chatwoot joins contacts by it, and nobody checked that the address is theirs.
+  const [contact] = chatwoot.contacts.values()
+  assert.equal(contact.email, undefined)
+  assert.deepEqual(contact.custom_attributes, { contact_email: 'lena@example.com' })
 })
 
 test('a resolved conversation starts a new one', async () => {

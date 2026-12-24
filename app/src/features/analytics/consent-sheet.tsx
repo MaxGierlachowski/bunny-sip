@@ -2,22 +2,21 @@ import { useRef } from 'react'
 import { Linking, Pressable, View } from 'react-native'
 import { Button, Sheet, Text } from '@/components/ui'
 import { PRIVACY_URL } from '@/features/plus/legal'
-import { analyticsAvailable, useAnalytics } from '@/lib/analytics'
+import { analyticsAvailable, setConsent, useAnalytics } from '@/lib/analytics'
 import { PURCHASES } from '@/lib/flags'
 import { t } from '@/lib/lang'
 import { useApp } from '@/store'
 
 /** Asks once whether usage data may be sent. Both answers are equally easy; closing the sheet counts as no. */
 export function ConsentSheet() {
-  const consent = useAnalytics((s) => s.consent)
-  const setConsent = useAnalytics((s) => s.setConsent)
+  const { consent } = useAnalytics()
   const agreed = useRef(false)
   const name = useApp((s) => s.settings.bunnyName) || 'Hops'
   if (!analyticsAvailable || consent !== null) return null
   return (
     <Sheet
       open
-      onOpenChange={(open) => !open && setConsent(agreed.current)}
+      onOpenChange={(open) => !open && void setConsent(agreed.current)}
       title={t(`Hilfst du ${name} beim Besserwerden?`, `Help ${name} get better?`)}
       closeLabel={t('Schließen', 'Close')}
       footer={(close) => (

@@ -1,11 +1,11 @@
 import * as purchases from '@/lib/purchases'
-import { useAnalytics } from '@/lib/analytics'
+import { analytics } from '@/lib/analytics'
 import { authed, useAuth } from '@/lib/auth'
 import { usePlusStore } from './state'
 import { hasOfficialAccount, refreshStore } from './store-api'
 import { cancelTrialReminderUnlessTrial } from './trial-reminder'
 
-const linkAnalytics = () => void purchases.setAnalyticsId(useAnalytics.getState().id).catch(() => undefined)
+const linkAnalytics = () => void purchases.setAnalyticsId(analytics.getState().id).catch(() => undefined)
 
 /** The running identify(): resolves to the account id RevenueCat was logged in with, null when anonymous. */
 let identifying: Promise<string | null> = Promise.resolve(null)
@@ -52,8 +52,12 @@ export function startPurchases(): () => void {
     identifying.catch(() => undefined)
   }
   run()
-  const stopAnalytics = useAnalytics.subscribe((s, prev) => {
-    if (s.id !== prev.id) linkAnalytics()
+  let linked = analytics.getState().id
+  const stopAnalytics = analytics.subscribe(() => {
+    const { id } = analytics.getState()
+    if (id === linked) return
+    linked = id
+    linkAnalytics()
   })
   const stopAuth = useAuth.subscribe((s, prev) => {
     if (s.token !== prev.token || s.serverUrl !== prev.serverUrl) run()

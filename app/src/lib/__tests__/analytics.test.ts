@@ -1,6 +1,5 @@
 import type * as Analytics from '../analytics'
 
-jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual('node:crypto').randomUUID() }))
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItem: async () => null, setItem: async () => undefined, removeItem: async () => undefined } }))
 
 const API = 'https://analytics.example/api'
@@ -30,17 +29,17 @@ beforeEach(() => {
 })
 
 test('sends nothing before the user agrees, then everything in order under a random id', async () => {
-  const { track, useAnalytics } = await load(API)
+  const { analytics, track } = await load(API)
   track('app_installed')
   track('onboarding_step', { step: 'hello' })
   await settle()
   expect(fetchMock).not.toHaveBeenCalled()
 
-  useAnalytics.getState().setConsent(true)
+  void analytics.setConsent(true)
   await settle()
-  const { id, queue } = useAnalytics.getState()
+  const { id } = analytics.getState()
   expect(id).toMatch(/^[0-9a-f-]{36}$/)
-  expect(queue).toEqual([])
+  expect(analytics.pending()).toEqual([])
   expect(sent().map((e) => [e.name, e.profileId])).toEqual([
     ['app_installed', id],
     ['onboarding_step', id],
@@ -50,45 +49,45 @@ test('sends nothing before the user agrees, then everything in order under a ran
 })
 
 test('a no drops what was collected and stops tracking; the id is gone after a withdrawal', async () => {
-  const { track, useAnalytics } = await load(API)
+  const { analytics, track } = await load(API)
   track('app_installed')
-  useAnalytics.getState().setConsent(false)
+  void analytics.setConsent(false)
   track('app_opened')
   await settle()
   expect(fetchMock).not.toHaveBeenCalled()
-  expect(useAnalytics.getState().queue).toEqual([])
+  expect(analytics.pending()).toEqual([])
 
-  useAnalytics.getState().setConsent(true)
-  const first = useAnalytics.getState().id
-  useAnalytics.getState().setConsent(false)
-  expect(useAnalytics.getState().id).toBeNull()
-  useAnalytics.getState().setConsent(true)
-  expect(useAnalytics.getState().id).not.toBe(first)
+  void analytics.setConsent(true)
+  const first = analytics.getState().id
+  void analytics.setConsent(false)
+  expect(analytics.getState().id).toBeNull()
+  void analytics.setConsent(true)
+  expect(analytics.getState().id).not.toBe(first)
 })
 
 test('keeps events while offline or the server is down, drops refused ones', async () => {
-  const { flushAnalytics, track, useAnalytics } = await load(API)
-  useAnalytics.getState().setConsent(true)
+  const { analytics, track } = await load(API)
+  void analytics.setConsent(true)
   fetchMock.mockRejectedValueOnce(new Error('offline'))
   track('app_opened')
   await settle()
-  expect(useAnalytics.getState().queue).toHaveLength(1)
+  expect(analytics.pending()).toHaveLength(1)
 
   fetchMock.mockResolvedValueOnce(answer(503))
-  await flushAnalytics()
-  expect(useAnalytics.getState().queue).toHaveLength(1)
+  await analytics.flush()
+  expect(analytics.pending()).toHaveLength(1)
 
   fetchMock.mockResolvedValueOnce(answer(400))
-  await flushAnalytics()
-  expect(useAnalytics.getState().queue).toEqual([])
+  await analytics.flush()
+  expect(analytics.pending()).toEqual([])
 })
 
 test('builds without an analytics server track nothing', async () => {
-  const { analyticsAvailable, track, useAnalytics } = await load()
-  useAnalytics.getState().setConsent(true)
+  const { analytics, analyticsAvailable, track } = await load()
+  void analytics.setConsent(true)
   track('app_opened')
   await settle()
   expect(analyticsAvailable).toBe(false)
   expect(fetchMock).not.toHaveBeenCalled()
-  expect(useAnalytics.getState().queue).toEqual([])
+  expect(analytics.pending()).toEqual([])
 })
