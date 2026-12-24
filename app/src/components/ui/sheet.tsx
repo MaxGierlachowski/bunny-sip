@@ -6,9 +6,13 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
 import { ScopedVariables } from 'uniwind'
+import { create } from 'zustand'
 import { ChristmasContext, christmasVariables } from '@/theme/colors'
 import { Icon } from './icon'
 import { Text } from './text'
+
+/** How many sheets are on screen; the update prompt waits until there are none. */
+export const useOpenSheets = create<number>()(() => 0)
 
 /** Closes the sheet with its slide out; `after` runs once it is gone. */
 const NO_VARIABLES = {}
@@ -53,6 +57,12 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
   const laidOut = useSharedValue(false)
 
   if (open && !visible) setVisible(true)
+
+  useEffect(() => {
+    if (!visible) return
+    useOpenSheets.setState((n) => n + 1)
+    return () => useOpenSheets.setState((n) => n - 1)
+  }, [visible])
 
   const finishClose = () => {
     laidOut.set(false)

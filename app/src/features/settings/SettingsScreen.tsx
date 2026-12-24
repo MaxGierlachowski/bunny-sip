@@ -10,7 +10,7 @@ import { enableFriendPush } from '@/features/friends/push'
 import { checkSupport, useSupport } from '@/features/support/data'
 import { canOpenStorePage, openStorePage } from '@/features/support/review'
 import { SyncRow } from '@/features/sync/SyncRow'
-import { analyticsAvailable, useAnalytics } from '@/lib/analytics'
+import { analyticsAvailable, setConsent, useAnalytics } from '@/lib/analytics'
 import { canSelfUpdate, currentRelease } from '@/lib/appUpdate'
 import { locale } from '@/features/today/format'
 import { useSession } from '@/lib/auth'
@@ -214,8 +214,7 @@ function HelpSection() {
 function AppSection() {
   const haptics = usePrefs((s) => s.haptics)
   const setHaptics = usePrefs((s) => s.setHaptics)
-  const consent = useAnalytics((s) => s.consent)
-  const setConsent = useAnalytics((s) => s.setConsent)
+  const { consent } = useAnalytics()
   const exportData = async () => {
     try {
       if (!(await exportCsv())) toast(t('Teilen ist auf diesem Gerät nicht möglich.', 'Sharing is not available on this device.'))
@@ -239,7 +238,7 @@ function AppSection() {
           iconColor="primary"
           title={t('Nutzungsdaten teilen', 'Share usage data')}
           subtitle={t('Hilft uns, Bunny Sip besser zu machen', 'Helps us make Bunny Sip better')}
-          toggle={{ value: consent === true, onValueChange: setConsent }}
+          toggle={{ value: consent === true, onValueChange: (value) => void setConsent(value) }}
         />
       )}
       {Platform.OS === 'android' && (
@@ -298,6 +297,7 @@ const LICENCES = [
   ['React Native, Expo, Expo Router', 'MIT'],
   ['React Native Reanimated, Gesture Handler, Screens, SVG', 'MIT'],
   ['React Native Skia', 'MIT'],
+  ['expo-in-app-updates', 'MIT'],
   ['Zustand, sonner-native, Uniwind, Tailwind CSS', 'MIT'],
   ['Lucide Icons', 'ISC'],
   ['Nunito, Fredoka', 'SIL Open Font License 1.1'],

@@ -49,30 +49,15 @@ jobs:
       EXPO_PUBLIC_ANALYTICS_URL: ${{ vars.ANALYTICS_URL || 'https://analytics.hosting.home.mxgi.io/api' }}
       EXPO_PUBLIC_PURCHASES: ${{ vars.PURCHASES }}
       EXPO_PUBLIC_RC_ANDROID_KEY: ${{ vars.RC_ANDROID_KEY }}
-      HAS_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
-      # SHA-256 of the shared upload key (alias upload), the same for all apps of the account.
-      UPLOAD_KEY_SHA256: B1:89:55:61:EE:04:8A:97:46:43:99:C8:E5:62:08:DE:4B:1A:B0:1F:50:EF:C3:C9:E1:92:57:F8:66:C7:B9:15
     steps:
       - uses: actions/checkout@v4
 
-      - name: Upload key
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_PASSWORD are missing in the repository secrets"
-            exit 1
-          fi
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.p12"
-          {
-            echo "BUNNY_STORE_FILE=$RUNNER_TEMP/upload.p12"
-            echo "BUNNY_STORE_PASSWORD=$STORE_PASSWORD"
-            echo "BUNNY_KEY_ALIAS=${KEY_ALIAS:-upload}"
-            echo "BUNNY_KEY_PASSWORD=$KEY_PASSWORD"
-          } >> "$GITHUB_ENV"
+      - uses: MaxGierlachowski/app-kit/actions/android-signing@v0.1.0
+        with:
+          keystore: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          store-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
       - uses: actions/setup-node@v4
         with:
@@ -93,30 +78,10 @@ jobs:
         working-directory: app/android
         run: ./gradlew bundleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon
 
-      - name: Check bundle
-        run: |
-          aab=android/app/build/outputs/bundle/release/app-release.aab
-          fingerprint=$(keytool -printcert -jarfile "$aab" | grep -m1 'SHA256:' | awk '{print $2}')
-          echo "Signed with $fingerprint, $(du -h "$aab" | cut -f1)"
-          if [ "$fingerprint" != "$UPLOAD_KEY_SHA256" ]; then
-            echo "::error::Bundle is not signed with the shared upload key ($UPLOAD_KEY_SHA256)"
-            exit 1
-          fi
-          mv "$aab" "android/bunny-sip-${{ inputs.release }}.aab"
-
-      - uses: actions/upload-artifact@v4
+      - uses: MaxGierlachowski/app-kit/actions/play-upload@v0.1.0
         with:
-          name: bunny-sip-${{ inputs.release }}-play
-          path: app/android/bunny-sip-${{ inputs.release }}.aab
-          retention-days: 30
-
-      - name: Upload to the internal test
-        if: env.HAS_SERVICE_ACCOUNT == 'true'
-        uses: r0adkll/upload-google-play@v1.1.3
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: io.mxgi.bunnysip
-          releaseFiles: app/android/bunny-sip-${{ inputs.release }}.aab
-          releaseName: ${{ inputs.release }}
-          track: internal
+          package: io.mxgi.bunnysip
+          name: bunny-sip-${{ inputs.release }}
+          release-name: ${{ inputs.release }}
+          service-account: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           status: ${{ inputs.status }}

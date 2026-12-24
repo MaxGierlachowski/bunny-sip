@@ -23,5 +23,5 @@ module.exports = ({ config }) => {
     android.blockedPermissions = [...android.blockedPermissions, BILLING]
     plugins = JSON.parse(JSON.stringify(plugins).replaceAll('Bunny Sip Plus', 'Bunny Sip Quick').replaceAll(' (Plus)', ''))
   }
-  return { ...config, android, plugins: [...plugins, './plugins/withUploadSigning'] }
+  return { ...config, android, plugins: [...plugins, ['@mxgi/app-kit/app.plugin.js', { androidSigning: true }]] }
 }

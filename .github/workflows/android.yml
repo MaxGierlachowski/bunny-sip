@@ -27,7 +27,6 @@ concurrency:
 
 env:
   RELEASE: ${{ inputs.release || (github.ref_type == 'tag' && github.ref_name) || '' }}
-  KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
 
 jobs:
   phone:
@@ -54,21 +53,14 @@ jobs:
       - run: npm test -- --ci
       - run: npx expo prebuild --platform android --no-install
 
-      - name: Require the upload key for releases
-        # A release signed with the public debug key could be replaced by anyone. Test builds may use it.
-        if: env.RELEASE != '' && env.KEYSTORE == ''
-        run: |
-          echo "::error::Set the secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD before publishing a release (see README)."
-          exit 1
-
-      - name: Signing key
-        if: env.KEYSTORE != ''
-        run: |
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          echo "BUNNY_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
-          echo "BUNNY_STORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
-          echo "BUNNY_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}" >> "$GITHUB_ENV"
-          echo "BUNNY_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}" >> "$GITHUB_ENV"
+      - uses: MaxGierlachowski/app-kit/actions/android-signing@v0.1.0
+        with:
+          keystore: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          store-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          # A release signed with the public debug key could be replaced by anyone. Test builds may use it.
+          required: ${{ env.RELEASE != '' }}
 
       - name: Build release APK
         working-directory: app/android
@@ -106,21 +98,14 @@ jobs:
         # Current AndroidX needs compileSdk 37.2, which the runner image may not have yet.
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" > /dev/null
 
-      - name: Require the upload key for releases
-        # A release signed with the public debug key could be replaced by anyone. Test builds may use it.
-        if: env.RELEASE != '' && env.KEYSTORE == ''
-        run: |
-          echo "::error::Set the secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD before publishing a release (see README)."
-          exit 1
-
-      - name: Signing key
-        if: env.KEYSTORE != ''
-        run: |
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          echo "BUNNY_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
-          echo "BUNNY_STORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
-          echo "BUNNY_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}" >> "$GITHUB_ENV"
-          echo "BUNNY_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}" >> "$GITHUB_ENV"
+      - uses: MaxGierlachowski/app-kit/actions/android-signing@v0.1.0
+        with:
+          keystore: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          store-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          # A release signed with the public debug key could be replaced by anyone. Test builds may use it.
+          required: ${{ env.RELEASE != '' }}
 
       - name: Build and test
         env:

@@ -8,7 +8,7 @@ plugins {
 // versionCode so phone and watch builds of io.mxgi.bunnysip never collide.
 val releaseNumber = providers.environmentVariable("BUNNY_RELEASE").orNull?.toIntOrNull() ?: 1
 val apiUrl = providers.gradleProperty("bunnyApiUrl").orNull.orEmpty().trimEnd('/')
-val uploadStore = providers.environmentVariable("BUNNY_STORE_FILE").orNull
+val uploadStore = providers.environmentVariable("ANDROID_UPLOAD_STORE_FILE").orNull
 
 android {
     namespace = "app.bunnysip.wear"
@@ -36,9 +36,9 @@ android {
         }
         if (uploadStore != null) create("upload") {
             storeFile = file(uploadStore)
-            storePassword = System.getenv("BUNNY_STORE_PASSWORD")
-            keyAlias = System.getenv("BUNNY_KEY_ALIAS") ?: "upload"
-            keyPassword = System.getenv("BUNNY_KEY_PASSWORD")
+            storePassword = System.getenv("ANDROID_UPLOAD_STORE_PASSWORD")
+            keyAlias = System.getenv("ANDROID_UPLOAD_KEY_ALIAS") ?: "upload"
+            keyPassword = System.getenv("ANDROID_UPLOAD_KEY_PASSWORD")
         }
     }
 

@@ -40,3 +40,4 @@ or `usePlusShown()`.
 
 Pushing a numeric tag (`001`, `002`, ...) builds the APK in `.github/workflows/android.yml` and publishes a GitHub release.
 Installed apps check `releases/latest` on start and install the new APK themselves (`app/src/lib/appUpdate.ts`).
+Google Play, App Store and TestFlight builds only point to their store's update, see `docs/updates.md`.
