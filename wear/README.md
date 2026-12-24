@@ -27,7 +27,7 @@ into `local.properties` or set `ANDROID_HOME`.
 ```
 
 The APK lands in `app/build/outputs/apk/release/app-release.apk`. Release builds use R8 and are signed with the debug key,
-or with the phone's upload key when `BUNNY_STORE_FILE` and `BUNNY_KEY_PASSWORD` are set (key alias `upload`).
+or with the phone's upload key when `ANDROID_UPLOAD_STORE_FILE` and `ANDROID_UPLOAD_KEY_PASSWORD` are set (key alias `upload`).
 `BUNNY_RELEASE=002` sets `versionName` 002 and `versionCode` 1000002 (watch codes never collide with the phone's).
 CI: `.github/workflows/wear.yml` builds on changes to `wear/` and attaches `bunny-sip-wear-<tag>.apk` to tagged releases.
 

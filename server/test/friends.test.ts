@@ -31,6 +31,10 @@ async function befriend(app: App, a: User, b: User) {
   assert.equal((await post(app, `/api/friends/requests/${a.id}/accept`, {}, b.token)).status, 200)
 }
 
+/** Always later than the last one: the server drops a status of the same millisecond. */
+let lastUpdate = 0
+const nextUpdate = () => new Date((lastUpdate = Math.max(Date.now(), lastUpdate + 1))).toISOString()
+
 function status(patch: Partial<FriendStatus> = {}): FriendStatus {
   return {
     dayKey: '2026-12-07',
@@ -40,7 +44,7 @@ function status(patch: Partial<FriendStatus> = {}): FriendStatus {
     weekWalked: 0.25,
     streakDays: 3,
     coins: 0,
-    updatedAt: new Date().toISOString(),
+    updatedAt: nextUpdate(),
     ...patch,
   }
 }

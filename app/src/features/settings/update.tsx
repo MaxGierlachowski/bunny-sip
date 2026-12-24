@@ -1,6 +1,7 @@
+import type { AppRelease } from '@mxgi/app-kit/apk-update'
 import { create } from 'zustand'
 import { Button } from '@/components/ui/button'
-import { canSelfUpdate, cleanupUpdate, findUpdate, installUpdate, type AppRelease } from '@/lib/appUpdate'
+import { apkUpdater, canSelfUpdate } from '@/lib/appUpdate'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
 
@@ -15,7 +16,7 @@ export async function checkForUpdate(): Promise<AppRelease | null> {
   if (!canSelfUpdate) return null
   useUpdate.setState({ checking: true })
   try {
-    const release = await findUpdate()
+    const release = await apkUpdater.find()
     useUpdate.setState({ release, checked: true })
     return release
   } catch {
@@ -32,7 +33,7 @@ export async function installRelease(release: AppRelease) {
   toast.loading(label(0), { id: TOAST_ID, duration: Infinity })
   let shown = 0
   try {
-    await installUpdate(release, (share) => {
+    await apkUpdater.install(release, (share) => {
       useUpdate.setState({ progress: share })
       if (share - shown < 0.05 && share < 1) return
       shown = share
@@ -49,7 +50,7 @@ export async function installRelease(release: AppRelease) {
 /** On start: remove the last APK, then offer a newer release in a friendly toast (never blocking). */
 export async function offerUpdateOnStart() {
   if (!canSelfUpdate) return
-  cleanupUpdate()
+  apkUpdater.cleanup()
   const release = await checkForUpdate()
   if (!release) return
   toast(t(`Bunny Sip ${release.tag} ist da 🐰`, `Bunny Sip ${release.tag} is here 🐰`), {

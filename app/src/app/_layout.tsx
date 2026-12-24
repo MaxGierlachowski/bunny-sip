@@ -42,7 +42,7 @@ const fonts = {
 export default function RootLayout() {
   const [loaded, error] = useFonts(fonts)
   const appHydrated = useHydrated(useApp)
-  const analyticsHydrated = useHydrated(useAnalytics)
+  const analyticsHydrated = useAnalytics().loaded
   const onboarded = useApp((s) => s.onboarded)
   const colors = useThemeColors()
   useColorThemeVariables()

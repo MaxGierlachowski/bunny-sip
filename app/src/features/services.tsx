@@ -1,14 +1,16 @@
+import { useScreenViews } from '@mxgi/app-kit/screens'
 import { useEffect } from 'react'
-import { startAnalytics, useScreenViews } from '@/features/analytics'
+import { startAnalytics } from '@/features/analytics'
 import { ConsentSheet } from '@/features/analytics/consent-sheet'
 import { startFriends } from '@/features/friends/data'
 import { startPush } from '@/features/friends/push'
 import { startPurchases } from '@/features/plus/service'
 import { startReminders } from '@/features/reminders'
 import { usePrefs } from '@/features/settings/prefs'
-import { startStoreUpdates, StoreUpdatePrompt } from '@/features/settings/store-update'
+import { StoreUpdatePrompt } from '@/features/settings/store-update'
 import { startSupport } from '@/features/support/data'
 import { offerUpdateOnStart } from '@/features/settings/update'
+import { track } from '@/lib/analytics'
 import { startAutoSync } from '@/lib/sync'
 import { startWidgetUpdates } from '@/widgets/update'
 
@@ -29,7 +31,7 @@ import { startWidgetUpdates } from '@/widgets/update'
 export function AppServices() {
   // Subscribing loads the persisted haptics preference.
   usePrefs((s) => s.haptics)
-  useScreenViews()
+  useScreenViews(track)
   useEffect(() => startAnalytics(), [])
   useEffect(() => startAutoSync(), [])
   useEffect(() => startReminders(), [])
@@ -41,7 +43,6 @@ export function AppServices() {
   useEffect(() => {
     void offerUpdateOnStart()
   }, [])
-  useEffect(() => startStoreUpdates(), [])
   return (
     <>
       <ConsentSheet />
