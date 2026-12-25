@@ -185,6 +185,7 @@ Tracking: no. Data linked to the user, used only for App Functionality, collecte
 - Health & Fitness: Health (weight, activity, drinks)
 - Purchases: Purchase History (through RevenueCat)
 - Identifiers: User ID (account id, RevenueCat app user id)
+- User Content: Customer Support (support chat and feedback, with the e-mail address if someone enters it; no account needed)
 
 Also linked to the user (RevenueCat keeps the analytics id next to its user id), used only for Analytics, collected only
 after the user agrees in the app (own OpenPanel server at analytics.hosting.home.mxgi.io, `docs/analytics.md`; no App Tracking Transparency prompt, nothing is shared or combined with
@@ -193,6 +194,8 @@ other companies' data):
 - Usage Data: Product Interaction
 - Purchases: Purchase History
 - Identifiers: Device ID (random analytics id)
+
+The privacy manifest in the app says the same (`privacy` in `app/app.config.js`): change both together.
 
 Not collected: location, contacts, diagnostics, advertising data. No push token on iPhone yet.
 

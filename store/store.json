@@ -1,0 +1,31 @@
+{
+  "bundleId": "io.mxgi.bunnysip",
+  "locales": [
+    "de-DE",
+    "en-US"
+  ],
+  "privacyUrl": "https://maxgierlachowski.github.io/bunny-sip/privacy.html",
+  "supportUrl": "https://maxgierlachowski.github.io/bunny-sip/",
+  "marketingUrl": "https://maxgierlachowski.github.io/bunny-sip/",
+  "copyright": "2026 Maximilian Gierlachowski",
+  "review": {
+    "demoAccountRequired": false
+  },
+  "ios": {
+    "primaryCategory": "HEALTH_AND_FITNESS",
+    "secondaryCategory": "LIFESTYLE",
+    "screenshots": {
+      "APP_IPHONE_67": "screenshots/ios"
+    }
+  },
+  "android": {
+    "defaultLanguage": "de-DE",
+    "contactEmail": "play-store@alias.mxgi.io",
+    "contactWebsite": "https://maxgierlachowski.github.io/bunny-sip/",
+    "images": {
+      "icon": "graphics/icon-512.png",
+      "featureGraphic": "graphics/feature-graphic.png",
+      "phoneScreenshots": "screenshots/android"
+    }
+  }
+}

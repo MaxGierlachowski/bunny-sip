@@ -1,10 +1,9 @@
-import { createSupport, preview, readReply, secretMatches, type SupportConfig } from '@mxgi/app-kit/server'
+import { createSupport, Limiter, preview, readReply, secretMatches, tooMany, type SupportConfig } from '@mxgi/app-kit/server'
 import type { Context, Hono } from 'hono'
 import * as z from 'zod'
 import type { Env } from './app.ts'
 import type { Db } from './db.ts'
 import { background, type PushSender } from './push.ts'
-import { Limiter, tooMany } from './security.ts'
 
 /**
  * Support chat through a self-hosted Chatwoot (API inbox with identity validation). The app never talks to Chatwoot:
