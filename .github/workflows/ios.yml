@@ -36,7 +36,7 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 90
     outputs:
       uploaded: ${{ env.UPLOAD }}
