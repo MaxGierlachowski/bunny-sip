@@ -19,12 +19,11 @@ export function StoreUpdatePrompt() {
   const { asking, accept, dismiss } = useUpdatePrompt(storeUpdater, { enabled: true, calm: onTabs && onboarded && openSheets === 0 })
 
   if (!asking) return null
-  const restart = asking.kind === 'restart'
   return (
     <Sheet
       open
       onOpenChange={(open) => !open && dismiss()}
-      title={restart ? t('Update geladen', 'Update downloaded') : t('Update verfügbar', 'Update available')}
+      title={t('Update verfügbar', 'Update available')}
       closeLabel={t('Später', 'Later')}
       footer={(close) => (
         <View className="flex-row gap-3">
@@ -32,7 +31,7 @@ export function StoreUpdatePrompt() {
             {t('Später', 'Later')}
           </Button>
           <Button className="flex-1" onPress={() => close(() => void accept())}>
-            {restart ? t('Neu starten', 'Restart') : t('Aktualisieren', 'Update')}
+            {t('Aktualisieren', 'Update')}
           </Button>
         </View>
       )}
@@ -42,8 +41,7 @@ export function StoreUpdatePrompt() {
   )
 }
 
-function description({ kind, source, version, build }: UpdateOffer) {
-  if (kind === 'restart') return t('Starte Bunny Sip neu, um das Update zu installieren.', 'Restart Bunny Sip to install the update.')
+function description({ source, version, build }: UpdateOffer) {
   if (source === 'play') return t('Eine neue Version von Bunny Sip wartet bei Google Play auf dich.', 'A new version of Bunny Sip is waiting for you on Google Play.')
   if (source === 'testflight')
     return t(`Bunny Sip ${version} (${build}) wartet in TestFlight auf dich.`, `Bunny Sip ${version} (${build}) is waiting for you in TestFlight.`)

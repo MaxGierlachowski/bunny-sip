@@ -26,7 +26,6 @@ jest.mock('@/lib/storeUpdate', () => {
         return () => listeners.delete(listener)
       },
       check: jest.fn(async () => undefined),
-      downloaded: jest.fn(async () => undefined),
       present: jest.fn(async () => set({ waiting: null, asking: state.waiting })),
       dismiss: jest.fn(() => set({ ...state, asking: null })),
       accept: jest.fn(async () => true),
@@ -68,13 +67,12 @@ test('"Update" slides the sheet away and accepts the offer', async () => {
   expect(screen.queryByText('Update available')).toBeNull()
 })
 
-test('"Later" only closes it, a finished download asks for a restart', async () => {
+test('"Later" only closes it', async () => {
   await show()
-  await act(() => updater.found({ ...testflight, kind: 'restart', source: 'play' }))
+  await act(() => updater.found(testflight))
   await settle()
-  expect(screen.getByText('Restart')).toBeTruthy()
   await fireEvent.press(screen.getByText('Later'))
-  await waitFor(() => expect(screen.queryByText('Update downloaded')).toBeNull())
+  await waitFor(() => expect(screen.queryByText('Update available')).toBeNull())
   expect(updater.accept).not.toHaveBeenCalled()
 })
 

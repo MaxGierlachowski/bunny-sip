@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: MaxGierlachowski/app-kit/actions/store-listing@v0.2.0
+      - uses: MaxGierlachowski/app-kit/actions/store-listing@v0.3.0
         if: inputs.products == 'none'
         with:
           platforms: ${{ inputs.platforms }}

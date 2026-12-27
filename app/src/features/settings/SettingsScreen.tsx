@@ -1,3 +1,4 @@
+import { useUpdateProgress } from '@mxgi/app-kit/native'
 import Constants from 'expo-constants'
 import { router, useIsFocused } from 'expo-router'
 import { ChartNoAxesColumn, Download, FileSpreadsheet, Info, LayoutGrid, Lightbulb, MessageCircle, Scale, ScrollText, Star, UserRound, Users, Vibrate, Watch } from 'lucide-react-native'
@@ -11,7 +12,7 @@ import { checkSupport, useSupport } from '@/features/support/data'
 import { canOpenStorePage, openStorePage } from '@/features/support/review'
 import { SyncRow } from '@/features/sync/SyncRow'
 import { analyticsAvailable, setConsent, useAnalytics } from '@/lib/analytics'
-import { canSelfUpdate, currentRelease } from '@/lib/appUpdate'
+import { apkUpdater, canSelfUpdate, currentRelease } from '@/lib/appUpdate'
 import { locale } from '@/features/today/format'
 import { useSession } from '@/lib/auth'
 import { t } from '@/lib/lang'
@@ -26,7 +27,7 @@ import { PlusSection } from './PlusSection'
 import { usePrefs } from './prefs'
 import { RemindersSection, RhythmSection } from './RemindersSection'
 import { ThemeSection } from './ThemeSection'
-import { checkForUpdate, installRelease, useUpdate } from './update'
+import { checkForUpdate, useUpdate } from './update'
 
 /** Settings tab (PLAN 2.1.5). Light or dark follows the system; the colour theme is picked here. */
 export function SettingsScreen() {
@@ -263,10 +264,12 @@ function AppSection() {
 
 /** App update card: current release, check, install with progress (Android release builds only). */
 function UpdateRow() {
-  const { release, checking, progress, checked } = useUpdate()
+  const { release, checking, checked } = useUpdate()
+  const progress = useUpdateProgress(apkUpdater)
+  const loading = progress?.phase === 'downloading'
   const subtitle =
-    progress !== null
-      ? t(`Wird geladen … ${Math.round(progress * 100)} %`, `Downloading … ${Math.round(progress * 100)} %`)
+    loading
+      ? t(`Wird geladen … ${progress.percent ?? 0} %`, `Downloading … ${progress.percent ?? 0} %`)
       : release
         ? t(`Version ${release.tag} ist bereit`, `Version ${release.tag} is ready`)
         : checked
@@ -280,7 +283,7 @@ function UpdateRow() {
       subtitle={subtitle}
       trailing={
         release ? (
-          <Button size="sm" loading={progress !== null} onPress={() => void installRelease(release)}>
+          <Button size="sm" loading={loading} onPress={() => void (progress ? apkUpdater.proceed() : apkUpdater.download(release))}>
             {t('Installieren', 'Install')}
           </Button>
         ) : (

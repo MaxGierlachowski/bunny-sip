@@ -4,17 +4,20 @@ Where a copy was installed from decides how it learns about a newer version. Onl
 
 | Copy | Looks at | Prompt | "Update" leads to |
 | --- | --- | --- | --- |
-| GitHub APK | newest GitHub release (`lib/appUpdate.ts`) | toast | own download and installer |
-| Google Play (`EXPO_PUBLIC_STORE=play`) | Play In-App Updates | Google's dialog, then our "Restart" sheet | background download by Play |
+| GitHub APK | newest GitHub release (`lib/appUpdate.ts`) | toast | own download with the banner, then the installer |
+| Google Play (`EXPO_PUBLIC_STORE=play`) | Play In-App Updates | Google's dialog | background download by Play with the banner, then the restart |
 | App Store | `itunes.apple.com/lookup` for the phone's region | our sheet | App Store page |
 | TestFlight | `updates.json` on the branch `app-updates` | our sheet | the app in TestFlight |
 | Development, simulator, ad hoc, web | nothing | none | |
 
 - The logic is shared with our other apps and lives in [app-kit](https://github.com/MaxGierlachowski/app-kit) (source,
   comparison, "Later", Google's Play library, the APK installer). Here are only the settings (`app/src/lib/storeUpdate.ts`,
-  `app/src/lib/appUpdate.ts`) and the sheets (`app/src/features/settings/store-update.tsx`, `update.tsx`).
+  `app/src/lib/appUpdate.ts`) and the sheets (`app/src/features/settings/store-update.tsx`, `update.tsx`, `update-banner.tsx`).
 - It checks on start and on return to the app, at most every 15 minutes. Offline and on errors it stays silent.
 - The prompt waits until one of the tabs is in front with no sheet, form, onboarding or keyboard open.
+- On Android a banner above the tab bar shows the download and then "Install" (`app/src/features/settings/update-banner.tsx`).
+  It stays until the update is installed. TestFlight and the App Store load updates themselves and report no progress, so iOS
+  has none.
 - Each version is offered at most once a day, whatever the answer was. A newer version asks again.
 - App Review runs a TestFlight-like copy too. The prompt therefore needs the TestFlight app on the phone, and the newest
   TestFlight build should be the one that is submitted for review.
