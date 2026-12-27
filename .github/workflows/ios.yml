@@ -63,7 +63,7 @@ jobs:
       - run: npx expo prebuild --platform ios
 
       - name: Compile check, or sign and upload to TestFlight
-        uses: MaxGierlachowski/app-kit/actions/ios-build@v0.2.0
+        uses: MaxGierlachowski/app-kit/actions/ios-build@v0.3.0
         with:
           mode: ${{ env.UPLOAD == 'true' && 'upload' || github.event_name == 'workflow_dispatch' && 'sign' || 'check' }}
           build-number: ${{ github.run_number }}
@@ -84,7 +84,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # A branch with this one file and no history. No workflow listens to it, and pushes with GITHUB_TOKEN start none.
-      - uses: MaxGierlachowski/app-kit/actions/update-feed@v0.2.0
+      - uses: MaxGierlachowski/app-kit/actions/update-feed@v0.3.0
         with:
           bundle-id: io.mxgi.bunnysip
           wait-for: ${{ github.run_number }}

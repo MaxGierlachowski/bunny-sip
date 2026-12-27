@@ -5,10 +5,10 @@ import { apkUpdater, canSelfUpdate } from '@/lib/appUpdate'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
 
-/** Self update from GitHub releases (Android builds with a release number only). Shared by the start check and Settings. */
-type UpdateState = { release: AppRelease | null; checking: boolean; progress: number | null; checked: boolean }
+/** Self update from GitHub releases (Android builds with a release number only). Shared by the start check and Settings. ./update-banner.tsx shows the download. */
+type UpdateState = { release: AppRelease | null; checking: boolean; checked: boolean }
 
-export const useUpdate = create<UpdateState>()(() => ({ release: null, checking: false, progress: null, checked: false }))
+export const useUpdate = create<UpdateState>()(() => ({ release: null, checking: false, checked: false }))
 
 const TOAST_ID = 'app-update'
 
@@ -26,27 +26,6 @@ export async function checkForUpdate(): Promise<AppRelease | null> {
   }
 }
 
-/** Downloads with a progress toast and opens the Android installer. */
-export async function installRelease(release: AppRelease) {
-  const label = (share: number) => t(`Update wird geladen … ${Math.round(share * 100)} %`, `Downloading update … ${Math.round(share * 100)} %`)
-  useUpdate.setState({ progress: 0 })
-  toast.loading(label(0), { id: TOAST_ID, duration: Infinity })
-  let shown = 0
-  try {
-    await apkUpdater.install(release, (share) => {
-      useUpdate.setState({ progress: share })
-      if (share - shown < 0.05 && share < 1) return
-      shown = share
-      toast.loading(label(share), { id: TOAST_ID, duration: Infinity })
-    })
-    toast.dismiss(TOAST_ID)
-  } catch {
-    toast.error(t('Das Update konnte nicht geladen werden.', 'The update could not be downloaded.'), { id: TOAST_ID })
-  } finally {
-    useUpdate.setState({ progress: null })
-  }
-}
-
 /** On start: remove the last APK, then offer a newer release in a friendly toast (never blocking). */
 export async function offerUpdateOnStart() {
   if (!canSelfUpdate) return
@@ -57,7 +36,14 @@ export async function offerUpdateOnStart() {
     id: TOAST_ID,
     duration: 12_000,
     action: (
-      <Button variant="secondary" size="sm" onPress={() => void installRelease(release)}>
+      <Button
+        variant="secondary"
+        size="sm"
+        onPress={() => {
+          toast.dismiss(TOAST_ID)
+          void apkUpdater.download(release)
+        }}
+      >
         {t('Installieren', 'Install')}
       </Button>
     ),
