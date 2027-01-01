@@ -16,7 +16,7 @@ import {
   type DrinkId,
   type Units,
 } from '@shared/index.ts'
-import { Button, Icon, PressableScale, SheetHeader, Stepper, Text, ToggleGroup } from '@/components/ui'
+import { Button, Icon, PressableScale, SheetHeader, SheetPage, Stepper, Text, ToggleGroup } from '@/components/ui'
 import { haptic } from '@/lib/haptics'
 import { t } from '@/lib/lang'
 import { cn } from '@/lib/utils'
@@ -98,7 +98,7 @@ export function DrinkForm({ entry, day }: Props) {
   const title2 = entryTitle(amount, drink, units)
 
   return (
-    <View className="flex-1 bg-card">
+    <SheetPage>
       <View>
         <SheetHeader title={title} description={entry || backfill ? longDate(keyDate(targetDay)) : undefined} />
         <Button variant="ghost" size="icon" icon={X} accessibilityLabel={t('Schließen', 'Close')} onPress={close} className="absolute top-3 right-3" />
@@ -165,7 +165,7 @@ export function DrinkForm({ entry, day }: Props) {
           </Button>
         )}
       </View>
-    </View>
+    </SheetPage>
   )
 }
 

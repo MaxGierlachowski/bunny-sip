@@ -157,6 +157,18 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
   )
 }
 
+/**
+ * Root of a formSheet route: header, scrolling content, sticky footer. It must not be collapsable: otherwise its
+ * children are flattened into the native sheet, and iOS stretches the ScrollView over the header and footer.
+ */
+export function SheetPage({ children }: { children: ReactNode }) {
+  return (
+    <View collapsable={false} className="flex-1 bg-card">
+      {children}
+    </View>
+  )
+}
+
 /** Grabber, title and optional description, centred. Also for formSheet routes. */
 export function SheetHeader({ title, description }: { title: string; description?: string }) {
   return (

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Bunny } from '@/components/bunny/Bunny'
-import { Button, Icon, Input, SheetHeader, Text, ToggleGroup } from '@/components/ui'
+import { Button, Icon, Input, SheetHeader, SheetPage, Text, ToggleGroup } from '@/components/ui'
 import { currentRelease } from '@/lib/appUpdate'
 import { t } from '@/lib/lang'
 import { toast } from '@/lib/toast'
@@ -48,7 +48,7 @@ export function FeedbackSheet() {
 
   if (sent) {
     return (
-      <View className="flex-1 bg-card">
+      <SheetPage>
         <SheetHeader title="" />
         <View className="flex-1 items-center justify-center gap-3 px-6">
           <View className="items-center justify-end rounded-full bg-secondary" style={{ width: 160, height: 160 }}>
@@ -68,12 +68,12 @@ export function FeedbackSheet() {
             {t('Fertig', 'Done')}
           </Button>
         </View>
-      </View>
+      </SheetPage>
     )
   }
 
   return (
-    <View className="flex-1 bg-card">
+    <SheetPage>
       <View>
         <SheetHeader title={t('Feedback geben', 'Give feedback')} description={t('Was können wir besser machen? Jede Nachricht landet direkt bei uns.', 'What can we do better? Every message comes straight to us.')} />
         <Button variant="ghost" size="icon" icon={X} accessibilityLabel={t('Schließen', 'Close')} onPress={() => router.back()} className="absolute top-3 right-3" />
@@ -112,6 +112,6 @@ export function FeedbackSheet() {
           {t('Senden', 'Send')}
         </Button>
       </View>
-    </View>
+    </SheetPage>
   )
 }
