@@ -7,11 +7,13 @@ screenshots (1080×1920, rendered from the web build with `app/e2e/screens.mjs` 
 - Privacy policy: https://maxgierlachowski.github.io/bunny-sip/privacy.html
 - Account deletion: https://maxgierlachowski.github.io/bunny-sip/delete-account.html
 - Terms of use: https://maxgierlachowski.github.io/bunny-sip/terms.html
+- Imprint: https://maxgierlachowski.github.io/bunny-sip/imprint.html
 - App Store texts: `app-store.md`
 - Website: https://maxgierlachowski.github.io/bunny-sip/
 - Contact e-mail: play-store@alias.mxgi.io
 - Category: Health & Fitness. Tags: Health & Fitness, Lifestyle
-- Price: free, no ads, no purchases for now (`docs/purchases.md`)
+- Price: free, no ads; in-app purchases: Bunny Sip Plus (subscription), coin packs and mystery boxes (ids and prices in
+  `app-store.md`, the same in Google Play; `docs/purchases.md`)
 
 The Play build (`.github/workflows/play.yml`, `EXPO_PUBLIC_STORE=play`) has no self-updater, so the listing does not
 mention updates. The Wear OS app is not part of the Play release yet, so the listing does not promise a watch app.
@@ -54,18 +56,24 @@ DER HASENBAU
 • Münzen verdienst du durchs Trinken und gibst sie im Hasenbau aus
 • 4 Farbthemen, hell und dunkel, und ein Widget für den Startbildschirm
 
+BUNNY SIP PLUS (OPTIONAL)
+• Legendäre Outfits, Trinkbuddys (Katze, Lama, Shiba) und Emotes
+• Bonuspfad, Monats-Challenges und jeden Monat 150 Münzen
+• Schnell-Eintragen direkt im Widget
+• Jahresabo mit 7 Tagen gratis oder monatlich. Das Abo verlängert sich automatisch und lässt sich jederzeit in Google Play kündigen. Trinken bleibt immer gratis.
+
 DEINE DATEN
 • Zuerst lokal: Alles liegt auf deinem Handy und funktioniert ohne Internet
 • Kein Konto nötig, keine Werbung, Nutzungsdaten nur mit deinem Ja
 • Optional: Konto für Sync und Freunde über den Bunny Sip Server. Der Server ist Open Source.
 
-Bunny Sip ist kostenlos, ohne Werbung und ohne Käufe. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.
+Bunny Sip ist kostenlos und ohne Werbung. Plus, Münzpakete und Mystery Boxen sind optional, die Chancen der Boxen stehen in der App. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.
 ```
 
 Versionshinweise (max. 500):
 
 ```text
-Neu: vier Farbthemen, ein Weihnachtslook bis zum 6. Januar mit Karotten-Lichterkette und Weihnachtskollektion, und Widgets für den Startbildschirm, auch zum schnellen Eintragen.
+Neu: Bunny Sip Plus mit legendären Outfits, Trinkbuddys, Emotes, Bonuspfad, Challenges und Schnell-Eintragen im Widget, dazu Münzpakete und Mystery Boxen. Vier Farbthemen für alle und Widgets für den Startbildschirm. Trinken bleibt immer gratis.
 ```
 
 ## English (en-US)
@@ -106,18 +114,24 @@ THE BURROW
 • Earn coins by drinking and spend them on anything in the Burrow
 • 4 colour themes, light and dark, and a home screen widget
 
+BUNNY SIP PLUS (OPTIONAL)
+• Legendary outfits, drink buddies (cat, llama, Shiba) and emotes
+• Bonus trail, monthly challenges and 150 coins every month
+• Quick add right from the widget
+• Yearly with a 7 day free trial or monthly. The subscription renews automatically and can be cancelled any time in Google Play. Drinking stays free forever.
+
 YOUR DATA
 • Local first: everything lives on your phone and works offline
 • No account needed, no ads, usage data only if you say yes
 • Optional: an account for sync and friends through the Bunny Sip server. The server is open source.
 
-Bunny Sip is free, without ads or purchases. Goal suggestions are meant for healthy adults and are not medical advice.
+Bunny Sip is free and without ads. Plus, coin packs and mystery boxes are optional, the odds of the boxes are shown in the app. Goal suggestions are meant for healthy adults and are not medical advice.
 ```
 
 Release notes (max 500):
 
 ```text
-New: four colour themes, a Christmas look until 6 January with carrot fairy lights and a Christmas collection, and home screen widgets, also for quick logging.
+New: Bunny Sip Plus with legendary outfits, drink buddies, emotes, a bonus trail, challenges and quick add in the widget, plus coin packs and mystery boxes. Four colour themes for everyone and home screen widgets. Drinking stays free forever.
 ```
 
 ## App content answers (Policy → App content)
@@ -129,8 +143,8 @@ New: four colour themes, a Christmas look until 6 January with carrot fairy ligh
   where reviewers can create an account in the app.
 - **Content rating (IARC):** category "Reference, News, or Educational"/utility; no violence, sexuality, language,
   controlled substances, gambling. User interaction: users can interact (friends exchange progress and coins, no free
-  text chat), no sharing of location. Digital purchases: no while purchases are off (`docs/purchases.md`), then yes, including random
-  items (mystery boxes with published odds).
+  text chat), no sharing of location. Digital purchases: yes, including random items (mystery boxes, odds shown
+  before buying), so the rating shows "In-App Purchases (Includes Random Items)".
 - **Target audience:** 13–15, 16–17, 18+ (not designed for children; the bunny is cute, but weight is asked and there
   are social features). "Appeals to children": no.
 - **Data safety:** data collected (only with the optional account, user can choose):

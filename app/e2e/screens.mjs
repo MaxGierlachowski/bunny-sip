@@ -19,8 +19,8 @@ const PORT = Number(process.env.PORT ?? 4173)
 const [WIDTH, HEIGHT] = (process.env.SIZE ?? '393x852').split('x').map(Number)
 const SCALE = Number(process.env.SCALE ?? 1)
 let BASE = `http://localhost:${PORT}`
-// A fixed Thursday afternoon, so greeting, pace and charts are the same on every run.
-const NOW = new Date('2026-12-10T14:30:00+01:00')
+// A fixed Thursday afternoon outside the Christmas season, so greeting, pace and charts are the same on every run.
+const NOW = new Date('2027-02-11T14:30:00+01:00')
 
 function loadPlaywright() {
   try {

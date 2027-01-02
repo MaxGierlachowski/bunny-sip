@@ -42,7 +42,7 @@ turn each `<span class="store">` (hero and final call) into a link to the store 
 - `assets/art/`: copies of `app/assets/art` (bunny moods for every fur, outfit overlays, scenes,
   companions, petal, buddies, coins and mystery box). Copy again after `tools/art` repaints them.
 - `assets/shots/`: the web export at 390×844, scale 2, demo data from Dec 7 to 10, Today, History and
-  Burrow, light and dark, as WebP. `plus-*.webp` are `docs/screenshots/` today-bonus-trail, burrow-plus and
-  challenges (scale 1, light only).
+  Burrow, light and dark, as WebP. `plus-*.webp` are Today (bonus trail), Burrow and Challenges with Plus
+  on 11 February 2027, outside the Christmas season (scale 1, light only).
 - `assets/fonts/`: Latin subsets of the app's fonts (`pyftsubset … --flavor=woff2`), OFL licences next to them.
 - `favicon.png`, `apple-touch-icon.png`: from `app/assets/images/icon.png`. `assets/og.png`: 1200×630.

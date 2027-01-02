@@ -8,6 +8,8 @@ const config = getDefaultConfig(__dirname)
 const sharedDir = path.resolve(__dirname, '../shared')
 const srcDir = path.resolve(__dirname, 'src')
 config.watchFolders = [sharedDir]
+// expo-sqlite on web loads its wa-sqlite.wasm as an asset (expo-sqlite web setup).
+config.resolver.assetExts.push('wasm')
 
 const aliases = { '@shared/': sharedDir, '@/': srcDir }
 

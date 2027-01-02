@@ -20,7 +20,7 @@ import { buyTracked } from './buy'
 import { CoinPack } from './coin-pack'
 import { storeName } from './legal'
 import { OddsTable } from './odds'
-import { PlayNote, useRestore } from './paywall'
+import { LegalLinks, PlayNote, useRestore } from './paywall'
 import { readyToBuy } from './service'
 import { usePlus } from './state'
 import { awaitCredit, refreshStore, useOfficialAccount } from './store-api'
@@ -189,6 +189,7 @@ export function ShopScreen() {
           <Text className="text-center font-sans-semibold text-[12px] leading-4 text-muted-foreground">
             {t(`Preise inklusive MwSt. Bezahlt wird über ${storeName}.`, `Prices include VAT. Paid through ${storeName}.`)}
           </Text>
+          <LegalLinks restore={false} />
         </View>
       </ScrollView>
     </View>

@@ -19,7 +19,7 @@ const STATE = readFileSync(process.env.STATE, 'utf8')
 // The tour runs in German; its cup names in English for the English screenshots.
 const CUPS = { Glas: 'Glass', Tasse: 'Mug', Flasche: 'Bottle' }
 const stateFor = (locale) => (locale === 'en-US' ? STATE.replace(/\b(Glas|Tasse|Flasche)\b/g, (name) => CUPS[name]) : STATE)
-const NOW = new Date('2026-12-10T14:30:00+01:00')
+const NOW = new Date('2027-02-11T14:30:00+01:00')
 
 const DEVICES = {
   ios: { width: 440, height: 956, scale: 3 },
@@ -78,6 +78,8 @@ try {
         await page.goto(base + path)
         await page.waitForLoadState('networkidle')
         await page.waitForTimeout(2500)
+        // The web build renders as Android; the iPhone app has no home screen widget, so its Plus benefit goes (benefits.tsx).
+        if (platform === 'ios') await page.locator('[aria-label^="Trinken direkt im Widget"], [aria-label^="Log right from the widget"]').evaluateAll((rows) => rows.forEach((row) => row.remove()))
         const file = join(dir, `${String(i + 1).padStart(2, '0')}-${name}.png`)
         await page.screenshot({ path: file })
         console.log(`✓ ${platform} ${locale} ${name}`)
