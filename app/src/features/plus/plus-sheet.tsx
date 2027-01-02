@@ -15,7 +15,8 @@ import { buyTracked } from './buy'
 import { Gradient, mix } from './gradient'
 import { ItemArt } from './item-art'
 import { outfitName } from '@/features/burrow/outfits'
-import { PlayNote } from './paywall'
+import { storeName } from './legal'
+import { LegalLinks, PlayNote } from './paywall'
 import { PlusButton } from './plus-button'
 import { RarityPill } from './rarity'
 import { usePlans } from './plan-picker'
@@ -98,10 +99,10 @@ export function PlusSheet({ placement, item, onClose, onAllPlans }: { placement:
                 onPress={() => void buy(close)}
               />
               <Text className="text-center font-sans-semibold text-[12px] leading-4 text-muted-foreground">
-                {yearly && reminderDay(yearly.trialDays)
-                  ? t(`Wir erinnern dich ${TRIAL_REMINDER_DAYS} Tage vor Ende. Jederzeit kündbar.`, `We remind you ${TRIAL_REMINDER_DAYS} days before it ends. Cancel any time.`)
-                  : t('Jederzeit kündbar.', 'Cancel any time.')}
+                {yearly && reminderDay(yearly.trialDays) ? t(`Wir erinnern dich ${TRIAL_REMINDER_DAYS} Tage vor Ende. `, `We remind you ${TRIAL_REMINDER_DAYS} days before it ends. `) : ''}
+                {t(`Verlängert sich automatisch, bis du in den Einstellungen von ${storeName} kündigst.`, `Renews automatically until you cancel in your ${storeName} settings.`)}
               </Text>
+              <LegalLinks restore onRestored={() => close()} />
             </>
           ) : (
             <PlayNote />

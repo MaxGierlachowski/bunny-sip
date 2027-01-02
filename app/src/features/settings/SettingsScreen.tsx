@@ -1,13 +1,14 @@
 import { useUpdateProgress } from '@mxgi/app-kit/native'
 import Constants from 'expo-constants'
 import { router, useIsFocused } from 'expo-router'
-import { ChartNoAxesColumn, Download, FileSpreadsheet, Info, LayoutGrid, Lightbulb, MessageCircle, Scale, ScrollText, Star, UserRound, Users, Vibrate, Watch } from 'lucide-react-native'
+import { ChartNoAxesColumn, Download, FileSpreadsheet, FileText, Info, Landmark, LayoutGrid, Lightbulb, MessageCircle, Scale, ScrollText, ShieldCheck, Star, UserRound, Users, Vibrate, Watch } from 'lucide-react-native'
 import { useEffect, useState } from 'react'
-import { Platform, View } from 'react-native'
+import { Linking, Platform, View } from 'react-native'
 import { MAX_GOAL_ML, MIN_GOAL_ML, fromDisplay, recommendGoal, toDisplay, volumeStep, type Activity } from '@shared/index.ts'
 import { Bunny } from '@/components/bunny/Bunny'
 import { Button, ListRow, Sheet, Stepper, Text, ToggleGroup } from '@/components/ui'
 import { enableFriendPush } from '@/features/friends/push'
+import { IMPRINT_URL, PRIVACY_URL, TERMS_URL } from '@/features/plus/legal'
 import { checkSupport, useSupport } from '@/features/support/data'
 import { canOpenStorePage, openStorePage } from '@/features/support/review'
 import { SyncRow } from '@/features/sync/SyncRow'
@@ -316,6 +317,9 @@ function AboutSection() {
       <Section title={t('Über', 'About')}>
         <ListRow icon={Info} iconColor="mutedForeground" title="Bunny Sip" trailing={<Text className="text-muted-foreground">{version}</Text>} />
         <ListRow icon={ScrollText} iconColor="mutedForeground" title={t('Lizenzen', 'Licences')} onPress={() => setLicences(true)} />
+        <ListRow icon={ShieldCheck} iconColor="mutedForeground" title={t('Datenschutz', 'Privacy')} onPress={() => void Linking.openURL(PRIVACY_URL)} />
+        <ListRow icon={FileText} iconColor="mutedForeground" title={t('Nutzungsbedingungen', 'Terms')} onPress={() => void Linking.openURL(TERMS_URL)} />
+        <ListRow icon={Landmark} iconColor="mutedForeground" title={t('Impressum', 'Imprint')} onPress={() => void Linking.openURL(IMPRINT_URL)} />
       </Section>
       <View className="items-center gap-1 pt-2">
         <Bunny mood="happy" size={88} decorative paused={!focused} />

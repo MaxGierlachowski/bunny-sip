@@ -19,9 +19,15 @@ DER HASENBAU
 • Münzen verdienst du durchs Trinken und gibst sie im Hasenbau aus
 • 4 Farbthemen, hell und dunkel, und ein Widget für den Startbildschirm
 
+BUNNY SIP PLUS (OPTIONAL)
+• Legendäre Outfits, Trinkbuddys (Katze, Lama, Shiba) und Emotes
+• Bonuspfad, Monats-Challenges und jeden Monat 150 Münzen
+• Schnell-Eintragen direkt im Widget
+• Jahresabo mit 7 Tagen gratis oder monatlich. Das Abo verlängert sich automatisch und lässt sich jederzeit in Google Play kündigen. Trinken bleibt immer gratis.
+
 DEINE DATEN
 • Zuerst lokal: Alles liegt auf deinem Handy und funktioniert ohne Internet
 • Kein Konto nötig, keine Werbung, Nutzungsdaten nur mit deinem Ja
 • Optional: Konto für Sync und Freunde über den Bunny Sip Server. Der Server ist Open Source.
 
-Bunny Sip ist kostenlos, ohne Werbung und ohne Käufe. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.
+Bunny Sip ist kostenlos und ohne Werbung. Plus, Münzpakete und Mystery Boxen sind optional, die Chancen der Boxen stehen in der App. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.

@@ -16,7 +16,7 @@ import { BenefitRow, benefits } from './benefits'
 import { buyTracked } from './buy'
 import { Gradient } from './gradient'
 import { ItemArt } from './item-art'
-import { PLAY_URL, PRIVACY_URL, TERMS_URL, storeName } from './legal'
+import { IMPRINT_URL, PLAY_URL, PRIVACY_URL, TERMS_URL, storeName } from './legal'
 import { PlanOption, usePlans } from './plan-picker'
 import { PlusBadge } from './plus-badge'
 import { PlusButton } from './plus-button'
@@ -244,13 +244,14 @@ export function useRestore(onRestored?: () => void) {
   return { busy, restore: () => void restore() }
 }
 
-/** Restore, terms and privacy: always one tap away under every purchase button. */
+/** Restore, terms, privacy and imprint: always one tap away under every purchase button. */
 export function LegalLinks({ restore, onRestored }: { restore: boolean; onRestored?: () => void }) {
   const restoring = useRestore(onRestored)
   const links = [
     ...(restore ? [{ label: t('Wiederherstellen', 'Restore'), onPress: restoring.restore }] : []),
     { label: t('Nutzungsbedingungen', 'Terms'), onPress: () => void Linking.openURL(TERMS_URL) },
     { label: t('Datenschutz', 'Privacy'), onPress: () => void Linking.openURL(PRIVACY_URL) },
+    { label: t('Impressum', 'Imprint'), onPress: () => void Linking.openURL(IMPRINT_URL) },
   ]
   return (
     <View className="flex-row flex-wrap justify-center gap-x-3.5">

@@ -16,16 +16,16 @@
     a { color:var(--accent); }
     .muted { color:var(--muted); }
     .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem 1.25rem; margin:1rem 0; }
-    nav { display:flex; gap:1rem; font-size:.95rem; }
+    nav { display:flex; flex-wrap:wrap; gap:.4rem 1rem; font-size:.95rem; }
     hr { border:0; border-top:2px solid var(--line); margin:3rem 0; }
   </style>
 </head>
 <body>
 <main>
-  <nav><a href="./">Bunny Sip</a><a href="terms.html">Nutzungsbedingungen · Terms</a><a href="delete-account.html">Konto löschen · Delete account</a><a href="#en">English</a></nav>
+  <nav><a href="./">Bunny Sip</a><a href="terms.html">Nutzungsbedingungen · Terms</a><a href="delete-account.html">Konto löschen · Delete account</a><a href="imprint.html">Impressum · Imprint</a><a href="#en">English</a></nav>
 
   <h1>Datenschutzerklärung</h1>
-  <p class="muted">Bunny Sip für Android, iPhone, Wear OS und Web. Stand: 24. Dezember 2026.</p>
+  <p class="muted">Bunny Sip für Android, iPhone, Wear OS und Web. Stand: 2. Januar 2027.</p>
 
   <div class="box">
     <strong>Kurz gesagt</strong>
@@ -33,12 +33,12 @@
       <li>Bunny Sip funktioniert ohne Konto. Deine Getränke und Einstellungen bleiben dann nur auf deinem Gerät.</li>
       <li>Ein Konto ist optional und nur für Sync zwischen Geräten, die Uhr und Freunde nötig.</li>
       <li>Keine Werbung, kein Verkauf von Daten. Nutzungsdaten sendet die App nur, wenn du zustimmst, und nur an unseren eigenen Server.</li>
-      <li>Zurzeit verkauft die App nichts. Käufe (Plus, Münzen, Mystery Boxen) laufen später über Google Play oder den App Store und den Dienstleister RevenueCat.</li>
+      <li>Käufe (Plus, Münzen, Mystery Boxen) laufen über Google Play oder den App Store und den Dienstleister RevenueCat.</li>
     </ul>
   </div>
 
   <h2>1. Verantwortlicher</h2>
-  <p>Maximilian Gierlachowski (Privatperson, Open Source Projekt)<br>E-Mail: <a href="mailto:play-store@alias.mxgi.io">play-store@alias.mxgi.io</a></p>
+  <p>[TODO-IMPRINT: Vor- und Nachname, ggf. Firmenname]<br>[TODO-IMPRINT: Anschrift]<br>E-Mail: <a href="mailto:play-store@alias.mxgi.io">play-store@alias.mxgi.io</a><br>Weitere Angaben im <a href="imprint.html">Impressum</a>.</p>
 
   <h2>2. Daten auf deinem Gerät</h2>
   <p>Getränke (Art, Menge, Uhrzeit), dein Tagesziel, Erinnerungen, das Outfit deines Hasen und deine Einstellungen speichert die App in ihrem privaten Speicher auf deinem Gerät. Im Onboarding kannst du freiwillig Gewicht und Aktivität angeben, um ein Tagesziel vorzuschlagen; auch diese Angaben bleiben ohne Konto auf dem Gerät. Wenn du die App deinstallierst oder ihre Daten löschst, ist alles weg. Die App erstellt keine Android Sicherung dieser Daten. Auf dem iPhone können sie, wie bei jeder App, in deinem iCloud oder Computer Backup landen, wenn du Backups eingeschaltet hast.</p>
@@ -62,7 +62,6 @@
   <p>Beim Start und wenn du zur App zurückkehrst, prüft sie, ob es eine neuere Version gibt. Je nachdem, woher du sie hast, fragt sie dafür Google Play (über die Play Store App auf deinem Gerät), den App Store von Apple (itunes.apple.com, mit dem im Gerät eingestellten Land), bei Testversionen aus TestFlight eine Datei bei GitHub (raw.githubusercontent.com) oder bei der APK von GitHub die Release-Seite (github.com). Dabei wird technisch bedingt deine IP-Adresse übertragen, aber keine Kennung und keine Daten aus der App. Zweck ist, dich auf Updates hinzuweisen (Art. 6 Abs. 1 lit. f DSGVO). Es gelten die Datenschutzerklärungen von <a href="https://policies.google.com/privacy">Google</a>, <a href="https://www.apple.com/legal/privacy/">Apple</a> und <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>.</p>
 
   <h2>5. Käufe und Bunny Sip Plus</h2>
-  <p><strong>Zurzeit verkauft Bunny Sip nichts</strong>, und die App überträgt keine Daten an RevenueCat. Das Folgende gilt erst, wenn es Käufe gibt.</p>
   <p>Bezahlt wird ausschließlich über Google Play oder den App Store; Zahlungsdaten sieht weder die App noch der Server. Um Käufe zu prüfen und auf deine Geräte zu bringen, nutzt die App den Dienst RevenueCat (RevenueCat, Inc., USA). Dabei werden eine zufällige Nutzerkennung (bei Anmeldung deine Konto-ID, nie deine E-Mail-Adresse), die gekauften Produkte mit Kaufbelegen, Gerätetyp, Betriebssystem, App-Version, Land und Währung sowie die IP-Adresse übertragen. RevenueCat verarbeitet diese Daten als Auftragsverarbeiter nach seiner <a href="https://www.revenuecat.com/privacy">Datenschutzerklärung</a>; die Übermittlung in die USA stützt sich auf das EU-US Data Privacy Framework beziehungsweise Standardvertragsklauseln. Der Bunny Sip Server speichert zu deinem Konto deinen Plus Status, gekaufte Münzen und Boxen und was in geöffneten Boxen war. Zweck ist die Erfüllung des Kaufs (Art. 6 Abs. 1 lit. b DSGVO). Die Android Version von GitHub verkauft nichts und nutzt RevenueCat nicht.</p>
   <h2>6. Nutzungsdaten (nur mit deiner Zustimmung)</h2>
   <p>Beim ersten Start fragt die App, ob sie Nutzungsdaten senden darf. Erst nach deinem Ja (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG) überträgt sie: geöffnete Seiten und genutzte Funktionen (zum Beispiel Onboarding, Plus Angebot, Shop, dass ein Getränk eingetragen oder das Ziel erreicht wurde), ob du Plus hast und ob du angemeldet bist, begonnene und abgeschlossene Käufe, App-Version, Gerätemodell, Betriebssystem und das im Gerät eingestellte Land. Die Daten laufen unter einer Zufallsnummer statt unter deiner Konto-ID. Was und wie viel du trinkst, Gewicht, Name und E-Mail-Adresse sind nicht dabei, die IP-Adresse wird nicht ausgewertet und nicht mit den Nutzungsdaten gespeichert.</p>
@@ -86,7 +85,7 @@
   <hr>
 
   <h1 id="en">Privacy policy</h1>
-  <p class="muted">Bunny Sip for Android, iPhone, Wear OS and web. Last updated: 24 December 2026.</p>
+  <p class="muted">Bunny Sip for Android, iPhone, Wear OS and web. Last updated: 2 January 2027.</p>
 
   <div class="box">
     <strong>In short</strong>
@@ -94,12 +93,12 @@
       <li>Bunny Sip works without an account. Your drinks and settings then stay on your device only.</li>
       <li>An account is optional and only needed for sync between devices, the watch and friends.</li>
       <li>No ads, no selling of data. The app only sends usage data if you agree, and only to our own server.</li>
-      <li>The app currently sells nothing. Later purchases (Plus, coins, mystery boxes) go through Google Play or the App Store and the service provider RevenueCat.</li>
+      <li>Purchases (Plus, coins, mystery boxes) go through Google Play or the App Store and the service provider RevenueCat.</li>
     </ul>
   </div>
 
   <h2>1. Controller</h2>
-  <p>Maximilian Gierlachowski (private individual, open source project)<br>E-mail: <a href="mailto:play-store@alias.mxgi.io">play-store@alias.mxgi.io</a></p>
+  <p>[TODO-IMPRINT: first and last name, business name if any]<br>[TODO-IMPRINT: address]<br>E-mail: <a href="mailto:play-store@alias.mxgi.io">play-store@alias.mxgi.io</a><br>More details in the <a href="imprint.html">imprint</a>.</p>
 
   <h2>2. Data on your device</h2>
   <p>Drinks (type, amount, time), your daily goal, reminders, your bunny's outfit and your settings are stored in the app's private storage on your device. During onboarding you may enter your weight and activity level to get a suggested daily goal; without an account these stay on the device too. Uninstalling the app or clearing its data removes everything. The app does not create Android backups of this data. On iPhone, like any app's data, it can be part of your iCloud or computer backup if you have backups turned on.</p>
@@ -123,7 +122,6 @@
   <p>On start and when you return to the app, it checks for a newer version. Depending on where you got it, it asks Google Play (through the Play Store app on your device), Apple's App Store (itunes.apple.com, with the country set on the device), for TestFlight versions a file on GitHub (raw.githubusercontent.com), or for the APK from GitHub the release page (github.com). For technical reasons this transfers your IP address, but no identifier and no data from the app. The purpose is to tell you about updates (Art. 6(1)(f) GDPR). The privacy policies of <a href="https://policies.google.com/privacy">Google</a>, <a href="https://www.apple.com/legal/privacy/">Apple</a> and <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> apply.</p>
 
   <h2>5. Purchases and Bunny Sip Plus</h2>
-  <p><strong>Bunny Sip currently sells nothing</strong>, and the app sends no data to RevenueCat. The following only applies once purchases are available.</p>
   <p>Payments are handled only by Google Play or the App Store; neither the app nor the server sees payment details. To verify purchases and bring them to your devices, the app uses RevenueCat (RevenueCat, Inc., USA). It receives a random user id (your account id when signed in, never your e-mail address), the products bought with their receipts, device type, operating system, app version, country and currency, and the IP address. RevenueCat processes this data as a processor under its <a href="https://www.revenuecat.com/privacy">privacy policy</a>; transfers to the USA rely on the EU-US Data Privacy Framework or standard contractual clauses. The Bunny Sip server stores your Plus status, the coins and boxes you bought and what opened boxes held with your account. This is needed to fulfil the purchase (Art. 6(1)(b) GDPR). The Android version from GitHub sells nothing and does not use RevenueCat.</p>
   <h2>6. Usage data (only with your consent)</h2>
   <p>On the first start the app asks whether it may send usage data. Only after you say yes (Art. 6(1)(a) GDPR, § 25(1) TDDDG) it transfers: screens opened and features used (for example onboarding, the Plus offer, the shop, that a drink was logged or the goal reached), whether you have Plus and whether you are signed in, purchases started and completed, app version, device model, operating system and the country set on the device. The data runs under a random number instead of your account id. What and how much you drink, weight, name and e-mail address are not included; the IP address is not evaluated and not stored with the usage data.</p>

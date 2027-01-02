@@ -12,6 +12,7 @@ import { toast } from '@/lib/toast'
 import { router } from 'expo-router'
 import { BoxScreen } from '../box-screen'
 import { Paywall } from '../paywall'
+import { PlusSheet } from '../plus-sheet'
 import { readyToBuy, startPurchases } from '../service'
 import { ShopScreen } from '../shop-screen'
 import { isPlusActive, openPlus, usePlusStore } from '../state'
@@ -106,7 +107,8 @@ test('paywall step 2: both plans, yearly preselected, billed price biggest, time
   expect(screen.getByRole('link', { name: 'Restore' })).toBeOnTheScreen()
   await fireEvent.press(screen.getByRole('link', { name: 'Terms' }))
   await fireEvent.press(screen.getByRole('link', { name: 'Privacy' }))
-  expect(open.mock.calls.map(([url]) => url)).toEqual([expect.stringContaining('terms.html'), expect.stringContaining('privacy.html')])
+  await fireEvent.press(screen.getByRole('link', { name: 'Imprint' }))
+  expect(open.mock.calls.map(([url]) => url)).toEqual([expect.stringContaining('terms.html'), expect.stringContaining('privacy.html'), expect.stringContaining('imprint.html')])
 
   await fireEvent.press(monthly)
   expect(monthly).toBeChecked()
@@ -211,6 +213,19 @@ test('shop shows the odds right under the box buttons and hides paid boxes in Be
   expect(await screen.findByRole('button', { name: /^250 coins for/ })).toBeOnTheScreen()
   expect(screen.queryByRole('button', { name: /mystery box/ })).toBeNull()
   expect(screen.queryByTestId('odds')).toBeNull()
+})
+
+test('the Plus sheet states the renewal and links restore, terms, privacy and imprint under its buy button', async () => {
+  await withInsets(<PlusSheet placement="legendary" item="star-crown" onClose={jest.fn()} onAllPlans={jest.fn()} />)
+  expect(await screen.findByRole('button', { name: /^Try 7 days free, then 29,99 € a year/ })).toBeOnTheScreen()
+  expect(screen.getByText(/Renews automatically until you cancel/)).toBeOnTheScreen()
+  for (const name of ['Restore', 'Terms', 'Privacy', 'Imprint']) expect(screen.getByRole('link', { name })).toBeOnTheScreen()
+})
+
+test('the shop links terms, privacy and imprint under the prices', async () => {
+  await withInsets(<ShopScreen />)
+  expect(screen.getByRole('button', { name: 'Restore purchases' })).toBeOnTheScreen()
+  for (const name of ['Terms', 'Privacy', 'Imprint']) expect(screen.getByRole('link', { name })).toBeOnTheScreen()
 })
 
 test('settings show the Plus row: an offer when free, the plan status for subscribers', async () => {

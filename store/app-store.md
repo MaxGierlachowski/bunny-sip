@@ -12,9 +12,10 @@ The iPhone app has no home screen widget, no watch app and no friend notificatio
   changes them after the record exists)
 - Privacy policy: https://maxgierlachowski.github.io/bunny-sip/privacy.html
 - Terms of use (EULA field: "custom" with this URL, or keep Apple's standard EULA): https://maxgierlachowski.github.io/bunny-sip/terms.html
+- Imprint: https://maxgierlachowski.github.io/bunny-sip/imprint.html
 - Support URL and marketing URL: https://maxgierlachowski.github.io/bunny-sip/
 - Primary category: Health & Fitness, secondary: Lifestyle
-- Price: free. Content rights: no third party content.
+- Price: free with in-app purchases (below). Content rights: no third party content.
 
 ## Deutsch (de-DE)
 
@@ -33,7 +34,7 @@ Wasser trinken mit einem Hasen
 Werbetext (max. 170):
 
 ```text
-Ein Tipp pro Glas, ein Hase, der mitfiebert. Bis zum 6. Januar mit Weihnachtslook, Karotten-Lichterkette und Weihnachtskollektion im Hasenbau.
+Ein Tipp pro Glas, ein Hase, der mitfiebert. Mit Plus kommen legendäre Outfits, Trinkbuddys wie Katze, Lama und Shiba und jeden Monat neue Challenges dazu.
 ```
 
 Schlüsselwörter (max. 100, mit Komma, ohne Leerzeichen):
@@ -69,12 +70,17 @@ DER HASENBAU
 FREUNDE
 • Mit Konto: Freunde per E-Mail finden, Fortschritt vergleichen, Münzen schenken und anstupsen
 
+BUNNY SIP PLUS (OPTIONAL)
+• Legendäre Outfits, Trinkbuddys (Katze, Lama, Shiba) und Emotes
+• Bonuspfad, Monats-Challenges und jeden Monat 150 Münzen
+• Jahresabo mit 7 Tagen gratis oder monatlich. Das Abo verlängert sich automatisch und lässt sich jederzeit in den Abo Einstellungen kündigen, spätestens 24 Stunden vor Ablauf. Trinken bleibt immer gratis.
+
 DEINE DATEN
 • Zuerst lokal: Alles liegt auf deinem iPhone und funktioniert ohne Internet
 • Kein Konto nötig, keine Werbung, Nutzungsdaten nur mit deinem Ja
 • Optional: Konto für Sync und Freunde über den Bunny Sip Server. Der Server ist Open Source.
 
-Bunny Sip ist kostenlos, ohne Werbung und ohne Käufe. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.
+Bunny Sip ist kostenlos und ohne Werbung. Plus, Münzpakete und Mystery Boxen sind optional, die Chancen der Boxen stehen in der App. Die Ziel-Vorschläge sind für gesunde Erwachsene gedacht und ersetzen keinen ärztlichen Rat.
 
 Nutzungsbedingungen: https://maxgierlachowski.github.io/bunny-sip/terms.html
 Datenschutz: https://maxgierlachowski.github.io/bunny-sip/privacy.html
@@ -83,7 +89,7 @@ Datenschutz: https://maxgierlachowski.github.io/bunny-sip/privacy.html
 Neu in dieser Version (max. 4000):
 
 ```text
-Die erste Version für das iPhone: ein Tipp pro Glas, der Hasenbau mit 19 Outfits, Freunde, vier Farbthemen und ein Weihnachtslook bis zum 6. Januar mit Karotten-Lichterkette und Weihnachtskollektion.
+Die erste Version für das iPhone: ein Tipp pro Glas, der Hasenbau mit 19 Outfits, Freunde, vier Farbthemen und Bunny Sip Plus mit legendären Outfits, Trinkbuddys, Emotes, Bonuspfad und Challenges. Trinken bleibt immer gratis.
 ```
 
 ## English (en-US)
@@ -103,7 +109,7 @@ Drink water with a cute bunny
 Promotional text (max 170):
 
 ```text
-One tap per glass and a bunny that cheers you on. Until 6 January with a Christmas look, carrot fairy lights and a Christmas collection in the Burrow.
+One tap per glass and a bunny that cheers you on. Plus adds legendary outfits, drink buddies like a cat, llama or Shiba, and new challenges every month.
 ```
 
 Keywords (max 100, comma separated, no spaces):
@@ -139,12 +145,17 @@ THE BURROW
 FRIENDS
 • With an account: find friends by e-mail, compare progress, gift coins and send a nudge
 
+BUNNY SIP PLUS (OPTIONAL)
+• Legendary outfits, drink buddies (cat, llama, Shiba) and emotes
+• Bonus trail, monthly challenges and 150 coins every month
+• Yearly with a 7 day free trial or monthly. The subscription renews automatically and can be cancelled any time in your subscription settings, at least 24 hours before the period ends. Drinking stays free forever.
+
 YOUR DATA
 • Local first: everything lives on your iPhone and works offline
 • No account needed, no ads, usage data only if you say yes
 • Optional: an account for sync and friends through the Bunny Sip server. The server is open source.
 
-Bunny Sip is free, without ads or purchases. Goal suggestions are meant for healthy adults and are not medical advice.
+Bunny Sip is free and without ads. Plus, coin packs and mystery boxes are optional, the odds of the boxes are shown in the app. Goal suggestions are meant for healthy adults and are not medical advice.
 
 Terms of use: https://maxgierlachowski.github.io/bunny-sip/terms.html
 Privacy: https://maxgierlachowski.github.io/bunny-sip/privacy.html
@@ -153,12 +164,14 @@ Privacy: https://maxgierlachowski.github.io/bunny-sip/privacy.html
 What's new (max 4000):
 
 ```text
-The first version for iPhone: one tap per glass, the Burrow with 19 outfits, friends, four colour themes and a Christmas look until 6 January with carrot fairy lights and a Christmas collection.
+The first version for iPhone: one tap per glass, the Burrow with 19 outfits, friends, four colour themes and Bunny Sip Plus with legendary outfits, drink buddies, emotes, a bonus trail and challenges. Drinking stays free forever.
 ```
 
 ## In App Purchases
 
-Created in App Store Connect but attached to no version while purchases are off (`docs/purchases.md`).
+Created in App Store Connect and attached to no version yet: add all eight to the version before sending it to review
+(`docs/purchases.md`). Prices, the same in Google Play: `plus_yearly` 29.99 EUR with 7 days free, `plus_monthly` 4.99,
+`coins_250` 1.99, `coins_700` 4.99, `coins_1600` 9.99, `box_1` 1.99, `box_2` 3.49, `box_5` 7.99.
 
 Subscription group `Bunny Sip Plus` (level 1 for both, so switching is a crossgrade):
 
@@ -173,8 +186,8 @@ Subscription group `Bunny Sip Plus` (level 1 for both, so switching is a crossgr
 | `box_2` | Consumable | 2 Mystery Boxen / 2 mystery boxes | Zwei zufällige Outfits, Chancen in der App / Two random outfits, odds shown in the app |
 | `box_5` | Consumable | 5 Mystery Boxen / 5 mystery boxes | Fünf zufällige Outfits, Chancen in der App / Five random outfits, odds shown in the app |
 
-Every product needs a review screenshot: `screenshots/ios/iphone-6-paywall.png` for the subscriptions, the shop
-screenshot (`docs/screenshots/shop.png`) for coins and boxes.
+Every product needs a review screenshot: `screenshots/ios/review-paywall.png` for the subscriptions and
+`screenshots/ios/review-shop.png` (odds under the boxes) for coins and boxes.
 
 ## App Privacy
 
@@ -203,11 +216,11 @@ Not collected: location, contacts, diagnostics, advertising data. No push token 
 
 Answer "none" for violence, sexual content, profanity, horror, drugs, medical or treatment information and real
 gambling. Yes for: unrestricted web access no; user generated content no (no free text, friends only see progress);
-messaging or chat no; in app purchases no while they are off (`docs/purchases.md`), then yes, including random items. Aim for 13+, like
+messaging or chat no; in app purchases yes; loot boxes (paid random items) yes: mystery boxes, odds shown before buying. Aim for 13+, like
 Google Play's target audience in `listing.md`.
 
 ## App Review notes
 
 ```text
-No login is needed; every feature except friends and sync works offline. The optional account (sync, friends) uses our server https://bunny-sip.hosting.home.mxgi.io; you can create an account in the app under Settings > Account. This version sells nothing: there are no in-app purchases or subscriptions, coins are only earned by drinking. Account deletion: Settings > Account > Delete account.
+No login is needed; every feature except friends, sync and purchases works offline. The optional account (sync, friends, coin packs, mystery boxes) uses our server https://bunny-sip.hosting.home.mxgi.io; you can create an account in the app under Settings > Account. Bunny Sip Plus (yearly with a 7 day free trial, or monthly), coin packs and mystery boxes are sold through StoreKit (RevenueCat). Plus works without an account; coin packs and boxes need one because the server keeps them. To see the paywall: Settings > See Plus, or tap any item with a Plus badge in the Burrow. Price, period, trial and automatic renewal are shown above the buy button; restore, terms, privacy and imprint are linked under every buy button and in Settings. The shop is in Settings > Shop > Coins and mystery boxes; the odds of each rarity are shown right under the boxes, before buying, and every box gives an item the user does not own yet. Paid boxes are hidden in Belgium. Account deletion: Settings > Account > Delete account.
 ```
